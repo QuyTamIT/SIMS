@@ -1,0 +1,467 @@
+/* Shared workspace for Administrator, Faculty and Student. */
+.dashboard-app { display: grid; grid-template-columns: var(--sims-sidebar-width) minmax(0, 1fr); min-height: 100dvh; }
+.dashboard-workspace { min-width: 0; display: flex; flex-direction: column; }
+.dashboard-sidebar { width: var(--sims-sidebar-width); padding: 1rem; display: flex; flex-direction: column; gap: 0; background: var(--sims-nav-bg); color: var(--sims-muted); border-right: 1px solid var(--sims-border); overflow: hidden; }
+.sidebar-brand { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.sidebar-brand .brand-link { padding: .5rem; }
+.sidebar-brand .brand-copy small { display: none; }
+.sidebar-brand .brand-mark { width: 2rem; height: 2rem; }
+.sidebar-brand .btn-close { box-sizing: border-box; width: 3rem; height: 3rem; padding: 1rem; }
+.sidebar-workspace { padding: .5rem .5rem .5rem 2.25rem; font-size: .75rem; color: var(--sims-muted); }
+
+/* Lantern Navigation Container */
+.workspace-navigation {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0.25rem;
+    padding-top: 1.75rem;
+    padding-bottom: 2.25rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    position: relative;
+}
+
+.workspace-navigation::-webkit-scrollbar {
+    display: none;
+}
+
+/* Vertical wire & track - extended generously beyond navigation content */
+.lantern-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.25rem;
+    width: 2rem;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.lantern-wire {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.35rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    background: linear-gradient(to bottom,
+        rgba(100, 115, 105, 0.15) 0%,
+        rgba(60, 90, 75, 0.45) 15%,
+        rgba(60, 90, 75, 0.45) 85%,
+        rgba(100, 115, 105, 0.15) 100%
+    );
+    border-radius: 1px;
+}
+
+.lantern-wire::before,
+.lantern-wire::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #4a6352, #1f2c23);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.lantern-wire::before {
+    top: -3px;
+}
+
+.lantern-wire::after {
+    bottom: -3px;
+}
+
+/* Lantern Carrier (sliding container with soft fluid damping) */
+.lantern-carrier {
+    position: absolute;
+    top: 0;
+    left: 0.25rem;
+    width: 2rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+    will-change: transform;
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Natural directional swing when gliding */
+.lantern-carrier.is-moving-down .lantern-svg {
+    transform: rotate(-4.5deg) translateY(1px);
+    transition: transform 180ms ease-out;
+}
+
+.lantern-carrier.is-moving-up .lantern-svg {
+    transform: rotate(4.5deg) translateY(-1px);
+    transition: transform 180ms ease-out;
+}
+
+.lantern-carrier:not(.is-moving-down):not(.is-moving-up) .lantern-svg {
+    transform: rotate(0deg) translateY(0);
+    transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Soft click pulse on lantern */
+.lantern-carrier.is-clicking .lantern-glow {
+    transform: translate(-50%, -50%) scale(1.35);
+    background: radial-gradient(circle closest-side,
+        rgba(255, 195, 75, 0.52) 0%,
+        rgba(255, 160, 40, 0.28) 45%,
+        rgba(255, 120, 0, 0.08) 75%,
+        transparent 100%
+    );
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background 220ms ease-out;
+}
+
+.lantern-carrier.is-clicking .lantern-svg {
+    transform: scale(0.93);
+    transition: transform 120ms ease-out;
+}
+
+/* Vertical light beam extending up and down the wire */
+.lantern-beam {
+    position: absolute;
+    top: -110px;
+    bottom: -110px;
+    left: 50%;
+    width: 6px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(255, 190, 60, 0.12) 25%,
+        rgba(255, 220, 100, 0.7) 50%,
+        rgba(255, 190, 60, 0.12) 75%,
+        transparent 100%
+    );
+    filter: blur(1.5px);
+    pointer-events: none;
+    opacity: 0.9;
+}
+
+/* Warm ambient radial glow around the lantern */
+.lantern-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+        rgba(255, 175, 45, 0.32) 0%,
+        rgba(255, 150, 30, 0.15) 40%,
+        rgba(255, 120, 0, 0.04) 70%,
+        transparent 100%
+    );
+    filter: blur(6px);
+    pointer-events: none;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms ease;
+}
+
+/* The SVG Lantern element */
+.lantern-svg {
+    position: relative;
+    width: 25px;
+    height: 38px;
+    overflow: visible;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+    transition: transform 260ms ease-out;
+}
+
+/* Organic flame flicker animation */
+.lantern-flame {
+    transform-origin: 16px 29px;
+    animation: lantern-flame-flicker 2.4s ease-in-out infinite;
+}
+
+@keyframes lantern-flame-flicker {
+    0%, 100% {
+        transform: scale(1) translateY(0);
+        opacity: 0.95;
+        filter: drop-shadow(0 0 4px rgba(255, 180, 50, 0.9));
+    }
+    20% {
+        transform: scale(1.05, 0.96) translateY(-0.4px) rotate(-0.8deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 6px rgba(255, 205, 70, 1));
+    }
+    45% {
+        transform: scale(0.96, 1.03) translateY(0.3px) rotate(0.6deg);
+        opacity: 0.92;
+        filter: drop-shadow(0 0 3px rgba(255, 160, 40, 0.85));
+    }
+    70% {
+        transform: scale(1.03, 0.97) translateY(-0.2px) rotate(-0.5deg);
+        opacity: 0.98;
+        filter: drop-shadow(0 0 5px rgba(255, 195, 60, 0.95));
+    }
+    85% {
+        transform: scale(0.98, 1.01) translateY(0.1px) rotate(0.3deg);
+        opacity: 0.94;
+        filter: drop-shadow(0 0 4px rgba(255, 175, 45, 0.9));
+    }
+}
+
+/* Navigation items with soft tactile feedback and lateral hover motion */
+.dashboard-nav {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    margin: 0;
+    border-radius: 10px;
+    color: var(--sims-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    --lantern-light: 0;
+    transform: translateX(0) scale(1);
+    transition: color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                text-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft lateral glide on hover */
+a.dashboard-nav:hover {
+    background: var(--sims-hover);
+    color: var(--sims-text);
+    transform: translateX(3px);
+    box-shadow: 0 0 18px -2px rgba(255, 180, 50, calc(0.15 + var(--lantern-light) * 0.18));
+}
+
+a.dashboard-nav:hover .dashboard-icon {
+    color: var(--sims-primary);
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(255, 180, 50, 0.45));
+}
+
+/* Tactile cushioned press on click */
+.dashboard-nav:active {
+    transform: translateX(1px) scale(0.978);
+    transition: transform 90ms ease-out;
+}
+
+/* Click confirmation pulse */
+.dashboard-nav.is-clicked {
+    box-shadow: 0 0 22px rgba(255, 180, 50, 0.4), inset 0 0 0 1px rgba(255, 180, 50, 0.45);
+}
+
+.dashboard-nav:focus-visible {
+    outline: 2px solid var(--sims-primary);
+    outline-offset: 2px;
+}
+
+.dashboard-nav .dashboard-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--sims-muted);
+    transition: color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                filter 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dashboard-nav > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: text-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Active navigation item: forest green pill, always clearly distinguishable */
+.dashboard-nav.active,
+a.dashboard-nav.active:hover {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--sims-primary);
+}
+
+.dashboard-nav.active:hover {
+    transform: translateX(2px);
+}
+
+.dashboard-nav.active .dashboard-icon,
+a.dashboard-nav.active:hover .dashboard-icon {
+    color: var(--sims-primary);
+}
+
+/* Warm text glow on active item when hooked (resting state) */
+.workspace-navigation[data-state="hooked"] .dashboard-nav.active > span {
+    text-shadow: 0 0 12px rgba(255, 175, 40, 0.4);
+}
+
+.workspace-navigation[data-state="hooked"] .dashboard-nav.active .dashboard-icon {
+    filter: drop-shadow(0 0 4px rgba(255, 180, 50, 0.35));
+}
+
+a.dashboard-nav:hover > span {
+    text-shadow: 0 0 12px rgba(255, 175, 40, 0.35);
+}
+
+.dashboard-nav.disabled {
+    cursor: default;
+    color: var(--sims-muted);
+}
+
+.dashboard-nav small {
+    display: block;
+    font-size: .75rem;
+    margin-top: .5rem;
+}
+
+.dashboard-topbar { position: sticky; top: 0; z-index: 20; min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem; background: var(--sims-panel); border-bottom: 1px solid var(--sims-border); }
+.topbar-context { display: flex; flex: 1; align-items: center; gap: .5rem; min-width: 0; }
+.btn-menu { min-width: 2.5rem; padding: .5rem; border: 1px solid var(--sims-border); color: var(--sims-muted); }
+.btn-menu:hover { color: var(--sims-text); background: var(--sims-hover); }
+.sims-breadcrumb { min-width: 0; }
+.sims-breadcrumb ol { display: flex; align-items: center; gap: .5rem; list-style: none; padding: 0; margin: 0; font-size: .875rem; }
+.sims-breadcrumb li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.sims-breadcrumb li:not(:last-child) { flex-shrink: 0; }
+.sims-breadcrumb a { color: var(--sims-muted); text-decoration: none; white-space: nowrap; }
+.sims-breadcrumb a:hover { color: var(--sims-primary); text-decoration: underline; }
+.sims-breadcrumb li[aria-current] { font-weight: 500; color: var(--sims-text); }
+.sims-breadcrumb li > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sims-breadcrumb .dashboard-icon { width: 1rem; height: 1rem; color: var(--sims-muted); }
+.topbar-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.topbar-link { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; min-height: 2.5rem; padding: .5rem; border: 1px solid var(--sims-border); border-radius: var(--sims-radius); color: var(--sims-muted); text-decoration: none; }
+.topbar-link:hover { color: var(--sims-primary); background: var(--sims-tint); }
+.dashboard-main { flex: 1; padding: 2rem; width: 100%; max-width: 96rem; margin-inline: auto; min-width: 0; }
+.dashboard-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+.dashboard-heading > div { min-width: 0; }
+.dashboard-heading h1 { margin-bottom: .5rem; overflow-wrap: anywhere; }
+.dashboard-heading p:last-child { color: var(--sims-muted); font-size: .875rem; margin-bottom: 0; max-width: 65ch; }
+.subtle-badge { display: inline-flex; align-items: center; padding: 0 .5rem; min-height: 1.5rem; background: var(--sims-hover); color: var(--sims-muted); border: 1px solid var(--sims-border); border-radius: var(--sims-radius); font-size: .75rem; white-space: nowrap; }
+.workspace-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.metrics-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metrics-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.metric-card { box-shadow: var(--sims-card-shadow); padding: 1.5rem; min-width: 0; border: 1px solid var(--sims-border); border-radius: var(--sims-radius); background: var(--sims-surface); }
+.metric-label > .dashboard-icon { width: 2rem; height: 2rem; padding: .5rem; box-sizing: content-box; color: var(--sims-primary); background: var(--sims-tint); border-radius: var(--sims-radius); }
+.metric-label { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; color: var(--sims-muted); font-size: .875rem; line-height: 1.5; }
+.metric-value { font-size: 2rem; font-weight: 700; line-height: 1.25; letter-spacing: -.025em; margin: 1rem 0 .5rem; color: var(--sims-text); }
+.metric-detail { color: var(--sims-muted); font-size: .75rem; margin: 0; overflow-wrap: anywhere; }
+.dashboard-panel { box-shadow: var(--sims-card-shadow); border: 1px solid var(--sims-border); border-radius: var(--sims-panel-radius); background: var(--sims-surface); margin-bottom: 1.5rem; overflow: hidden; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--sims-border); }
+.panel-heading > div { min-width: 0; }
+.panel-heading h2 { font-size: 1rem; margin: 0; }
+.panel-heading p { color: var(--sims-muted); font-size: .875rem; margin: .5rem 0 0; }
+.inline-empty { padding: 2rem 1.5rem; color: var(--sims-muted); font-size: .875rem; }
+.inline-empty h3 { font-size: 1rem; color: var(--sims-text); margin-bottom: .5rem; }
+.inline-empty p { max-width: 60ch; margin: 0; }
+.profile-panel { margin-top: 1.5rem; }
+.profile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; padding: 1.5rem; margin: 0; }
+.profile-grid dt { color: var(--sims-muted); font-size: .75rem; font-weight: 400; margin-bottom: .5rem; }
+.profile-grid dd { color: var(--sims-text); font-size: .875rem; margin: 0; overflow-wrap: anywhere; }
+.data-note { margin: 0; padding: 1rem 1.5rem 0; font-size: .75rem; color: var(--sims-muted); }
+.dashboard-state { padding: 2rem; background: var(--sims-surface); border: 1px solid var(--sims-border); border-radius: var(--sims-radius); max-width: 52rem; }
+.dashboard-state > .dashboard-icon { width: 1.5rem; height: 1.5rem; color: var(--sims-primary); margin-bottom: 1rem; }
+.dashboard-state h1 { font-size: 1.5rem; }
+.dashboard-state p { color: var(--sims-muted); max-width: 65ch; }
+.dashboard-notice { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; border: 1px solid var(--sims-border); border-radius: var(--sims-panel-radius); background: var(--sims-surface); margin-bottom: 1.5rem; }
+.dashboard-notice strong { display: block; font-size: 1rem; margin-bottom: .5rem; }
+.dashboard-notice p { color: var(--sims-muted); font-size: .875rem; margin: 0; max-width: 65ch; }
+.dashboard-notice .btn { flex-shrink: 0; }
+.dashboard-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; padding: 1rem 2rem; color: var(--sims-muted); font-size: .75rem; }
+.dashboard-loading { margin-bottom: 1rem; padding: 1rem; color: var(--sims-text); background: var(--sims-hover); border-radius: var(--sims-radius); font-size: .875rem; }
+.dashboard-loading[hidden] { display: none; }
+@media (min-width: 992px) {
+    .dashboard-sidebar { position: sticky; top: 0; height: 100dvh; visibility: visible !important; transform: none !important; z-index: 30; }
+}
+@media (max-width: 1199.98px) {
+    .metrics-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 991.98px) {
+    .dashboard-app { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-sidebar { position: fixed; max-width: calc(100% - 2rem); }
+    .dashboard-topbar { padding-inline: 1.5rem; }
+    .dashboard-main { padding: 1.5rem; }
+}
+@media (max-width: 767.98px) {
+    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .dashboard-topbar { min-height: 4rem; padding: .5rem 1rem; gap: .5rem; }
+    .sims-breadcrumb li:not(:last-child), .sims-breadcrumb li > .dashboard-icon { display: none; }
+    .topbar-link, .btn-menu { min-width: 3rem; min-height: 3rem; }
+    .dashboard-main { padding: 1rem; }
+    .dashboard-heading { flex-direction: column; margin-bottom: 1.5rem; }
+    .metric-grid, .metrics-four, .metrics-two, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .metric-card, .panel-heading, .inline-empty, .profile-grid, .dashboard-state { padding: 1rem; }
+    .dashboard-notice { flex-direction: column; align-items: flex-start; padding: 1rem; }
+    .dashboard-footer { padding: 1rem; }
+}
+
+.topbar-search { display: inline-flex; align-items: center; gap: .5rem; color: var(--sims-muted); }
+.topbar-search[hidden] { display: none; }
+.topbar-search kbd { background: var(--sims-surface); color: var(--sims-muted); border: 1px solid var(--sims-border); border-radius: .25rem; padding: 0 .5rem; }
+.topbar-academic { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; width: auto; font-size: .75rem; font-weight: 600; }
+.topbar-account { border: 0; background: transparent; padding: 0; border-radius: var(--sims-radius); cursor: pointer; }
+.topbar-account .account-avatar { border: 1px solid var(--sims-border); }
+.topbar-account:hover .account-avatar, .topbar-account[aria-expanded="true"] .account-avatar { background: var(--sims-hover); }
+@media (max-width: 1199.98px) { .topbar-search > span, .topbar-search kbd { display: none; } }
+@media (max-width: 767.98px) { .topbar-academic { display: none; } }
+@media (max-width: 575.98px) { .topbar-search { padding: .5rem; min-width: 3rem; } .topbar-account .account-avatar { width: 3rem; height: 3rem; } }
+
+/* Dark mode theme overrides for lantern */
+:root[data-theme="dark"] .lantern-wire {
+    background: linear-gradient(to bottom,
+        rgba(140, 216, 173, 0.1) 0%,
+        rgba(140, 216, 173, 0.45) 15%,
+        rgba(140, 216, 173, 0.45) 85%,
+        rgba(140, 216, 173, 0.1) 100%
+    );
+}
+
+:root[data-theme="dark"] .lantern-wire::before,
+:root[data-theme="dark"] .lantern-wire::after {
+    background: radial-gradient(circle at 35% 35%, #759c83, #233e2e);
+}
+
+:root[data-theme="dark"] .lantern-glow {
+    background: radial-gradient(circle closest-side,
+        rgba(255, 185, 60, 0.4) 0%,
+        rgba(255, 140, 30, 0.22) 40%,
+        rgba(255, 100, 0, 0.08) 70%,
+        transparent 100%
+    );
+}
+
+:root[data-theme="dark"] .dashboard-nav.active,
+:root[data-theme="dark"] a.dashboard-nav.active:hover {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    box-shadow: inset 0 0 0 1px rgba(140, 216, 173, 0.35);
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .lantern-carrier {
+        transition: none !important;
+    }
+    .lantern-carrier .lantern-svg {
+        transition: none !important;
+    }
+    .lantern-flame {
+        animation: none !important;
+    }
+    .dashboard-nav {
+        transform: none !important;
+        transition: color var(--sims-duration) ease, background-color var(--sims-duration) ease !important;
+    }
+}

@@ -1,0 +1,17 @@
+@model ReferencePicker
+<div class="courses-field courses-filter-faculty" data-course-faculty data-endpoint="@Model.Endpoint">
+    <label for="@Model.Name" class="form-label">Giảng viên</label>
+    <select id="@Model.Name" name="@Model.Name" class="form-select">
+        <option value="">Tất cả giảng viên</option>
+        @foreach (var option in Model.Options) { <option value="@option.Id" selected="@(Model.Value == option.Id)">@option.Label @(!option.Available ? "(không khả dụng)" : "")</option> }
+    </select>
+    <div class="courses-faculty-control" hidden>
+        <input id="FacultyId-search" type="text" class="form-control" role="combobox" aria-autocomplete="list" aria-controls="FacultyId-options" aria-expanded="false" aria-describedby="FacultyId-status" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Tất cả giảng viên" />
+        <button type="button" class="courses-faculty-toggle" aria-label="Mở danh sách giảng viên" aria-controls="FacultyId-options" tabindex="-1"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("chevron-right")' /></button>
+    </div>
+    <div id="FacultyId-popup" class="courses-faculty-popup" popover="manual" hidden>
+        <div id="FacultyId-options" role="listbox" aria-label="Giảng viên"></div>
+        <p id="FacultyId-status" class="courses-faculty-status" role="status">Nhập mã hoặc tên để tìm giảng viên.</p>
+    </div>
+    @Html.ValidationMessage(Model.Name, null, new { @class = "text-danger" })
+</div>

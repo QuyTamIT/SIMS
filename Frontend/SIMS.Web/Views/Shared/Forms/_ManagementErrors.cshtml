@@ -1,0 +1,8 @@
+@if (!ViewData.ModelState.IsValid)
+{ <div class="alert alert-danger management-error-summary" role="alert" tabindex="-1" aria-labelledby="student-error-title"><h2 id="student-error-title">Vui lòng kiểm tra thông tin</h2><ul>
+@foreach(var entry in ViewData.ModelState.Where(entry => entry.Value?.Errors.Count > 0)) { foreach(var error in entry.Value!.Errors) {
+    var message = string.IsNullOrEmpty(error.ErrorMessage) ? "Giá trị nhập không hợp lệ." : error.ErrorMessage;
+    var link = ViewData["ErrorFieldLinks"] is not false && entry.Key != "ExpectedUpdatedAt" && ViewData.ModelMetadata.Properties.Any(p => p.PropertyName == entry.Key);
+    <li>@if(link){<a href="@("#" + entry.Key)">@message</a>}else{@message}</li>
+} }
+</ul>@if(ViewData["ReloadManagement"] is string reload) { <a class="btn btn-outline-danger mt-2" href="@reload">Tải bản mới (bỏ nội dung chưa lưu)</a> }</div> }

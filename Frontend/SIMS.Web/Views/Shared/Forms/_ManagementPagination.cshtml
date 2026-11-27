@@ -1,0 +1,7 @@
+@model ManagementPagination
+<nav class="management-pagination" aria-label="@Model.Label"><span>Trang @Model.Number / @Model.Pages</span><ul class="pagination mb-0">
+@if (Model.Number > 1) { <li class="page-item"><a class="page-link" href="@Model.Link(Model.Number - 1)">Trước</a></li> }
+@for(var page = Math.Max(1, Model.Number - 2); page <= Math.Min(Model.Pages, Model.Number + 2); page++)
+{ <li class="page-item @(page == Model.Number ? "active" : "")"><a class="page-link" href="@Model.Link(page)" aria-current="@(page == Model.Number ? "page" : null)">@(page)</a></li> }
+@if (Model.Number < Model.Pages) { <li class="page-item"><a class="page-link" href="@Model.Link(Model.Number + 1)">Sau</a></li> }
+</ul></nav>

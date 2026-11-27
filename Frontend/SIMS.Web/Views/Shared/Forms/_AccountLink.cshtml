@@ -1,0 +1,9 @@
+@model AccountLinkViewModel
+<fieldset class="management-account-picker"><legend>Tài khoản Identity <small>(không bắt buộc)</small></legend>
+@if(Model.HasLinkedAccount) { <p>Đã liên kết: <strong>@Model.LinkedAccount</strong>. Không được chuyển hoặc tách tài khoản tại đây.</p><input asp-for="UserId" type="hidden" /> }
+else {
+<p>Chọn tài khoản @Model.Role hiện có. Tài khoản được gắn sẽ có quyền xem dữ liệu của hồ sơ này. Họ tên/email lấy từ Identity, không chỉnh sửa tại form này.</p>
+<label class="form-label" for="account-search">Tìm theo tên hoặc email</label><div class="input-group"><input id="account-search" class="form-control" type="search" maxlength="128" placeholder="Ít nhất 3 ký tự" /><button class="btn btn-outline-secondary" id="account-find" data-account-endpoint="@Model.Endpoint" type="button">Tìm tài khoản</button></div>
+<p id="account-status" role="status" class="form-text">Tối đa 20 kết quả; chỉ tài khoản đang hoạt động, có @Model.Role role và chưa liên kết hồ sơ cùng loại.</p><div id="account-results"></div>
+<label asp-for="UserId" class="form-label mt-2">UserId liên kết (tùy chọn)</label><input asp-for="UserId" class="form-control" maxlength="450" aria-describedby="user-help" /><small id="user-help" class="form-text">Chọn từ kết quả tìm kiếm hoặc nhập UserId đã biết. Để trống nếu chưa có tài khoản. Server luôn kiểm tra lại điều kiện.</small> }
+<span asp-validation-for="UserId" class="text-danger"></span></fieldset>

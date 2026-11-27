@@ -1,0 +1,11 @@
+@using SIMS.Web.Models.Academics
+@model AcademicConfirmation
+@{ Layout="~/Views/Shared/Layouts/_DashboardLayout.cshtml";ViewData["Title"]=Model.Title;ViewData["ErrorFieldLinks"]=false; }
+<section class="dashboard-heading"><div><h1>@Model.Title · @Model.Code</h1><p>@Model.Description</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel">
+<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+@if(Model.BlockReason!=null){<p class="alert alert-warning" role="status">@Model.BlockReason</p>}
+<form data-confirm="@Model.Description" data-confirm-title="@Model.Title" data-confirm-danger='true' method="post" data-management-form>@Html.AntiForgeryToken()
+<input type="hidden" name="ExpectedUpdatedAt" value="@Model.ExpectedUpdatedAt" /><input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+<div class="management-form-actions"><button type="submit" class="btn btn-danger" disabled="@(Model.BlockReason!=null)">Xác nhận @Model.Title.ToLowerInvariant()</button><a class="btn btn-outline-secondary" href="@Model.ReturnUrl">Hủy</a></div>
+</form></section>

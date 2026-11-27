@@ -1,0 +1,290 @@
+@using System.Globalization
+@model AdminSystemViewModel
+@{
+    Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Phân tích hệ thống";
+    var totals = Model.Totals;
+    var analytics = Model.Analytics;
+    var ratio = Model.GradeProgress;
+    var rows = totals.DepartmentRows;
+    var maximum = rows.Count == 0 ? 0 : rows.Max(d => Math.Max(d.Students, Math.Max(d.Faculties, d.Courses)));
+    var ceiling = Math.Max(4, Math.Ceiling(maximum / 4d) * 4);
+    var plotWidth = Math.Max(640, rows.Count * 108 + 72);
+    string Svg(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/dashboard-insights.css" asp-append-version="true" />
+}
+
+<div class="analytics-page">
+    <!-- Header -->
+    <header class="insights-heading">
+        <div>
+            <h1>Phân tích hệ thống</h1>
+            <p>Trung tâm giám sát nguồn lực và điều phối dữ liệu đào tạo toàn viện.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <a class="btn btn-primary" href="/Admin/Students/Create">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("plus")' />
+                Thêm sinh viên
+            </a>
+            <a class="btn btn-outline-secondary" href="/Admin/Courses/Assignments">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                Phân công môn
+            </a>
+        </div>
+    </header>
+
+    <!-- 4-Card System Telemetry KPI Grid -->
+    <section class="admin-kpi-grid" aria-label="Chỉ số hệ thống đào tạo">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-top">
+                <span class="admin-kpi-label">Sinh viên</span>
+                <span class="admin-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
+            </div>
+            <div class="admin-kpi-val">@DashboardDisplay.Count(totals.Students)</div>
+            <div class="admin-kpi-note">Hồ sơ đang hoạt động</div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-top">
+                <span class="admin-kpi-label">Giảng viên</span>
+                <span class="admin-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /></span>
+            </div>
+            <div class="admin-kpi-val">@DashboardDisplay.Count(totals.Faculties)</div>
+            <div class="admin-kpi-note">Đội ngũ giảng dạy hiện có</div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-top">
+                <span class="admin-kpi-label">Môn học</span>
+                <span class="admin-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' /></span>
+            </div>
+            <div class="admin-kpi-val">@DashboardDisplay.Count(totals.Courses)</div>
+            <div class="admin-kpi-note">Học phần trong chương trình</div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-top">
+                <span class="admin-kpi-label">Khoa đào tạo</span>
+                <span class="admin-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' /></span>
+            </div>
+            <div class="admin-kpi-val">@DashboardDisplay.Count(totals.Departments)</div>
+            <div class="admin-kpi-note">Đơn vị quản lý chuyên môn</div>
+        </div>
+    </section>
+
+    <!-- Central Analytics Split -->
+    <div class="analytics-grid">
+        <!-- Left: Department Resource Distribution Visualizer -->
+        <section class="insights-panel distribution-panel" aria-labelledby="distribution-title">
+            <header class="insights-panel-heading">
+                <div>
+                    <h2 id="distribution-title">Phân bố nguồn lực theo khoa</h2>
+                    <p>So sánh tương quan giữa Sinh viên, Giảng viên và Môn học trên từng đơn vị đào tạo.</p>
+                </div>
+                <a href="/Admin/Departments" class="insights-text-link">
+                    Quản lý khoa
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </header>
+
+            @if (rows.Count == 0)
+            {
+                <div class="insights-empty">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
+                    <h3>Chưa có khoa để so sánh</h3>
+                    <p>Dữ liệu phân bố sẽ tự động hiển thị ngay khi các khoa và môn học được liên kết.</p>
+                    <a href="/Admin/Departments/Create" class="btn btn-outline-secondary">Thêm khoa mới</a>
+                </div>
+            }
+            else
+            {
+                <ul class="chart-legend" aria-label="Chú giải các chuỗi dữ liệu">
+                    <li><span class="series-student"></span>Sinh viên</li>
+                    <li><span class="series-faculty"></span>Giảng viên</li>
+                    <li><span class="series-course"></span>Môn học</li>
+                </ul>
+
+                <figure class="dashboard-chart">
+                    <div class="chart-scroll" role="region" tabindex="0" aria-label="Biểu đồ cột theo khoa; cuộn ngang để xem thêm">
+                        <svg class="department-chart" width="@plotWidth" height="300" viewBox="0 0 @plotWidth 300" role="group" aria-labelledby="department-chart-title department-chart-desc">
+                            <title id="department-chart-title">Phân bố dữ liệu đào tạo theo khoa</title>
+                            <desc id="department-chart-desc">Trục dọc là số lượng, bắt đầu từ 0. Mỗi khoa có ba cột. Dùng Tab để đọc giá trị hoặc mở bảng dữ liệu bên dưới.</desc>
+                            @for (var tick = 0; tick <= 4; tick++)
+                            {
+                                var y = 242 - tick * 52;
+                                <g class="plot-grid" aria-hidden="true">
+                                    <line x1="48" y1="@y" x2="@(plotWidth - 16)" y2="@y" />
+                                    <text x="38" y="@(y + 4)" text-anchor="end">@DashboardDisplay.Count((long)(ceiling * tick / 4))</text>
+                                </g>
+                            }
+                            @for (var i = 0; i < rows.Count; i++)
+                            {
+                                var row = rows[i];
+                                var x = 70 + i * ((plotWidth - 72d) / rows.Count);
+                                var tip = $"{row.Name}: {DashboardDisplay.Count(row.Students)} sinh viên, {DashboardDisplay.Count(row.Faculties)} giảng viên, {DashboardDisplay.Count(row.Courses)} môn học";
+                                <g class="bar-group" tabindex="0" role="img" aria-label="@tip" data-chart-tip="@tip">
+                                    <rect class="series-student" x="@Svg(x)" y="@Svg(242 - row.Students / ceiling * 208)" width="18" height="@Svg(row.Students / ceiling * 208)" rx="4" />
+                                    <rect class="series-faculty" x="@Svg(x + 23)" y="@Svg(242 - row.Faculties / ceiling * 208)" width="18" height="@Svg(row.Faculties / ceiling * 208)" rx="4" />
+                                    <rect class="series-course" x="@Svg(x + 46)" y="@Svg(242 - row.Courses / ceiling * 208)" width="18" height="@Svg(row.Courses / ceiling * 208)" rx="4" />
+                                    <text class="plot-label" x="@Svg(x + 31)" y="270" text-anchor="middle">@row.Code</text>
+                                </g>
+                            }
+                        </svg>
+                    </div>
+                    <figcaption>Tối đa 20 khoa theo mã; phản ánh dữ liệu chưa xóa. KPI phía trên bao quát toàn hệ thống.</figcaption>
+                </figure>
+
+                <details class="chart-data-table">
+                    <summary>Xem bảng số liệu chi tiết</summary>
+                    <div class="table-responsive" role="region" aria-label="Số liệu ma trận theo khoa" tabindex="0">
+                        <table class="table dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Khoa đào tạo</th>
+                                    <th scope="col" class="text-end">Sinh viên</th>
+                                    <th scope="col" class="text-end">Giảng viên</th>
+                                    <th scope="col" class="text-end">Môn học</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in rows)
+                                {
+                                    <tr>
+                                        <th scope="row">@row.Code · @row.Name</th>
+                                        <td class="text-end">@DashboardDisplay.Count(row.Students)</td>
+                                        <td class="text-end">@DashboardDisplay.Count(row.Faculties)</td>
+                                        <td class="text-end">@DashboardDisplay.Count(row.Courses)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
+        </section>
+
+        <!-- Right: Academic Grading & System Health Monitor -->
+        <section class="insights-panel grading-panel" aria-labelledby="grading-title">
+            <header class="insights-panel-heading">
+                <div>
+                    <h2 id="grading-title">Tình trạng nhập điểm</h2>
+                    <p>Tiến độ đánh giá học kỳ đang hoạt động.</p>
+                </div>
+            </header>
+
+            @if (analytics.ActiveEnrollments > 0 && ratio.Percent.HasValue)
+            {
+                <figure class="grade-donut">
+                    <svg viewBox="0 0 200 200" role="img" aria-labelledby="grade-chart-title">
+                        <title id="grade-chart-title">@analytics.GradedEnrollments trên @analytics.ActiveEnrollments đăng ký đã có điểm, tương ứng @ratio.Label</title>
+                        <circle class="donut-track" cx="100" cy="100" r="76" />
+                        <circle class="donut-value" cx="100" cy="100" r="76" pathLength="100" stroke-dasharray="@ratio.SvgValue @ratio.SvgRemainder" transform="rotate(-90 100 100)" />
+                        <text class="donut-number" x="100" y="99" text-anchor="middle">@ratio.Label</text>
+                        <text class="donut-label" x="100" y="121" text-anchor="middle">đã có điểm</text>
+                    </svg>
+
+                    <div class="grade-legend-box">
+                        <div class="grade-legend">
+                            <i class="series-student"></i>
+                            <span>Đã có điểm</span>
+                            <strong>@DashboardDisplay.Count(analytics.GradedEnrollments)</strong>
+                        </div>
+                        <div class="grade-legend">
+                            <i class="series-pending"></i>
+                            <span>Chờ điểm</span>
+                            <strong>@DashboardDisplay.Count(analytics.ActiveEnrollments - analytics.GradedEnrollments)</strong>
+                        </div>
+                    </div>
+                </figure>
+                <div style="padding: 0 1.5rem 1rem;">
+                    <p class="ratio-method" title="Số đã có điểm / tổng số đăng ký học phần trong kỳ đang hoạt động × 100">
+                        Tỷ lệ: @DashboardDisplay.Count(analytics.GradedEnrollments)/@DashboardDisplay.Count(analytics.ActiveEnrollments) hồ sơ đăng ký.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="insights-empty">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                    <h3>@(analytics.ActiveSemesters.Count == 0 ? "Chưa có kỳ hoạt động" : "Chưa có đăng ký trong kỳ")</h3>
+                    <p>Tỷ lệ nhập điểm sẽ xuất hiện khi có sinh viên đăng ký môn trong học kỳ đang mở.</p>
+                </div>
+            }
+
+            <div class="panel-scope" style="margin-top: auto; padding: 0.875rem 1.5rem; background: var(--sims-panel); border-top: 1px solid var(--sims-border); font-size: 0.8125rem; color: var(--sims-muted);">
+                <span>Học kỳ theo dõi: <strong>@(analytics.ActiveSemesters.Count == 0 ? "Chưa xác định" : string.Join(" · ", analytics.ActiveSemesters))</strong></span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom: Operational Command Center -->
+    <section class="insights-panel" aria-labelledby="operations-title">
+        <header class="insights-panel-heading">
+            <div>
+                <h2 id="operations-title">Trung tâm điều phối tác vụ (Operational Hub)</h2>
+                <p>Các điểm cần xử lý ngay để bảo đảm thông suốt dữ liệu đào tạo và phân quyền.</p>
+            </div>
+            <a class="insights-text-link" href="/WorkQueue/Administrator">
+                Xem toàn bộ hàng đợi
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+            </a>
+        </header>
+
+        <div class="operational-dispatch-grid">
+            <a href="/Admin/Accounts?Role=Student&amp;Status=active&amp;Linked=no" class="operational-card @(analytics.UnlinkedStudentAccounts > 0 ? "has-warning" : null)">
+                <div class="operational-card-content">
+                    <div class="operational-card-icon">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
+                    </div>
+                    <div>
+                        <h3 class="operational-card-title">Tài khoản sinh viên chưa liên kết</h3>
+                        <p class="operational-card-sub">Tài khoản đang hoạt động · chưa gắn hồ sơ học vụ</p>
+                    </div>
+                </div>
+                <span class="operational-card-badge">@DashboardDisplay.Count(analytics.UnlinkedStudentAccounts)</span>
+            </a>
+
+            <a href="/Admin/Accounts?Role=Faculty&amp;Status=active&amp;Linked=no" class="operational-card @(analytics.UnlinkedFacultyAccounts > 0 ? "has-warning" : null)">
+                <div class="operational-card-content">
+                    <div class="operational-card-icon">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' />
+                    </div>
+                    <div>
+                        <h3 class="operational-card-title">Tài khoản giảng viên chưa liên kết</h3>
+                        <p class="operational-card-sub">Cần xác minh danh tính và gán hồ sơ giảng dạy</p>
+                    </div>
+                </div>
+                <span class="operational-card-badge">@DashboardDisplay.Count(analytics.UnlinkedFacultyAccounts)</span>
+            </a>
+
+            <a href="/Admin/Courses/Assignments" class="operational-card @(analytics.UnassignedCourses > 0 ? "has-warning" : null)">
+                <div class="operational-card-content">
+                    <div class="operational-card-icon">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                    </div>
+                    <div>
+                        <h3 class="operational-card-title">Môn học chưa phân công</h3>
+                        <p class="operational-card-sub">Chưa gán giảng viên phụ trách cho học phần</p>
+                    </div>
+                </div>
+                <span class="operational-card-badge">@DashboardDisplay.Count(analytics.UnassignedCourses)</span>
+            </a>
+
+            <a href="/Admin/Grades?Graded=no" class="operational-card @(analytics.PendingEnrollments > 0 ? "has-warning" : null)">
+                <div class="operational-card-content">
+                    <div class="operational-card-icon">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                    </div>
+                    <div>
+                        <h3 class="operational-card-title">Đăng ký chưa có điểm</h3>
+                        <p class="operational-card-sub">Hồ sơ đăng ký đang chờ đánh giá kết quả</p>
+                    </div>
+                </div>
+                <span class="operational-card-badge">@DashboardDisplay.Count(analytics.PendingEnrollments)</span>
+            </a>
+        </div>
+    </section>
+</div>

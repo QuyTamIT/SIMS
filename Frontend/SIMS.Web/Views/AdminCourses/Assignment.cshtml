@@ -1,0 +1,13 @@
+@model AssignmentForm
+@{ViewData["Title"]="Phân công giảng viên";ViewData["ManagementForm"]=true;}
+<section class="dashboard-heading"><div><h1>Phân công · @Model.Original.Code</h1><p>@Model.Original.Title · @Model.Original.Department</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel">
+<p>Giảng viên hiện tại: <strong>@AcademicDisplay.Faculty(Model.Original.AssignedFacultyId.HasValue,Model.Original.FacultyName,Model.Original.FacultyCode)</strong>.</p>
+<p class="alert alert-info">Phân công áp dụng cho môn hiện tại, không tạo lớp học phần hoặc lưu lịch sử người dạy theo kỳ. Gỡ phân công bằng cách chọn “Không chọn”. Đăng ký và điểm được giữ nguyên.</p>
+@if(Model.Original.IsDeleted){<p class="alert alert-warning">Môn đã xóa mềm: chỉ được giữ nguyên hoặc gỡ phân công; khôi phục môn trước khi gán người khác.</p>}
+<form method="post" data-management-form>@Html.AntiForgeryToken()<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+<input asp-for="ExpectedUpdatedAt" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
+<partial name="~/Views/Shared/Forms/_ReferencePicker.cshtml" model='@(new ReferencePicker("AssignedFacultyId","Giảng viên phụ trách","faculty",Model.AssignedFacultyId,Model.Faculties))' />
+<small class="form-text">Có thể phân công liên khoa. Hồ sơ chưa gắn Identity vẫn được phân công nhưng chưa có quyền đăng nhập xem môn.</small>
+<div class="management-form-actions mt-4"><button class="btn btn-primary" type="submit">Lưu phân công</button><a class="btn btn-outline-secondary" href="@Model.ReturnUrl">Hủy</a></div>
+</form></section>

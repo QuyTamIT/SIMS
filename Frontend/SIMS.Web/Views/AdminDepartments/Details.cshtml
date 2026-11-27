@@ -1,0 +1,9 @@
+@model DepartmentRow
+@{ ViewData["Title"]="Thông tin khoa";var back=(string)ViewData["ReturnUrl"]!; }
+<section class="dashboard-heading"><div><h1>@Model.Name</h1><p>@Model.Code · @(Model.IsDeleted?"Đã xóa mềm":"Chưa xóa")</p></div><div class="management-actions"><a class="btn btn-outline-secondary" href="@back">Danh sách</a><a class="btn btn-primary" href="@AcademicLinks.Screen("Departments",Model.Id,Model.IsDeleted?"Restore":"Edit",back)">@(Model.IsDeleted?"Khôi phục":"Sửa khoa")</a>@if(!Model.IsDeleted){<a class="btn btn-outline-danger" href="@AcademicLinks.Screen("Departments",Model.Id,"Delete",back)">Xóa mềm</a>}</div></section>
+<section class="dashboard-panel management-panel"><h2>Thông tin và quan hệ</h2><p class="management-address">@Model.Description</p><dl class="management-facts">
+<div><dt>Sinh viên chưa xóa</dt><dd><a href="/Admin/Students?DepartmentId=@Model.Id">@Model.Students hồ sơ</a></dd></div>
+<div><dt>Giảng viên chưa xóa</dt><dd><a href="/Admin/Faculties?DepartmentId=@Model.Id">@Model.Faculties hồ sơ</a></dd></div>
+<div><dt>Môn chưa xóa</dt><dd><a href="/Admin/Courses?DepartmentId=@Model.Id">@Model.Courses môn</a></dd></div><div><dt>Tổng tham chiếu đang lưu</dt><dd>@Model.AllReferences</dd></div>
+<div><dt>Ngày tạo (UTC)</dt><dd>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</dd></div><div><dt>Cập nhật (UTC)</dt><dd>@(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm:ss")??"Chưa cập nhật")</dd></div>
+</dl></section>

@@ -1,0 +1,10 @@
+﻿@model StudentConfirmation
+@{ var row = Model.Student.Profile; var verb = Model.Restore ? "Khôi phục" : "Xóa mềm"; ViewData["Title"] = verb + " hồ sơ"; }
+<section class="dashboard-heading"><div><h1>@verb @row.Code</h1><p>@(Model.Student.Summary.Name ?? "Hồ sơ chưa liên kết tài khoản khả dụng")</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+<div class="alert @(Model.Restore ? "alert-info" : "alert-warning")"><p>@(Model.Restore ? "Hồ sơ sẽ được khôi phục sau khi kiểm tra mã, khoa và tài khoản liên kết." : "Hồ sơ sẽ bị ẩn khỏi các luồng Student đang sử dụng. Tài khoản đăng nhập không bị khóa.")</p>
+<strong>Giữ nguyên @Model.Student.AllEnrollments đăng ký học và @Model.Student.AllResults kết quả học tập.</strong><p class="mb-0">Không xóa vật lý, không đổi điểm/GPA/CPA hoặc khôi phục dây chuyền các bản ghi con.</p></div>
+<p>Trạng thái hiện tại: <strong>@(row.IsDeleted ? "Đã xóa mềm" : "Chưa xóa")</strong>.</p>
+<form data-confirm="Kiểm tra thông tin hồ sơ trước khi tiếp tục. Đăng ký và kết quả học tập được giữ nguyên." data-confirm-title="Xác nhận thay đổi hồ sơ" data-confirm-danger='@(!Model.Restore ? "true" : "false")' method="post" data-student-form>@Html.AntiForgeryToken()<input type="hidden" name="ExpectedUpdatedAt" value="@Model.ExpectedUpdatedAt" /><input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+<div class="management-form-actions"><button class="btn @(Model.Restore ? "btn-primary" : "btn-danger")" type="submit">Xác nhận @verb.ToLowerInvariant()</button><a class="btn btn-outline-secondary" href="@StudentLinks.Screen(row.Id, "", Model.ReturnUrl)">Hủy</a></div></form></section>
+

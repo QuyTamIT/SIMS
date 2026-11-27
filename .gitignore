@@ -1,0 +1,23 @@
+# Build output
+**/bin/
+**/obj/
+.artifacts/
+
+# Visual Studio and user settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+*.pfx
+*.p12
+
+# Shared agent rules/skills are versioned; keep only project Codex configuration.
+.codex/*
+!.codex/config.toml

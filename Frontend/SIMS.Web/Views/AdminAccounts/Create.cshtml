@@ -1,0 +1,8 @@
+@model AccountForm
+@{ViewData["Title"]="Tạo tài khoản";}
+<h1>Tạo tài khoản</h1><p>Tài khoản chưa có mật khẩu. Không tạo hồ sơ mới hoặc mật khẩu mặc định. Sau khi tạo, cấp liên kết thiết lập mật khẩu riêng.</p>
+<div class="mb-3">Chọn loại tài khoản: <a href="?role=Student">Student</a> · <a href="?role=Faculty">Faculty</a></div>
+<form method="post" class="dashboard-panel p-4" data-ui-form>@Html.AntiForgeryToken()<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml"/><input asp-for="Role" type="hidden"/>
+<div class="row g-3"><div class="col-md-6"><label asp-for="FirstName" class="form-label">Tên</label><input asp-for="FirstName" class="form-control"/><span asp-validation-for="FirstName" class="text-danger"></span></div><div class="col-md-6"><label asp-for="LastName" class="form-label">Họ</label><input asp-for="LastName" class="form-control"/><span asp-validation-for="LastName" class="text-danger"></span></div><div class="col-12"><label asp-for="Email" class="form-label">Email</label><input asp-for="Email" class="form-control"/><span asp-validation-for="Email" class="text-danger"></span></div><div class="col-12"><partial name="~/Views/Shared/Forms/_ReferencePicker.cshtml" model='new ReferencePicker("ProfileId","Hồ sơ chưa liên kết (tùy chọn)",Model.Role,Model.ProfileId,Model.Profiles,Endpoint:"/Admin/Accounts/Profiles")'/></div></div>
+<p class="mt-3">Vai trò: <strong>@Model.Role</strong></p><button type="submit" class="btn btn-primary">Tạo tài khoản</button> <a class="btn btn-outline-secondary" href="/Admin/Accounts">Hủy</a></form>
+@section Scripts{<partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml"/>}

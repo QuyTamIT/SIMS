@@ -1,0 +1,172 @@
+@using SIMS.Web.Models.Workflows
+@model GradeForm
+@{
+    Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml";
+    ViewData["Title"] = $"{Model.Row.StudentCode} · Nhập điểm & Lịch sử";
+    ViewData["ManagementForm"] = true;
+    var root = "/Faculty/Grades";
+    var enabled = Model.Row.SemesterActive && !Model.Row.IsDeleted && Model.Row.RelatedAvailable && Model.Policy.AllowWrites;
+    var isPassed = Model.Row.Grade.HasValue && (decimal)Model.Row.Grade.Value >= Model.Policy.PassMark;
+    var initials = DashboardDisplay.Initials(Model.Row.StudentName ?? Model.Row.StudentCode);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/faculty.css" asp-append-version="true" />
+}
+
+<div class="faculty-grade-edit-workspace">
+    <!-- Breadcrumb / Header -->
+    <header class="faculty-page-header">
+        <div class="faculty-header-main">
+            <h1>Nhập điểm & Lịch sử thay đổi</h1>
+            <p>Học phần: <strong>@Model.Row.CourseCode · @Model.Row.Course</strong> · Học kỳ: <strong>@Model.Row.Semester</strong></p>
+        </div>
+        <div class="faculty-header-actions">
+            <a class="btn btn-outline-secondary" href="@(root + $"?CourseId={Model.Row.CourseId}&SemesterId={Model.Row.SemesterId}")">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                Quay lại Sổ điểm
+            </a>
+        </div>
+    </header>
+
+    @if (!enabled)
+    {
+        <div class="alert alert-warning mb-0" role="alert">
+            Không mở sửa điểm cho bản ghi này (học kỳ đã kết thúc, hồ sơ bị khóa hoặc chính sách ghi điểm chưa được bật).
+        </div>
+    }
+
+    <!-- Balanced 2-Column Layout (Cân đối hoàn hảo 2 bên) -->
+    <div class="faculty-grade-edit-layout">
+        <!-- Cột 1: Thông tin học vụ & Form nhập điểm -->
+        <div class="grade-edit-card">
+            <!-- Thẻ thông tin sinh viên -->
+            <div style="display: flex; gap: 1rem; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--sims-border);">
+                <div style="width: 3rem; height: 3rem; border-radius: 50%; background: var(--sims-tint); color: var(--sims-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.125rem;">
+                    @initials
+                </div>
+                <div>
+                    <h2 style="font-size: 1.125rem; font-weight: 700; color: var(--sims-text); margin: 0;">
+                        @(Model.Row.StudentName ?? "Chưa liên kết hồ sơ")
+                    </h2>
+                    <p style="font-family: monospace; font-size: 0.875rem; color: var(--sims-muted); margin: 0.125rem 0 0 0;">
+                        Mã SV: <strong>@Model.Row.StudentCode</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Trạng thái điểm hiện tại -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--sims-panel); padding: 0.875rem 1rem; border-radius: 10px; border: 1px solid var(--sims-border);">
+                <div>
+                    <span style="font-size: 0.8125rem; color: var(--sims-muted); display: block;">Điểm hiện tại</span>
+                    <span style="font-size: 1.5rem; font-weight: 700; color: var(--sims-text); font-variant-numeric: tabular-nums;">
+                        @(Model.Row.Grade.HasValue ? Model.Row.Grade.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "Chưa có")
+                    </span>
+                </div>
+                <div>
+                    @if (Model.Row.Grade.HasValue)
+                    {
+                        <span class="badge" style="@(isPassed ? "background: var(--sims-tint); color: var(--sims-primary);" : "background: rgba(194, 59, 59, 0.1); color: var(--sims-danger);") font-size: 0.8125rem; padding: 0.375rem 0.625rem;">
+                            @(isPassed ? "Đạt chuẩn" : "Chưa đạt")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge" style="background: var(--sims-panel); color: var(--sims-muted); border: 1px dashed var(--sims-border); font-size: 0.8125rem;">
+                            Chờ nhập điểm
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <!-- Form nhập điểm mới -->
+            <form method="post"
+                  action="/Faculty/Grades/@Model.Row.Id/Edit"
+                  data-confirm="Bạn có chắc chắn muốn cập nhật điểm cho sinh viên @Model.Row.StudentCode?"
+                  data-confirm-title="Xác nhận lưu điểm"
+                  data-management-form>
+                @Html.AntiForgeryToken()
+                <partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+                <input asp-for="ExpectedUpdatedAt" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="Grade" class="form-label" style="font-weight: 600;">Điểm mới</label>
+                    <input asp-for="Grade"
+                           class="form-control"
+                           type="number"
+                           step="any"
+                           min="@Model.Policy.Minimum.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           max="@Model.Policy.Maximum.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           placeholder="Ví dụ: 8.5"
+                           required
+                           disabled="@(!enabled || ViewData["GradeSaved"] is true)"
+                           aria-describedby="grade-help grade-error" />
+                    <div id="grade-help" class="form-text" style="font-size: 0.8125rem; color: var(--sims-muted); margin-top: 0.375rem;">
+                        Quy ước: Điểm từ @Model.Policy.Minimum đến @Model.Policy.Maximum, tối đa @Model.Policy.DecimalPlaces chữ số thập phân (dấu chấm).
+                    </div>
+                    <span id="grade-error" asp-validation-for="Grade" class="text-danger" style="font-size: 0.8125rem;"></span>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--sims-border);">
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@(!enabled || ViewData["GradeSaved"] is true || ViewData["ReloadManagement"] is string)">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                        Lưu điểm
+                    </button>
+                    <a class="btn btn-outline-secondary" href="@(root + $"?CourseId={Model.Row.CourseId}&SemesterId={Model.Row.SemesterId}")">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Cột 2: Nhật ký thay đổi điểm (Audit Trail) -->
+        <div class="grade-audit-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid var(--sims-border);">
+                <div>
+                    <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--sims-text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
+                        Nhật ký thay đổi trong ứng dụng
+                    </h2>
+                    <p style="font-size: 0.8125rem; color: var(--sims-muted); margin: 0.25rem 0 0 0;">
+                        Lịch sử chỉnh sửa phát sinh thực tế từ hệ thống (tối đa 50 lần gần nhất).
+                    </p>
+                </div>
+                <span class="badge" style="background: var(--sims-tint); color: var(--sims-primary); font-size: 0.75rem;">
+                    @Model.History.Count bản ghi
+                </span>
+            </div>
+
+            @if (Model.History.Count == 0)
+            {
+                <div class="grading-queue-empty" style="padding: 2.5rem 1rem;">
+                    <div class="grading-queue-empty-icon" style="background: var(--sims-panel); color: var(--sims-muted);">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
+                    </div>
+                    <h3 style="font-size: 1rem; font-weight: 600; color: var(--sims-text); margin: 0;">Chưa có nhật ký thay đổi trong ứng dụng</h3>
+                    <p style="font-size: 0.8125rem; margin: 0.25rem 0 0 0; max-width: 20rem;">
+                        Bản ghi này được khởi tạo từ dữ liệu ban đầu và chưa qua chỉnh sửa qua giao diện web. Hệ thống không tạo audit log giả lập.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="audit-timeline">
+                    @foreach (var entry in Model.History)
+                    {
+                        <div class="audit-item">
+                            <div class="audit-item-marker"></div>
+                            <div class="audit-item-header">
+                                <span class="audit-action-badge">@entry.Action</span>
+                                <span class="audit-timestamp">@entry.At.ToString("dd/MM/yyyy HH:mm:ss") UTC</span>
+                            </div>
+                            <pre class="audit-diff-box">@entry.Changes</pre>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

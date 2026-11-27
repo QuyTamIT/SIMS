@@ -1,0 +1,12 @@
+@model SIMS.Application.Dashboards.ProfileState
+@{
+    var title = Model switch {
+        SIMS.Application.Dashboards.ProfileState.Missing => "Chưa có hồ sơ liên kết",
+        SIMS.Application.Dashboards.ProfileState.Ambiguous => "Liên kết hồ sơ chưa rõ ràng",
+        _ => "Hồ sơ hiện không khả dụng"
+    };
+}
+<section id="profile" class="dashboard-state" role="status">
+    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
+    <h2>@title</h2><p>Vui lòng liên hệ quản trị viên để kiểm tra hồ sơ của tài khoản. Dữ liệu học vụ chưa được nạp.</p>
+</section>

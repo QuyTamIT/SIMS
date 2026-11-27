@@ -1,0 +1,10 @@
+@{Layout = "~/Views/Shared/Layouts/_AuthLayout.cshtml"; ViewData["Title"] = "Kích hoạt tài khoản";}
+<div class="auth-frame"><partial name="~/Views/Shared/Account/_AuthIntroduction.cshtml" /><section class="auth-form-panel" aria-labelledby="activation-title"><div class="auth-form-content">
+    <span class="auth-page-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></span>
+    <h1 id="activation-title">Lần đầu đăng nhập?</h1>
+    <p class="auth-form-lead">Thiết lập mật khẩu riêng từ liên kết do quản trị viên cấp.</p>
+    <ol class="auth-steps"><li><strong>Mở đầy đủ liên kết riêng đã nhận.</strong> Liên kết có thời hạn và chỉ dành cho tài khoản được cấp.</li><li><strong>Tạo mật khẩu của bạn.</strong> Làm theo yêu cầu trên trang thiết lập; không chuyển tiếp liên kết cho người khác.</li><li><strong>Đăng nhập bằng email được cấp.</strong> SIMS đưa bạn đến không gian theo vai trò đã được xác minh.</li></ol>
+    <div class="auth-note"><strong>Chưa có link hoặc link hết hạn?</strong><p>Liên hệ quản trị viên để được kiểm tra và cấp lại khi phù hợp. Tài khoản bị vô hiệu hóa cần đơn vị quản lý xem xét; không tự kích hoạt tại trang này.</p></div>
+    <a class="btn btn-primary login-submit" href="/Account/Login">Tôi đã có mật khẩu <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></a>
+    <p class="auth-secondary-help">Chưa được cấp tài khoản? <a href="/Account/RequestAccess">Xem cách yêu cầu truy cập</a>.</p>
+</div><partial name="~/Views/Shared/Account/_AuthLinks.cshtml" /></section></div>

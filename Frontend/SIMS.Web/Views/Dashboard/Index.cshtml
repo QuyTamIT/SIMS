@@ -1,0 +1,14 @@
+@model IReadOnlyList<SIMS.Web.Security.DashboardDestination>
+@{ ViewData["Title"] = "Chọn không gian làm việc"; }
+<section class="workspace-picker">
+    <h1>Chọn không gian làm việc</h1>
+    <p>Tài khoản của bạn có nhiều vai trò. Chọn không gian đã được cấp để tiếp tục.</p>
+    <div class="workspace-choices">
+    @foreach (var destination in Model)
+    {
+        var description = destination.Role switch { "Administrator" => "Thống kê và quản lý hồ sơ sinh viên", "Faculty" => "Môn phụ trách và thông tin giảng dạy", _ => "Môn học và kết quả học tập của bạn" };
+        var icon = destination.Role == "Administrator" ? "building" : destination.Role == "Faculty" ? "courses" : "people";
+        <a class="workspace-choice" href="@destination.Path"><span class="workspace-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model="@icon" /></span><strong>@destination.Label</strong><span>@description</span><span class="workspace-open">Mở không gian <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></span></a>
+    }
+    </div>
+</section>

@@ -1,0 +1,10 @@
+@model StudentCourseInfo
+@{ViewData["Title"]="Thông tin môn của tôi";}
+<section class="dashboard-heading"><div><h1>@Model.Course.Code · @Model.Course.Title</h1><p>Giảng viên hiển thị theo phân công hiện tại của môn, không phải lịch sử người dạy từng kỳ.</p></div><a class="btn btn-outline-secondary" href="/Student/Courses">Môn của tôi</a></section>
+<partial name="~/Views/AcademicPortal/_CourseInfo.cshtml" model="Model.Course" />
+<section class="dashboard-panel management-list"><h2>Đăng ký của bạn</h2><p>@Model.Enrollments.Total đăng ký đang lưu trong phạm vi được phép.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Chỉ các bản ghi đăng ký của tài khoản hiện tại.</caption><thead><tr><th scope="col">Học kỳ</th><th scope="col">Ngày đăng ký</th></tr></thead><tbody>
+@foreach(var row in Model.Enrollments.Rows){<tr><td>@row.Semester</td><td>@DashboardDisplay.Date(row.EnrollmentDate)</td></tr>}
+</tbody></table></div>
+<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Enrollments.Number,Model.Enrollments.Pages,n=>$"/Student/Courses/{Model.Course.Id}?page={n}","Trang đăng ký của bạn"))' />
+</section>

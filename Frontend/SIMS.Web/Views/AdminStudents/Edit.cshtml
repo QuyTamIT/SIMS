@@ -1,0 +1,8 @@
+@model EditStudentViewModel
+@{ ViewData["Title"] = "Sửa hồ sơ sinh viên"; ViewData["ManagementForm"] = true; }
+<section class="dashboard-heading"><div><h1>Sửa @ViewData["StudentCode"]</h1><p>Mã sinh viên và quan hệ học tập được giữ nguyên.</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><form method="post" data-student-form>
+@Html.AntiForgeryToken()<input asp-for="ExpectedUpdatedAt" type="hidden" />
+<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" /><partial name="_Fields" model="Model" />
+<div class="management-form-actions"><button type="submit" class="btn btn-primary">Lưu thay đổi</button><a class="btn btn-outline-secondary" href="@Model.ReturnUrl">Hủy</a></div>
+</form></section>

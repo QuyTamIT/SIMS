@@ -1,0 +1,10 @@
+@{Layout = "~/Views/Shared/Layouts/_AuthLayout.cshtml"; ViewData["Title"] = "Yêu cầu cấp tài khoản";}
+<div class="auth-frame"><partial name="~/Views/Shared/Account/_AuthIntroduction.cshtml" /><section class="auth-form-panel" aria-labelledby="access-title"><div class="auth-form-content">
+    <span class="auth-page-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
+    <h1 id="access-title">Bắt đầu với SIMS</h1>
+    <p class="auth-form-lead">Tài khoản được đơn vị quản lý cấp và liên kết với hồ sơ của bạn.</p>
+    <ol class="auth-steps"><li><strong>Liên hệ quản trị viên hoặc đơn vị đào tạo.</strong> Chuẩn bị thông tin định danh và mã hồ sơ nếu có.</li><li><strong>Xác minh nhu cầu truy cập.</strong> Đơn vị quản lý kiểm tra hồ sơ và cấp vai trò phù hợp.</li><li><strong>Nhận thông tin tài khoản riêng.</strong> Mở liên kết thiết lập mật khẩu do quản trị viên cấp để bắt đầu.</li></ol>
+    <div class="auth-note"><strong>Cấp quyền có xác minh</strong><p>Trang này hướng dẫn cách yêu cầu tài khoản; không gửi yêu cầu tự động hoặc tự cấp quyền truy cập.</p></div>
+    <a class="btn btn-primary login-submit" href="/Account/Activation">Đã nhận tài khoản? <span>Xem cách kích hoạt <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></span></a>
+    <p class="auth-secondary-help">Đã sẵn sàng? <a href="/Account/Login">Đăng nhập SIMS</a>.</p>
+</div><partial name="~/Views/Shared/Account/_AuthLinks.cshtml" /></section></div>

@@ -1,0 +1,13 @@
+@model string
+<fieldset class="sims-appearance">
+    <legend>Giao diện</legend>
+    <div class="sims-theme-options">
+    @foreach (var (value, label, icon) in new[] { ("light", "Light", "sun"), ("dark", "Dark", "moon"), ("system", "System", "monitor") })
+    {
+        <div class="sims-theme-option">
+            <input type="radio" class="visually-hidden" id="@Model-theme-@value" name="@Model-appearance" value="@value" data-appearance checked="@(value == "system")" />
+            <label for="@Model-theme-@value"><partial name="~/Views/Shared/Components/_Icon.cshtml" model="icon" /><span>@label</span><span class="sims-theme-check"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /></span></label>
+        </div>
+    }
+    </div>
+</fieldset>

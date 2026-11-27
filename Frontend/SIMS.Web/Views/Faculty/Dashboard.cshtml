@@ -1,0 +1,283 @@
+@using SIMS.Application.Dashboards
+@model FacultyDashboardData
+@{
+    Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Không gian Giảng dạy";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/faculty.css" asp-append-version="true" />
+}
+
+<div class="faculty-workspace">
+    <header class="faculty-page-header">
+        <div class="faculty-header-main">
+            <h1>Không gian Giảng dạy</h1>
+            <p>
+                @(Model.Profile != null ? $"{Model.Profile.Title ?? "Giảng viên"} · Mã: {Model.Profile.Code} · Khoa {Model.Profile.Department ?? "—"}" : "Tổng quan học phần và tiến độ nhập điểm")
+            </p>
+        </div>
+        @if (Model.State == ProfileState.Ready)
+        {
+            <div class="faculty-header-actions">
+                <a class="btn btn-primary" href="/Faculty/Grades/Batch">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                    Nhập điểm theo danh sách
+                </a>
+                <a class="btn btn-outline-secondary" href="/Faculty/Courses">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                    Môn phụ trách
+                </a>
+                <a class="btn btn-outline-secondary" href="/Faculty/Grades?Graded=no">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+                    Đăng ký chờ điểm
+                </a>
+            </div>
+        }
+    </header>
+
+    @if (Model.State != ProfileState.Ready)
+    {
+        <partial name="~/Views/Shared/Components/_ProfileState.cshtml" model="Model.State" />
+    }
+    else
+    {
+        <!-- KPI Metrics Grid -->
+        <section class="faculty-kpi-grid" aria-label="Chỉ số tổng quan giảng dạy">
+            <div class="faculty-kpi-card">
+                <div class="faculty-kpi-header">
+                    <span class="faculty-kpi-label">Môn phụ trách</span>
+                    <span class="faculty-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' /></span>
+                </div>
+                <div class="faculty-kpi-value">@DashboardDisplay.Count(Model.Courses)</div>
+                <div class="faculty-kpi-detail">Học phần được phân công</div>
+            </div>
+
+            <div class="faculty-kpi-card">
+                <div class="faculty-kpi-header">
+                    <span class="faculty-kpi-label">Sinh viên</span>
+                    <span class="faculty-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
+                </div>
+                <div class="faculty-kpi-value">@DashboardDisplay.Count(Model.Students)</div>
+                <div class="faculty-kpi-detail">Không trùng · Kỳ đang hoạt động</div>
+            </div>
+
+            <div class="faculty-kpi-card">
+                <div class="faculty-kpi-header">
+                    <span class="faculty-kpi-label">Lượt đăng ký</span>
+                    <span class="faculty-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' /></span>
+                </div>
+                <div class="faculty-kpi-value">@DashboardDisplay.Count(Model.Enrollments)</div>
+                <div class="faculty-kpi-detail">Tổng số hồ sơ trong học kỳ</div>
+            </div>
+
+            <div class="faculty-kpi-card @(Model.UngradedEnrollments > 0 ? "has-attention" : null)">
+                <div class="faculty-kpi-header">
+                    <span class="faculty-kpi-label">Chưa nhập điểm</span>
+                    <span class="faculty-kpi-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /></span>
+                </div>
+                <div class="faculty-kpi-value">@DashboardDisplay.Count(Model.UngradedEnrollments)</div>
+                <div class="faculty-kpi-detail">@(Model.UngradedEnrollments > 0 ? "Cần ưu tiên hoàn thành" : "Toàn bộ đã có điểm")</div>
+            </div>
+        </section>
+
+        <!-- Grading Work Queue -->
+        <section class="faculty-panel" aria-labelledby="queue-heading">
+            <div class="faculty-panel-header">
+                <div>
+                    <h2 id="queue-heading" class="faculty-panel-title">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+                        Hàng đợi ưu tiên nhập điểm
+                    </h2>
+                    <p class="faculty-panel-subtitle">Các học phần có sinh viên đang chờ công nhận kết quả học tập trong học kỳ hoạt động.</p>
+                </div>
+                @if (Model.GradingQueue.Count > 0)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="/Faculty/Grades?Graded=no">Xem tất cả chưa nhập</a>
+                }
+            </div>
+
+            @if (Model.GradingQueue.Count == 0)
+            {
+                <div class="grading-queue-empty">
+                    <div class="grading-queue-empty-icon">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
+                    </div>
+                    <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--sims-text); margin: 0;">Tuyệt vời! Toàn bộ điểm đã hoàn tất</h3>
+                    <p style="margin: 0;">Không còn đăng ký nào chờ nhập điểm trong các học phần bạn phụ trách.</p>
+                </div>
+            }
+            else
+            {
+                <div class="grading-queue-grid">
+                    @foreach (var item in Model.GradingQueue)
+                    {
+                        <div class="grading-queue-card">
+                            <div class="grading-queue-card-top">
+                                <span class="grading-queue-code">@item.CourseCode</span>
+                                <span class="grading-queue-badge">
+                                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+                                    Chờ điểm: @item.UngradedCount
+                                </span>
+                            </div>
+                            <div>
+                                <h3 class="grading-queue-title">@item.CourseTitle</h3>
+                                <p class="grading-queue-semester">Học kỳ: @item.SemesterName</p>
+                            </div>
+                            <div class="grading-queue-actions">
+                                <span class="grading-queue-stats">Đã nhập @(item.TotalCount - item.UngradedCount)/@item.TotalCount sinh viên</span>
+                                <a class="btn btn-sm btn-primary" href="/Faculty/Grades/Batch?courseId=@item.CourseId&semesterId=@item.SemesterId">
+                                    Nhập điểm ngay
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- Teaching Cards & Progress -->
+        <section class="faculty-panel" aria-labelledby="teaching-heading">
+            <div class="faculty-panel-header">
+                <div>
+                    <h2 id="teaching-heading" class="faculty-panel-title">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                        Môn học phụ trách & Tiến độ nhập điểm
+                    </h2>
+                    <p class="faculty-panel-subtitle">Theo dõi tỷ lệ hoàn tất đánh giá trên từng học phần được phân công.</p>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="/Faculty/Courses">Xem tất cả môn</a>
+            </div>
+
+            @if (Model.TeachingCourses.Count == 0)
+            {
+                <div class="inline-empty">
+                    <h3>Chưa có môn học được phân công</h3>
+                    <p>Liên hệ đơn vị đào tạo nếu thông tin phân công của bạn cần được cập nhật.</p>
+                </div>
+            }
+            else
+            {
+                <div class="faculty-teaching-grid">
+                    @foreach (var c in Model.TeachingCourses)
+                    {
+                        var statusClass = c.Enrollments == 0 ? "status-empty" : (c.ProgressPercent >= 100.0 ? "status-completed" : "status-in-progress");
+                        var statusLabel = c.Enrollments == 0 ? "Chưa có SV" : (c.ProgressPercent >= 100.0 ? "Đã hoàn tất" : (c.ProgressPercent > 0 ? "Đang nhập" : "Chưa nhập"));
+
+                        <div class="teaching-card">
+                            <div class="teaching-card-head">
+                                <div class="teaching-card-meta">
+                                    <span class="teaching-code-badge">@c.Code</span>
+                                    <span class="teaching-dept-badge">@(c.Department ?? "Chung")</span>
+                                    <span class="teaching-dept-badge">@c.Credits TC</span>
+                                </div>
+                                <span class="teaching-status-badge @statusClass">@statusLabel</span>
+                            </div>
+
+                            <div>
+                                <h3 class="teaching-card-title">@c.Title</h3>
+                                <p style="font-size: 0.8125rem; color: var(--sims-muted); margin: 0.25rem 0 0 0;">
+                                    @(c.SemesterName != null ? $"Học kỳ: {c.SemesterName}" : "Kỳ hiện hành")
+                                </p>
+                            </div>
+
+                            <div class="teaching-card-stats">
+                                <div class="teaching-stat-item">
+                                    <span>Sinh viên</span>
+                                    <span class="teaching-stat-value">@c.Students</span>
+                                </div>
+                                <div class="teaching-stat-item">
+                                    <span>Đã có điểm</span>
+                                    <span class="teaching-stat-value">@c.Graded</span>
+                                </div>
+                                <div class="teaching-stat-item">
+                                    <span>Chưa điểm</span>
+                                    <span class="teaching-stat-value" style="@(c.Ungraded > 0 ? "color: var(--sims-warning);" : null)">@c.Ungraded</span>
+                                </div>
+                                <div class="teaching-stat-item">
+                                    <span>Tiến độ</span>
+                                    <span class="teaching-stat-value">@(c.Enrollments > 0 ? $"{c.ProgressPercent:0.#}%" : "—")</span>
+                                </div>
+                            </div>
+
+                            @if (c.Enrollments > 0)
+                            {
+                                <div class="teaching-progress-bar" role="progressbar" aria-valuenow="@c.ProgressPercent" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ nhập điểm môn @c.Code">
+                                    <div class="teaching-progress-fill" style="width: @c.ProgressPercent%;"></div>
+                                </div>
+                            }
+
+                            <div class="teaching-card-footer">
+                                <a class="btn btn-sm btn-outline-primary" href="/Faculty/Grades?CourseId=@c.CourseId@(c.SemesterId.HasValue ? $"&SemesterId={c.SemesterId.Value}" : null)">
+                                    Sổ điểm
+                                </a>
+                                @if (c.SemesterId.HasValue && c.Enrollments > 0)
+                                {
+                                    <a class="btn btn-sm btn-primary" href="/Faculty/Grades/Batch?courseId=@c.CourseId&semesterId=@c.SemesterId.Value">
+                                        Nhập theo danh sách
+                                    </a>
+                                }
+                                <a class="btn btn-sm btn-outline-secondary" href="/Faculty/Courses/@c.CourseId/Students">
+                                    Danh sách SV
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- Detailed Breakdown Table -->
+        <section class="faculty-panel" aria-labelledby="terms-breakdown-heading">
+            <div class="faculty-panel-header">
+                <div>
+                    <h2 id="terms-breakdown-heading" class="faculty-panel-title">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                        Chi tiết đăng ký theo môn và học kỳ
+                    </h2>
+                    <p class="faculty-panel-subtitle">Số liệu tổng hợp theo từng phân công trong học kỳ hoạt động.</p>
+                </div>
+            </div>
+
+            @if (Model.SemesterRows.Count == 0)
+            {
+                <div class="inline-empty">
+                    <h3>Chưa có đăng ký trong học kỳ hoạt động</h3>
+                    <p>Thông tin sẽ hiển thị ngay khi sinh viên đăng ký học phần bạn phụ trách.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng tổng hợp đăng ký môn và học kỳ">
+                    <table class="table dashboard-table">
+                        <caption>Tối đa 20 nhóm học phần theo phân công hiện tại.</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Mã môn</th>
+                                <th scope="col">Học kỳ</th>
+                                <th scope="col" class="text-end">Lượt đăng ký</th>
+                                <th scope="col" class="text-end">Số sinh viên</th>
+                                <th scope="col" class="text-end">Đã có điểm</th>
+                                <th scope="col" class="text-end">Tỷ lệ hoàn tất</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.SemesterRows)
+                            {
+                                var pct = row.Enrollments > 0 ? (double)row.Graded * 100.0 / row.Enrollments : 0;
+                                <tr>
+                                    <th scope="row" class="code-cell">@row.Course</th>
+                                    <td>@row.Semester</td>
+                                    <td class="text-end">@row.Enrollments</td>
+                                    <td class="text-end">@row.Students</td>
+                                    <td class="text-end">@row.Graded</td>
+                                    <td class="text-end"><strong>@($"{pct:0.#}%")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>

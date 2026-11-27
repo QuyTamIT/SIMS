@@ -1,0 +1,11 @@
+@model GradeForm
+@{ViewData["Title"]="Điểm và lịch sử thay đổi";ViewData["ManagementForm"]=true;var root=ManagementNavigation.Path(((DashboardShell)ViewData["DashboardShell"]!).Section);var enabled=Model.Row.SemesterActive&&!Model.Row.IsDeleted&&Model.Row.RelatedAvailable&&Model.Policy.AllowWrites;}
+<section class="dashboard-heading"><div><h1>@Model.Row.StudentCode · @Model.Row.CourseCode</h1><p>@Model.Row.Semester · Điểm hiện có: @(Model.Row.Grade?.ToString("R",System.Globalization.CultureInfo.InvariantCulture)??"Chưa có")</p></div><a class="btn btn-outline-secondary" href="@root">Danh sách</a></section>
+<div class="management-grade-grid">
+<section class="dashboard-panel management-panel"><p class="alert alert-info">Quy ước đang cấu hình: @Model.Policy.Minimum–@Model.Policy.Maximum, tối đa @Model.Policy.DecimalPlaces chữ số thập phân. Đây là quy ước phát triển, không tự làm tròn hoặc tính GPA/CPA. Nhập rõ điểm mới để thay đổi; giá trị cũ không tự điền lại.</p>
+@if(!enabled){<p class="alert alert-warning">Không mở sửa điểm ở trạng thái/môi trường này.</p>}
+<form method="post" data-management-form>@Html.AntiForgeryToken()<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" /><input asp-for="ExpectedUpdatedAt" type="hidden" />
+<label asp-for="Grade" class="form-label"></label><input asp-for="Grade" class="form-control" type="number" step="any" min="@Model.Policy.Minimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" max="@Model.Policy.Maximum.ToString(System.Globalization.CultureInfo.InvariantCulture)" required aria-describedby="grade-error" /><span id="grade-error" asp-validation-for="Grade" class="text-danger"></span>
+<div class="management-form-actions mt-3"><button type="submit" class="btn btn-primary" disabled="@(!enabled||ViewData["GradeSaved"] is true||ViewData["ReloadManagement"] is string)">Lưu điểm</button><a class="btn btn-outline-secondary" href="@root">Quay lại</a></div></form></section>
+<section class="dashboard-panel management-panel"><h2>Lịch sử ứng dụng (tối đa 50)</h2>@if(Model.History.Count==0){<p>Chưa có audit trong ứng dụng; không suy diễn lịch sử dữ liệu nhập sẵn.</p>}@foreach(var a in Model.History){<details><summary>@a.At.ToString("dd/MM/yyyy HH:mm:ss") UTC · @a.Action</summary><pre class="text-wrap">@a.Changes</pre></details>}</section>
+</div>

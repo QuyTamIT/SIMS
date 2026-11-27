@@ -1,0 +1,13 @@
+@model DashboardShell
+@{
+    var roleClass = Model.Role switch { "Administrator" => "account-role-admin", "Faculty" => "account-role-faculty", _ => "account-role-student" };
+    var roleLabel = Model.Role switch { "Administrator" => "Quản trị viên", "Faculty" => "Giảng viên", _ => "Sinh viên" };
+}
+<div class="sims-sidebar-account @roleClass">
+    <button type="button" id="account-trigger" class="sims-account-identity" popovertarget="account-menu" aria-controls="account-menu" aria-expanded="false" aria-label="Mở tùy chọn tài khoản của @Model.Name · @roleLabel">
+        <span class="account-avatar" aria-hidden="true">@DashboardDisplay.Initials(Model.Name)</span>
+        <span class="account-copy"><strong title="@Model.Name">@Model.Name</strong><span class="account-email" title="@Model.Email">@(Model.Email ?? "Chưa có email")</span><span class="account-role-badge">@roleLabel</span></span>
+        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("chevrons")' />
+    </button>
+    <partial name="~/Views/Shared/Shell/_AccountMenu.cshtml" model="Model" />
+</div>

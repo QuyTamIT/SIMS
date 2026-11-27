@@ -1,0 +1,138 @@
+/* Shared primitives. Load after tokens.css and before layout/feature styles. */
+html { font-size: 16px; scroll-padding-top: 6rem; scrollbar-color: var(--sims-input-border) var(--sims-panel); scrollbar-width: thin; background: var(--sims-bg); }
+body { margin: 0; background: var(--sims-bg); color: var(--sims-text); font: .875rem/1.6 var(--sims-font); font-optical-sizing: auto; }
+h1, h2, h3 { color: var(--sims-text); line-height: 1.3; font-weight: 600; text-wrap: balance; }
+h1 { font-size: 1.75rem; letter-spacing: -.025em; }
+h2 { font-size: 1.25rem; letter-spacing: -.015em; }
+h3 { font-size: 1rem; }
+a { color: var(--sims-primary); text-underline-offset: .2em; }
+a:hover { color: var(--sims-primary); }
+::selection { background: var(--sims-tint); color: var(--sims-text); }
+input, textarea { caret-color: var(--sims-primary); }
+:focus-visible { outline: 2px solid transparent; outline-offset: 3px; box-shadow: var(--sims-focus-ring); }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.text-muted, .text-secondary, .form-text { color: var(--sims-muted) !important; }
+.text-danger, .field-error, .field-validation-error { color: var(--sims-danger) !important; font-size: .875rem; font-weight: 500; }
+.brand-link { display: inline-flex; text-decoration: none; color: var(--sims-action); min-width: 0; }
+.brand-link:hover { color: var(--sims-action); }
+.sims-brand { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
+.brand-mark { width: 2.5rem; height: 2.5rem; flex-shrink: 0; --brand-mark-ink: var(--sims-action-text); }
+.brand-copy { display: flex; flex-direction: column; min-width: 0; }
+.brand-copy strong { font-size: 1.25rem; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; color: var(--sims-text); }
+.brand-copy small { font-size: .75rem; color: var(--sims-muted); line-height: 1.5; }
+.dashboard-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; vertical-align: -.15em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .5rem 1rem; border-radius: var(--sims-radius); font: 600 .875rem/1.5 var(--sims-font); transition: box-shadow var(--sims-duration) var(--sims-ease), transform var(--sims-duration) var(--sims-ease), background-color var(--sims-duration) var(--sims-ease), color var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease); }
+.btn:focus { box-shadow: none; }
+.btn:focus-visible, .page-link:focus-visible { outline: 2px solid transparent; outline-offset: 3px; box-shadow: var(--sims-focus-ring); }
+.btn-primary { box-shadow: var(--sims-action-shadow); color: var(--sims-action-text); background: var(--sims-action); border-color: var(--sims-action); }
+.btn-primary:is(:hover, :active, :focus), .btn-primary.active { color: var(--sims-action-text); background: var(--sims-action-hover); border-color: var(--sims-action-hover); }
+.btn-primary:disabled { background: var(--sims-action); border-color: var(--sims-action); opacity: .6; }
+.btn-outline-primary, .btn-outline-secondary { color: var(--sims-text); border-color: var(--sims-border); background: var(--sims-surface); }
+:is(.btn-outline-primary, .btn-outline-secondary):is(:hover, :active, :focus) { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-input-border); }
+.btn-secondary { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-border); }
+.btn-secondary:is(:hover, :active) { color: var(--sims-text); background: var(--sims-border); border-color: var(--sims-input-border); }
+.btn-danger { color: var(--sims-on-danger); background: var(--sims-danger); border-color: var(--sims-danger); }
+.btn-danger:is(:hover, :active, :focus) { color: var(--sims-on-danger); background: var(--sims-danger-hover); border-color: var(--sims-danger-hover); }
+.btn-outline-danger { color: var(--sims-danger); background: transparent; border-color: var(--sims-danger); }
+.btn-outline-danger:is(:hover, :active) { color: var(--sims-danger); background: var(--sims-danger-bg); border-color: var(--sims-danger); }
+.btn:not(:disabled):not(.disabled):active { transform: scale(0.98); box-shadow: none; }
+.btn-primary:hover { box-shadow: 0 4px 12px rgba(21, 90, 55, 0.22); }
+:root[data-theme="dark"] .btn-primary:hover { box-shadow: 0 4px 12px rgba(93, 189, 139, 0.25); }
+.btn-link { color: var(--sims-primary); }
+.btn-ghost { color: var(--sims-text); background: transparent; border-color: transparent; }
+.btn-ghost:hover { color: var(--sims-text); background: var(--sims-hover); }
+.btn-sm { min-height: 2.5rem; padding: .5rem; font-size: .875rem; }
+.btn:disabled, .btn.disabled { cursor: not-allowed; }
+.form-label { font-size: .875rem; font-weight: 500; margin-bottom: .5rem; color: var(--sims-text); }
+.form-control, .form-select { min-height: 2.5rem; border: 1px solid var(--sims-input-border); border-radius: var(--sims-radius); color: var(--sims-text); font: inherit; padding: .5rem 1rem; background-color: var(--sims-surface); }
+.form-select { padding-right: 2.5rem; }
+.form-control::placeholder { color: var(--sims-muted); opacity: 1; }
+.form-control:focus, .form-select:focus { color: var(--sims-text); background-color: var(--sims-surface); border-color: var(--sims-primary); box-shadow: none; outline: 2px solid var(--sims-primary); outline-offset: 2px; }
+.form-control[readonly], .form-control:disabled, .form-select:disabled { background-color: var(--sims-hover); color: var(--sims-muted); }
+.form-control::file-selector-button { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-input-border); }
+.form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: var(--sims-border); }
+.input-validation-error { border-color: var(--sims-danger); border-style: dashed; }
+.form-check-input { border-color: var(--sims-input-border); background-color: var(--sims-surface); }
+.form-check-input:checked { background-color: var(--sims-action); border-color: var(--sims-action); }
+.form-check-input:focus { border-color: var(--sims-primary); box-shadow: none; outline: 2px solid var(--sims-primary); outline-offset: 2px; }
+.form-text { display: block; font-size: .75rem; margin-top: .5rem; line-height: 1.6; }
+.field-validation-error, .field-error { display: block; margin-top: .5rem; }
+.validation-summary-valid, .field-validation-valid { display: none; }
+.alert, .login-alert { border: 1px solid var(--sims-border); border-radius: var(--sims-radius); padding: 1rem; font-size: .875rem; color: var(--sims-text); background: var(--sims-hover); }
+.alert-success { color: var(--sims-success); background: var(--sims-success-bg); }
+.alert-danger, .validation-summary-errors { color: var(--sims-danger); background: var(--sims-danger-bg); }
+.alert-warning { color: var(--sims-warning-text); background: var(--sims-warning-bg); }
+.alert-info { color: var(--sims-info); background: var(--sims-info-bg); }
+.alert h2 { color: inherit; font-size: 1rem; }
+.table { --bs-table-bg: var(--sims-surface); --bs-table-color: var(--sims-text); --bs-table-border-color: var(--sims-border); --bs-table-hover-bg: var(--sims-hover); --bs-table-hover-color: var(--sims-text); --bs-table-striped-bg: var(--sims-hover); --bs-table-striped-color: var(--sims-text); --bs-table-active-bg: var(--sims-tint); --bs-table-active-color: var(--sims-text); color: var(--sims-text); font-size: .875rem; line-height: 1.55; margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: 1rem; border-bottom-color: var(--sims-border); vertical-align: middle; box-shadow: none; }
+.table thead th { background: var(--sims-hover); color: var(--sims-muted); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.table > :not(:last-child) > :last-child > * { border-bottom-color: var(--sims-border); }
+.table tbody tr:last-child > * { border-bottom-width: 0; }
+.table tbody tr:hover > * { background: var(--sims-hover); }
+.table caption { padding: 1rem; color: var(--sims-muted); font-size: .75rem; line-height: 1.6; }
+.table th a { display: inline-flex; align-items: center; gap: .5rem; color: var(--sims-muted); text-decoration: none; }
+.table th[aria-sort="ascending"] a, .table th[aria-sort="descending"] a { color: var(--sims-primary); }
+.table .dashboard-icon { width: 1rem; height: 1rem; }
+.table td.text-end, .metric-value { font-variant-numeric: tabular-nums; }
+.code-cell { font-weight: 600; white-space: nowrap; color: var(--sims-text); }
+.table-responsive { border-radius: var(--sims-radius); overscroll-behavior-x: contain; }
+.page-link { color: var(--sims-muted); background: var(--sims-surface); border-color: var(--sims-border); min-width: 2.5rem; text-align: center; padding: .5rem 1rem; font-size: .875rem; }
+.page-item.active .page-link { color: var(--sims-action-text); background: var(--sims-action); border-color: var(--sims-action); }
+.page-item.disabled .page-link { color: var(--sims-muted); background: var(--sims-hover); border-color: var(--sims-border); }
+.page-link:hover { color: var(--sims-primary); background: var(--sims-tint); }
+.page-link:focus { box-shadow: none; z-index: 3; }
+.page-item:first-child .page-link { border-radius: var(--sims-radius) 0 0 var(--sims-radius); }
+.page-item:last-child .page-link { border-radius: 0 var(--sims-radius) var(--sims-radius) 0; }
+.modal-content, .dropdown-menu, dialog { background: var(--sims-surface); color: var(--sims-text); border: 1px solid var(--sims-border); border-radius: var(--sims-radius); }
+.modal-header, .modal-footer { border-color: var(--sims-border); padding: 1rem 1.5rem; }
+.modal-body { padding: 1.5rem; }
+.dropdown-item { color: var(--sims-text); border-radius: var(--sims-radius); padding: .5rem 1rem; }
+.dropdown-item:hover, .dropdown-item:focus { color: var(--sims-text); background: var(--sims-hover); }
+.dropdown-item.active, .dropdown-item:active { color: var(--sims-primary); background: var(--sims-tint); }
+.dropdown-item.disabled, .dropdown-item:disabled { color: var(--sims-muted); }
+.dropdown-divider { border-color: var(--sims-border); }
+.card { background: var(--sims-surface); color: var(--sims-text); border-color: var(--sims-border); border-radius: var(--sims-radius); }
+.dashboard-skip { position: fixed; top: -10rem; left: 1rem; z-index: 2000; background: var(--sims-surface); color: var(--sims-primary); border-radius: var(--sims-radius); padding: 1rem; }
+.dashboard-skip:focus { top: 1rem; }
+.public-layout { min-height: 100vh; display: flex; flex-direction: column; }
+.account-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.account-navigation form { margin: 0; }
+.welcome-panel, .public-content { max-width: 46rem; margin: auto; padding: 2rem 0; }
+.welcome-panel { text-align: center; }
+.welcome-panel p, .public-content > p, .workspace-picker > p { color: var(--sims-muted); max-width: 65ch; }
+.welcome-panel p { margin: 1rem auto 1.5rem; }
+.welcome-symbol, .state-symbol { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; color: var(--sims-primary); background: var(--sims-tint); border-radius: var(--sims-radius); margin-bottom: 1rem; }
+.welcome-symbol .dashboard-icon, .state-symbol .dashboard-icon { width: 1.5rem; height: 1.5rem; }
+.status-code { display: block; font-size: .875rem; font-weight: 600; color: var(--sims-muted); margin-bottom: .5rem; }
+.page-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+.workspace-picker { max-width: 62rem; margin: auto; }
+.workspace-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.workspace-choice { display: flex; flex-direction: column; gap: 1rem; color: var(--sims-text); background: var(--sims-surface); padding: 1.5rem; border: 1px solid var(--sims-border); border-radius: var(--sims-radius); text-decoration: none; }
+.workspace-choice:hover { color: var(--sims-text); border-color: var(--sims-primary); }
+.workspace-choice strong { font-size: 1rem; }
+.workspace-choice > span:not(.workspace-icon):not(.workspace-open) { color: var(--sims-muted); font-size: .875rem; }
+.workspace-icon { color: var(--sims-primary); }
+.workspace-icon .dashboard-icon { width: 1.5rem; height: 1.5rem; }
+.workspace-open { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .875rem; color: var(--sims-primary); margin-top: auto; padding-top: 1rem; }
+.form-submit-status { margin: 1rem 0 0; color: var(--sims-muted); font-size: .875rem; }
+:root[data-theme="dark"] .btn-close { filter: invert(1); }
+:root[data-theme="dark"] .form-select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3e%3cpath fill='none' stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 4 6 6 6-6'/%3e%3c/svg%3e"); }
+@media (max-width: 767.98px) { .workspace-choices { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575.98px) {
+    h1 { font-size: 1.5rem; }
+    .btn, .page-link, .form-control, .form-select { min-height: 3rem; }
+    .form-control, .form-select { font-size: 1rem; }
+    .welcome-panel, .public-content { padding: 1rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .btn:not(:disabled):not(.disabled):active {
+        transform: none !important;
+    }
+}

@@ -1,0 +1,11 @@
+@model DepartmentForm
+@{ var editing=Model.Original!=null;ViewData["Title"]=editing?"Sửa khoa":"Thêm khoa";ViewData["ManagementForm"]=true; }
+<section class="dashboard-heading"><div><h1>@ViewData["Title"]</h1><p>Mã khoa cố định sau khi tạo; các quan hệ hiện có được giữ nguyên.</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><form method="post" data-management-form>@Html.AntiForgeryToken()
+<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" /><input asp-for="ExpectedUpdatedAt" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
+<div class="management-form-grid">
+<div><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" required readonly="@editing" maxlength="@(editing?null:"64")" aria-describedby="code-error"/><span asp-validation-for="Code" id="code-error" class="text-danger"></span></div>
+<div><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" required maxlength="@(Model.Original?.Name.Length>128?null:"128")" aria-describedby="name-error"/><span asp-validation-for="Name" id="name-error" class="text-danger"></span></div>
+<div class="span-two"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4" maxlength="@(Model.Original?.Description.Length>2000?null:"2000")" aria-describedby="description-error"></textarea><span asp-validation-for="Description" id="description-error" class="text-danger"></span></div></div>
+<div class="management-form-actions mt-4"><button type="submit" class="btn btn-primary">Lưu khoa</button><a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Hủy</a></div>
+</form></section>

@@ -1,0 +1,102 @@
+﻿@model CourseList
+@{ ViewData["Title"] = "Quản lý môn học"; var back = AcademicLinks.Courses(Model.Query); }
+@section Styles { <link rel="stylesheet" href="~/css/features/courses-list.css" asp-append-version="true" /> }
+<div class="courses-index">
+    <section class="dashboard-heading courses-toolbar">
+        <div><h1>Quản lý môn học</h1><p>@Model.Page.Total môn phù hợp · Danh mục môn học và phân công hiện tại.</p></div>
+        <div class="courses-toolbar-actions">
+            <a class="btn btn-outline-secondary" href="/Admin/Courses/Assignments"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />Phân công nhiều môn</a>
+            <a class="btn btn-primary" href="@AcademicLinks.Screen("Courses", null, "Create", back)"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("plus")' />Thêm môn học</a>
+        </div>
+    </section>
+    <section class="dashboard-panel courses-list-panel" aria-label="Danh mục môn học">
+        <form method="get" class="courses-filters" aria-label="Bộ lọc môn học">
+            <div class="courses-field courses-filter-search">
+                <label for="Search" class="form-label">Tìm kiếm</label>
+                <input id="Search" name="Search" value="@Model.Query.Search" type="search" class="form-control" maxlength="128" placeholder="Mã, tên môn hoặc giảng viên" />
+            </div>
+            <div class="courses-field courses-filter-department">
+                <label for="DepartmentId" class="form-label">Khoa</label>
+                <select id="DepartmentId" name="DepartmentId" class="form-select">
+                    <option value="">Tất cả khoa</option>
+                    @foreach (var d in Model.Departments) { <option value="@d.Id" selected="@(Model.Query.DepartmentId == d.Id)">@d.Name @(d.IsDeleted ? "(đã xóa)" : "")</option> }
+                </select>
+            </div>
+            <partial name="~/Views/AdminCourses/_FacultyFilter.cshtml" model='@(new ReferencePicker("FacultyId", "Giảng viên", "faculty", Model.Query.FacultyId, Model.Faculties))' />
+            <div class="courses-field courses-filter-credits">
+                <label for="Credits" class="form-label">Tín chỉ</label>
+                <input id="Credits" name="Credits" type="number" min="0" value="@Model.Query.Credits" class="form-control" placeholder="Tất cả" title="Lọc đúng số tín chỉ" />
+            </div>
+            <div class="courses-field courses-filter-assignment">
+                <label for="Assignment" class="form-label">Phân công</label>
+                <select id="Assignment" name="Assignment" class="form-select">
+                    @foreach (var (v, t) in new[] { ("all", "Tất cả"), ("assigned", "Đã phân công"), ("unassigned", "Chưa phân công") }) { <option value="@v" selected="@(Model.Query.Assignment == v)">@t</option> }
+                </select>
+            </div>
+            <div class="courses-field courses-filter-status">
+                <label for="Status" class="form-label">Trạng thái</label>
+                <select id="Status" name="Status" class="form-select">
+                    @foreach (var (v, t) in new[] { ("active", "Chưa xóa"), ("deleted", "Đã xóa mềm"), ("all", "Tất cả") }) { <option value="@v" selected="@(Model.Query.Status == v)">@t</option> }
+                </select>
+            </div>
+            <div class="courses-field courses-filter-size">
+                <label for="PageSize" class="form-label">Số dòng</label>
+                <select id="PageSize" name="PageSize" class="form-select">
+                    @foreach (var size in new[] { 10, 20, 50 }) { <option value="@size" selected="@(Model.Query.PageSize == size)">@size</option> }
+                </select>
+            </div>
+            <input type="hidden" name="Sort" value="@Model.Query.Sort" /><input type="hidden" name="Descending" value="@Model.Query.Descending.ToString()" />
+            <div class="courses-filter-actions"><button type="submit" class="btn btn-primary">Lọc danh sách</button><a href="/Admin/Courses" class="btn btn-outline-secondary">Xóa bộ lọc</a></div>
+        </form>
+        @if (Model.Page.Rows.Count == 0)
+        {
+            <div class="inline-empty"><h2>Chưa có môn phù hợp</h2><p>Thử thay đổi bộ lọc hoặc thêm môn học.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive courses-table-region" tabindex="0" role="region" aria-label="Bảng môn học; cuộn ngang để xem thêm">
+                <table class="table courses-table">
+                    <caption>Phân công hiện tại theo môn; chưa phải lớp học phần.</caption>
+                    <colgroup><col class="courses-col-code" /><col /><col class="courses-col-credits" /><col class="courses-col-department" /><col class="courses-col-faculty" /><col class="courses-col-status" /><col class="courses-col-actions" /></colgroup>
+                    <thead><tr>
+                        @foreach (var (key, title) in new[] { ("code", "Mã môn"), ("title", "Tên môn"), ("credits", "Tín chỉ"), ("department", "Khoa"), ("faculty", "Giảng viên") })
+                        {
+                            <th scope="col" class="@(key == "credits" ? "text-end" : null)" aria-sort="@(Model.Query.Sort == key ? (Model.Query.Descending ? "descending" : "ascending") : "none")">
+                                <a href="@AcademicLinks.Courses(Model.Query with { Sort = key, Descending = Model.Query.Sort == key && !Model.Query.Descending, Page = 1 })">@title
+                                    @if (Model.Query.Sort == key) { <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(Model.Query.Descending ? "arrow-down" : "arrow-up")' /> }
+                                </a>
+                            </th>
+                        }
+                        <th scope="col">Trạng thái</th><th scope="col" class="text-end">Thao tác</th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Page.Rows)
+                    {
+                        var menuId = "course-actions-" + row.Id;
+                        <tr>
+                            <th scope="row" class="code-cell"><a href="@AcademicLinks.Screen("Courses", row.Id, "", back)" aria-label="Xem chi tiết môn @row.Code">@row.Code</a></th>
+                            <td class="courses-course-title">@row.Title</td><td class="text-end">@row.Credits</td>
+                            <td>@row.Department @if (row.DepartmentDeleted) { <small class="d-block text-muted">Khoa không khả dụng</small> }</td>
+                            <td>@AcademicDisplay.Faculty(row.AssignedFacultyId.HasValue, row.FacultyName, row.FacultyCode) @if (row.FacultyUnavailable) { <small class="d-block text-danger">Cần kiểm tra phân công</small> }</td>
+                            <td><span class="management-status @(row.IsDeleted ? "status-deleted" : "")">@(row.IsDeleted ? "Đã xóa mềm" : "Chưa xóa")</span></td>
+                            <td><div class="courses-row-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="@AcademicLinks.Screen("Courses", row.Id, "Assignment", back)">Phân công</a>
+                                <button type="button" class="btn btn-sm btn-ghost courses-more" popovertarget="@menuId" aria-controls="@menuId" aria-expanded="false" aria-label="Thao tác khác cho môn @row.Code" data-course-actions>
+                                    <svg class="dashboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>
+                                </button>
+                                <div id="@menuId" class="courses-action-menu" popover="auto" role="group" aria-label="Thao tác môn @row.Code">
+                                    <a href="@AcademicLinks.Screen("Courses", row.Id, row.IsDeleted ? "Restore" : "Edit", back)">@(row.IsDeleted ? "Khôi phục môn học" : "Sửa môn học")</a>
+                                    @if (!row.IsDeleted) { <a href="@AcademicLinks.Screen("Courses", row.Id, "Delete", back)">Xóa mềm</a> }
+                                </div>
+                            </div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Page.Number, Model.Page.Pages, n => AcademicLinks.Courses(Model.Query with { Page = n }), "Trang môn học"))' />
+    </section>
+</div>
+@section Scripts { <script src="~/js/features/courses-list.js" asp-append-version="true" defer></script> }
+

@@ -1,0 +1,47 @@
+@model LoginViewModel
+@{ Layout = "~/Views/Shared/Layouts/_AuthLayout.cshtml"; ViewData["Title"] = "Đăng nhập"; ViewData["LoginPage"] = true; }
+<div class="auth-frame login-frame">
+    <partial name="~/Views/Shared/Account/_LoginVisual.cshtml" />
+    <section class="auth-form-panel login-form-panel" aria-labelledby="login-title">
+        <div class="auth-form-content login-form-content">
+            <div class="login-heading">
+            <h1 id="login-title">Chào mừng trở lại.</h1>
+            <p class="auth-form-lead">Đăng nhập bằng tài khoản được cấp của bạn.</p>
+            </div>
+            <form asp-controller="Account" asp-action="Login" method="post" class="login-form" data-ui-form>
+                <input asp-for="ReturnUrl" type="hidden" />
+                <partial name="~/Views/Shared/Account/_AuthValidationSummary.cshtml" />
+                <div class="login-field login-email-field">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" maxlength="256" required aria-describedby="email-error" aria-invalid="@(ViewData.ModelState[nameof(Model.Email)]?.Errors.Count > 0 ? "true" : null)" placeholder="Email được cấp của bạn" spellcheck="false" autocapitalize="none" />
+                    <span asp-validation-for="Email" id="email-error" class="field-error"></span>
+                </div>
+                <div class="login-field login-password-field">
+                    <div class="auth-field-heading"><label asp-for="Password" class="form-label"></label><a href="/Account/ForgotPassword">Quên mật khẩu?</a></div>
+                    <div class="password-control">
+                        <input asp-for="Password" class="form-control" value="" autocomplete="current-password" maxlength="1024" required aria-describedby="password-error" aria-invalid="@(ViewData.ModelState[nameof(Model.Password)]?.Errors.Count > 0 ? "true" : null)" />
+                        <button type="button" class="password-toggle" data-password-toggle aria-controls="Password" aria-pressed="false" aria-label="Hiện mật khẩu">
+                            <svg class="dashboard-icon login-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                <circle cx="12" cy="12" r="3" /><path class="login-eye-slash" d="m3 3 18 18" />
+                            </svg>
+                            <span data-password-toggle-label>Hiện</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" id="password-error" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn btn-primary login-submit">
+                    <span class="login-submit-ready">Đăng nhập</span><span class="login-submit-pending">Đang xác thực…</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </button>
+                <p class="form-submit-status visually-hidden" role="status" hidden>Đang xác thực tài khoản…</p>
+            </form>
+            <div class="login-support">
+                <p>Chưa có tài khoản? <a href="/Account/RequestAccess">Hướng dẫn truy cập</a></p>
+                <p>Lần đầu sử dụng? <a href="/Account/Activation">Thiết lập tài khoản</a></p>
+            </div>
+            <p class="login-security"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /><span>Không chia sẻ mật khẩu hoặc liên kết thiết lập.</span></p>
+        </div>
+    </section>
+</div>
+@section Scripts { <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" /> }

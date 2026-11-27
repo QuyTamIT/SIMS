@@ -1,0 +1,4 @@
+@{var errors = ViewData.ModelState.Values.SelectMany(value => value.Errors).ToArray();}
+<div class="login-alert @(errors.Length == 0 ? "validation-summary-valid" : "validation-summary-errors")" data-valmsg-summary="true" role="alert" tabindex="-1" data-ui-errors>
+    <ul>@foreach(var error in errors){<li>@(string.IsNullOrEmpty(error.ErrorMessage) ? "Thông tin chưa hợp lệ. Vui lòng kiểm tra lại." : error.ErrorMessage)</li>}</ul>
+</div>

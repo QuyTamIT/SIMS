@@ -1,0 +1,68 @@
+@model DashboardShell
+<nav class="workspace-navigation lantern-nav" aria-label="Điều hướng chính" data-state="hooked">
+    <div class="lantern-track" aria-hidden="true">
+        <div class="lantern-wire"></div>
+    </div>
+    <div class="lantern-carrier" aria-hidden="true">
+        <div class="lantern-beam"></div>
+        <div class="lantern-glow"></div>
+        <svg class="lantern-svg" viewBox="0 0 32 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="sims-lantern-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1f2c23" />
+                    <stop offset="35%" stop-color="#3b4d40" />
+                    <stop offset="70%" stop-color="#243329" />
+                    <stop offset="100%" stop-color="#141f17" />
+                </linearGradient>
+                <radialGradient id="sims-lantern-flame" cx="50%" cy="65%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="25%" stop-color="#fff5b8" />
+                    <stop offset="55%" stop-color="#ff9914" />
+                    <stop offset="85%" stop-color="#e8590c" />
+                    <stop offset="100%" stop-color="#c92a2a" stop-opacity="0.9" />
+                </radialGradient>
+                <radialGradient id="sims-lantern-glass-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffb833" stop-opacity="0.85" />
+                    <stop offset="50%" stop-color="#ff7b00" stop-opacity="0.4" />
+                    <stop offset="100%" stop-color="#ff5500" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="sims-lantern-glare" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4" />
+                    <stop offset="40%" stop-color="#ffffff" stop-opacity="0.08" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.25" />
+                </linearGradient>
+            </defs>
+            <circle cx="16" cy="5" r="3.5" fill="none" stroke="url(#sims-lantern-metal)" stroke-width="1.8" />
+            <rect x="14.5" y="8" width="3" height="2" fill="url(#sims-lantern-metal)" />
+            <path d="M 11.5 10 Q 16 7.5 20.5 10 L 22.5 13 L 9.5 13 Z" fill="url(#sims-lantern-metal)" />
+            <rect x="8" y="13" width="16" height="2.5" rx="1" fill="url(#sims-lantern-metal)" />
+            <rect x="8.5" y="15" width="15" height="1" fill="#141f17" opacity="0.35" />
+            <path d="M 9 15.5 C 5 21, 5 29, 8.5 35.5" stroke="url(#sims-lantern-metal)" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            <path d="M 23 15.5 C 27 21, 27 29, 23.5 35.5" stroke="url(#sims-lantern-metal)" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            <rect x="9.5" y="15.5" width="13" height="20" rx="2.5" fill="rgba(255, 248, 230, 0.15)" stroke="rgba(255, 255, 255, 0.3)" stroke-width="0.75" />
+            <circle cx="16" cy="25" r="8.5" fill="url(#sims-lantern-glass-glow)" />
+            <rect x="14.5" y="32" width="3" height="3" rx="0.5" fill="#36251b" />
+            <g class="lantern-flame">
+                <path d="M 16 19 C 18 22 18.8 25.5 17.8 28.5 C 17.2 30.5 14.8 30.5 14.2 28.5 C 13.2 25.5 14 22 16 19 Z" fill="url(#sims-lantern-flame)" />
+                <path d="M 16 22.5 C 17 24.5 17.4 26.5 16.9 28 C 16.5 29 15.5 29 15.1 28 C 14.6 26.5 15 24.5 16 22.5 Z" fill="#ffffff" opacity="0.95" />
+            </g>
+            <path d="M 11.5 18 L 11.5 32" stroke="url(#sims-lantern-glare)" stroke-width="1.2" stroke-linecap="round" />
+            <rect x="8" y="35.5" width="16" height="3" rx="1" fill="url(#sims-lantern-metal)" />
+            <path d="M 7.5 38.5 L 24.5 38.5 L 23 43.5 Q 16 45 9 43.5 Z" fill="url(#sims-lantern-metal)" />
+            <path d="M 9.5 43.5 Q 16 44.8 22.5 43.5" stroke="rgba(255,255,255,0.25)" stroke-width="0.8" fill="none" />
+        </svg>
+    </div>
+    @foreach (var item in DashboardDisplay.Navigation(Model.Role, Model.Section).Where(item => item.Label is not ("My Profile" or "Settings" or "Attention")))
+    {
+        if (Model.HasUsableProfile || item.Label == "Dashboard")
+        {
+            <a class="dashboard-nav @(item.Active ? "active" : null)" href="@item.Href" aria-current="@(item.Active ? "page" : null)" data-dashboard-load>
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model="item.Icon" /><span>@DashboardDisplay.NavigationLabel(item.Label, Model.Role)</span>
+            </a>
+        }
+        else
+        {
+            <span class="dashboard-nav disabled" aria-disabled="true"><partial name="~/Views/Shared/Components/_Icon.cshtml" model="item.Icon" /><span>@DashboardDisplay.NavigationLabel(item.Label, Model.Role)<small>Cần hồ sơ khả dụng</small></span></span>
+        }
+    }
+</nav>

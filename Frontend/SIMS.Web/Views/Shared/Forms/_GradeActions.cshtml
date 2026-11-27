@@ -1,0 +1,5 @@
+@model SIMS.Application.Workflows.EnrollmentPage
+@{var shell=(DashboardShell)ViewData["DashboardShell"]!;var root=ManagementNavigation.Path(shell.Section);string Report(string format)=>"/Reports/"+shell.Role+"/Grades"+QueryString.Create(new Dictionary<string,string?>{["Search"]=Model.Query.Search,["CourseId"]=Model.Query.CourseId?.ToString(),["DepartmentId"]=Model.Query.DepartmentId?.ToString(),["SemesterId"]=Model.Query.SemesterId?.ToString(),["Status"]=Model.Query.Status,["Graded"]=Model.Query.Graded,["format"]=format});}
+<div class="management-actions mb-4" aria-label="Tác vụ điểm học tập">
+@if(shell.Role!="Student"){<a class="btn btn-primary" href="@(root+"/Batch"+QueryString.Create(new Dictionary<string,string?>{["courseId"]=Model.Query.CourseId?.ToString(),["semesterId"]=Model.Query.SemesterId?.ToString()}))">Nhập điểm theo danh sách</a>}
+<a class="btn btn-outline-primary" href="@Report("xlsx")">Xuất Excel theo bộ lọc</a><a class="btn btn-outline-secondary" href="@Report("csv")">Xuất CSV</a><span class="form-text">Tối đa 5.000 dòng trong phạm vi tài khoản.</span></div>

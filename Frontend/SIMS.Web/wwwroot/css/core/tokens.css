@@ -1,0 +1,111 @@
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../../fonts/PlusJakartaSans-Variable.ttf") format("truetype");
+}
+
+/* The only palette and scale. All surfaces, including Bootstrap, consume these roles. */
+:root {
+    color-scheme: light;
+    --sims-font: "Plus Jakarta Sans", system-ui, sans-serif;
+    --sims-radius: .75rem;
+    --sims-panel-radius: 1.25rem;
+    --sims-panel-padding: 1.5rem;
+    --sims-sidebar-width: 16rem;
+    --sims-duration: 200ms;
+    --sims-motion-duration: var(--sims-duration);
+    --sims-ease: cubic-bezier(.22, 1, .36, 1);
+    --sims-space-8: .5rem;
+    --sims-space-16: 1rem;
+    --sims-space-24: 1.5rem;
+    --sims-space-32: 2rem;
+    --sims-space-40: 2.5rem;
+    --sims-space-48: 3rem;
+    --g-900: #0d3a23;
+    --g-700: #155a37;
+    --g-600: #27865a;
+    --g-400: #5dbd8b;
+    --g-50: #e3f2e9;
+    --sims-bg: #e9ebe9;
+    --sims-panel: #f5f6f5;
+    --sims-surface: #fdfdfc;
+    --sims-text: #131a15;
+    --sims-muted: #646d67;
+    --sims-border: #e3e7e4;
+    --sims-hover: #edf0ed;
+    --sims-input-border: #808b82;
+    --sims-primary: var(--g-700);
+    --sims-action: var(--g-700);
+    --sims-action-hover: var(--g-900);
+    --sims-action-text: #ffffff;
+    --sims-tint: var(--g-50);
+    --sims-nav-bg: var(--sims-panel);
+    --sims-danger: #c23b3b;
+    --sims-danger-hover: #a62e2e;
+    --sims-danger-bg: #fcecec;
+    --sims-success: var(--g-700);
+    --sims-success-bg: var(--g-50);
+    --sims-warning: #b06d0a;
+    --sims-warning-text: #895308;
+    --sims-warning-bg: #fcf2de;
+    --sims-info: var(--sims-primary);
+    --sims-info-bg: var(--sims-panel);
+    --sims-on-danger: #ffffff;
+    --sims-menu-shadow: 0 12px 32px rgb(13 58 35 / .12);
+    --sims-card-shadow: 0 2px 8px rgb(13 58 35 / .03);
+    --sims-action-shadow: 0 2px 4px rgb(13 58 35 / .16);
+    --sims-scrim: rgb(5 18 10 / .48);
+    --card: var(--sims-surface);
+    --sims-focus-ring: 0 0 0 3px var(--card), 0 0 0 5px var(--g-600);
+    /* Compatibility aliases for feature markup; no feature owns a separate palette. */
+    --sims-navy-900: var(--sims-text);
+    --sims-blue-600: var(--sims-action);
+    --sims-blue-700: var(--sims-primary);
+    --sims-blue-50: var(--sims-tint);
+    --sims-slate-50: var(--sims-hover);
+    --sims-slate-200: var(--sims-border);
+    --sims-slate-300: var(--sims-input-border);
+    --sims-slate-600: var(--sims-muted);
+    --sims-slate-800: var(--sims-text);
+    --sims-white: #ffffff;
+    --sims-nav-text: var(--sims-muted);
+    --bs-body-bg: var(--sims-bg);
+    --bs-body-color: var(--sims-text);
+    --bs-border-color: var(--sims-border);
+    --bs-primary: var(--sims-action);
+    --bs-font-sans-serif: var(--sims-font);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --sims-bg: #101713;
+    --sims-panel: #18211b;
+    --sims-surface: #1d2821;
+    --sims-text: #eef4ef;
+    --sims-muted: #abb9ae;
+    --sims-border: #35463a;
+    --sims-hover: #28382d;
+    --sims-input-border: #758b7b;
+    --sims-primary: #8cd8ad;
+    --sims-action: #5dbd8b;
+    --sims-action-hover: #8cd8ad;
+    --sims-action-text: #0d2618;
+    --sims-tint: #233e2e;
+    --sims-danger: #ffaaa5;
+    --sims-danger-hover: #ffc6c2;
+    --sims-danger-bg: #422a2a;
+    --sims-on-danger: #321614;
+    --sims-success: #8cd8ad;
+    --sims-success-bg: #233e2e;
+    --sims-warning: #efbd69;
+    --sims-warning-text: #efbd69;
+    --sims-warning-bg: #3a3020;
+    --sims-nav-bg: var(--sims-panel);
+    --g-600: #5dbd8b;
+    --sims-menu-shadow: 0 12px 32px rgb(0 0 0 / .32);
+    --sims-card-shadow: 0 2px 8px rgb(0 0 0 / .08);
+    --sims-action-shadow: 0 2px 4px rgb(0 0 0 / .2);
+    --sims-scrim: rgb(0 8 3 / .68);
+}

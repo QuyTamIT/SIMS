@@ -1,0 +1,4 @@
+@model SIMS.Application.Workflows.WorkQueuePage
+@{ Layout="~/Views/Shared/Layouts/_DashboardLayout.cshtml"; ViewData["Title"]="Việc cần chú ý"; }
+<section class="dashboard-heading"><div><h1>Việc cần chú ý</h1><p>Các tác vụ cần xử lý, tổng hợp từ dữ liệu hiện tại trong phạm vi tài khoản.</p></div></section>
+<div class="row g-4">@foreach(var item in Model.Items){<div class="col-12 col-md-6"><section class="dashboard-panel management-panel h-100"><h2>@item.Title</h2><p class="display-6 fw-semibold">@item.Count</p><p>@item.Description</p><a class="btn btn-outline-primary" href="@item.Path">Xem chi tiết</a></section></div>}</div>

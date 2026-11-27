@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-01T19:00:00+07:00",
+  "title": "Design System: SIMS Premium UI/UX",
+  "extensions": {
+    "loginSurface": {
+      "scope": "Only Frontend/SIMS.Web/Views/Account/Login.cshtml; balance academic SVG visual and real login form with Forest Green & Plus Jakarta Sans",
+      "recordedAt": "2026-11-01",
+      "sourceFiles": [
+        "Frontend/SIMS.Web/Views/Account/Login.cshtml",
+        "Frontend/SIMS.Web/Views/Shared/Account/_LoginVisual.cshtml",
+        "Frontend/SIMS.Web/Views/Shared/Layouts/_AuthLayout.cshtml",
+        "Frontend/SIMS.Web/wwwroot/css/features/login.css",
+        "Frontend/SIMS.Web/wwwroot/js/site.js"
+      ],
+      "breakpoints": [
+        { "name": "login-desktop-split", "value": "992px", "purpose": "Equal columns; hide the academic SVG visual below this breakpoint" }
+      ],
+      "shadows": [
+        { "name": "login-frame", "value": "0 24px 64px -32px color-mix(in srgb, var(--sims-text) 22%, transparent)", "purpose": "Soft offset depth for the Login frame only; retain shared border and radius" }
+      ],
+      "motion": [
+        { "name": "login-enter", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "One 240–360ms entrance sequence ending within 400ms, both fill; intro copy translates and book transforms at opacity 1, decorative nodes remain at opacity 1 without animation; form groups fade and translate in finite stagger, submit entrance animates opacity only so its pressed transform remains free" },
+        { "name": "login-interaction", "value": "150–180ms", "purpose": "Input, eye toggle, logo and primary-action states; reduced motion removes all Login transitions and animations" }
+      ],
+      "materials": "Forest Green tokens; tinted visual panel, bounded glow and geometric book SVG with local people, graduation and award icons",
+      "rules": [
+        "Login-only exception for its bounded glow, soft frame shadow and once-only entrance; do not promote it to other surfaces",
+        "One logo and one shared theme select; each password/access/activation destination appears once",
+        "Preserve authentic POST, antiforgery, ReturnUrl and server validation"
+      ],
+      "verificationReport": "docs/reports/ui/login-modern-saas.md"
+    },
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Forest Green",
+        "tonalRamp": [
+          "#0d3a23",
+          "#155a37",
+          "#27865a",
+          "#5dbd8b",
+          "#e3f2e9"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page (#e9ebe9 / #101713)"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface (#fdfdfc / #1d2821)"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text (#131a15 / #eef4ef)"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted (#646d67 / #abb9ae)"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border (#e3e7e4 / #35463a)"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Plus Jakarta Sans 28px/600"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Plus Jakarta Sans 16px/600"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Plus Jakarta Sans 14px/400"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Plus Jakarta Sans 14px/500"
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Plus Jakarta Sans 32px/700, tabular numerals"
+      }
+    },
+    "shadows": [
+      {
+        "name": "account-menu",
+        "value": "0 12px 32px rgb(13 58 35 / .12)",
+        "purpose": "Floating account menu and confirm dialog",
+        "source": "Frontend/SIMS.Web/wwwroot/css/core/tokens.css"
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration",
+        "value": "200ms",
+        "purpose": "Color/background/border and feedback transition"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "576px"
+      },
+      {
+        "name": "offcanvas",
+        "value": "992px"
+      },
+      {
+        "name": "metrics",
+        "value": "1200px"
+      }
+    ],
+    "responsive": [
+      "32/24/16px content padding",
+      "Sidebar offcanvas below 992px",
+      "Metrics 4/3 to 2 to 1 columns",
+      "Tables scroll inside labelled focusable regions"
+    ],
+    "focus": [
+      "2px outline; 3px offset",
+      "Native radio groups and Bootstrap offcanvas",
+      "Account popover Escape restores focus",
+      "Confirm dialog focus trap on Tab and Escape cancellation"
+    ],
+    "reducedMotion": {
+      "query": "prefers-reduced-motion: reduce",
+      "behavior": "Disable animations and transitions"
+    },
+    "sourceTokens": {
+      "file": "Frontend/SIMS.Web/wwwroot/css/core/tokens.css",
+      "colors": {
+        "primary": "--sims-action",
+        "page": "--sims-bg",
+        "surface": "--sims-surface",
+        "text": "--sims-text",
+        "muted": "--sims-muted",
+        "border": "--sims-border"
+      },
+      "typography": "--sims-font: \"Plus Jakarta Sans\", system-ui, sans-serif",
+      "rounded": "--sims-radius: 12px",
+      "spacing": "--sims-space-8/16/24/32/40/48"
+    },
+    "provenance": {
+      "basis": "Premium UI/UX overhaul; Forest Green + Plus Jakarta Sans contract; current source",
+      "sourceFiles": [
+        "docs/design/DESIGN.md",
+        "docs/requirements/PRODUCT.md",
+        "Frontend/SIMS.Web/wwwroot/css/core/tokens.css",
+        "Frontend/SIMS.Web/wwwroot/css/core/foundation.css",
+        "Frontend/SIMS.Web/wwwroot/css/layouts/dashboard.css",
+        "Frontend/SIMS.Web/wwwroot/css/components/account.css",
+        "Frontend/SIMS.Web/wwwroot/css/components/feedback.css",
+        "Frontend/SIMS.Web/wwwroot/js/theme.js",
+        "Frontend/SIMS.Web/wwwroot/js/shell.js",
+        "Frontend/SIMS.Web/wwwroot/js/feedback.js"
+      ],
+      "verification": {
+        "build": "5 projects, 0 warnings/errors",
+        "browser": "Chrome CDP smoke: 99/99 passed, 0 failures, 0 errors at 1440/768/320px across 12 pages"
+      },
+      "boundaries": "Presentation only; business/Identity/database/authorization unchanged"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action",
+      "html": "<button type=\"button\" class=\"btn btn-primary\">Lưu thay đổi</button>",
+      "css": ".btn-primary{font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:40px;padding:8px 16px;border:1px solid var(--sims-action);border-radius:12px;background:var(--sims-action);color:var(--sims-action-text)}.btn-primary:hover{background:var(--sims-action-hover);border-color:var(--sims-action-hover)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral secondary action",
+      "html": "<button type=\"button\" class=\"btn btn-outline-secondary\">Quay lại</button>",
+      "css": ".btn-outline-secondary{font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:40px;padding:8px 16px;border:1px solid var(--sims-border);border-radius:12px;background:var(--sims-surface);color:var(--sims-text)}.btn-outline-secondary:hover{background:var(--sims-hover);border-color:var(--sims-input-border)}"
+    }
+  ],
+  "narrative": {
+    "overview": "Plus Jakarta Sans, Lucide local, Forest Green + neutral, 12px radius, 8px spacing, global Light/Dark/System.",
+    "keyCharacteristics": [
+      "Shared Razor/Bootstrap shell for every role",
+      "One primary action hierarchy",
+      "Toast notifications and native confirm modal with focus trap",
+      "True data and clear empty states"
+    ],
+    "rules": [
+      {
+        "name": "Shared tokens",
+        "body": "docs/design/DESIGN.md and core/tokens.css are canonical",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Reuse shared components and tokens",
+      "Preserve role scope, validation, CSRF and authentic data",
+      "Trap focus in modal dialogs and honor prefers-reduced-motion"
+    ],
+    "donts": [
+      "No fake data, fake charts or fake upload forms",
+      "No React/CDN",
+      "Do not claim browser verification without actual test run"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+﻿@model FacultyConfirmation
+@{ var row=Model.Faculty.Profile; var verb=Model.Restore ? "Khôi phục" : "Xóa mềm"; var blocked=!Model.Restore && !row.IsDeleted && Model.Faculty.Summary.ActiveCourses > 0; ViewData["Title"]=verb+" hồ sơ giảng viên"; ViewData["ErrorFieldLinks"]=false; }
+<section class="dashboard-heading"><div><h1>@verb @row.Code</h1><p>@(Model.Faculty.Summary.Name ?? "Hồ sơ chưa liên kết tài khoản khả dụng")</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+@if(blocked){<div class="alert alert-warning" role="status">Chưa thể xóa: còn @Model.Faculty.Summary.ActiveCourses môn chưa xóa được phân công cho giảng viên. Cần xử lý phân công qua quy trình được phép trước; màn hình này không gỡ hoặc chuyển môn.</div>}
+else {<div class="alert alert-info">@(Model.Restore ? "Khôi phục sau khi kiểm tra mã, khoa và tài khoản liên kết." : "Chỉ xóa mềm hồ sơ; tài khoản đăng nhập không bị khóa.") Phân công và dữ liệu học tập giữ nguyên.</div>}
+<p>@Model.Faculty.AllCourses môn được gán đang lưu, gồm @Model.Faculty.Summary.ActiveCourses môn chưa xóa. Trạng thái hồ sơ: <strong>@(row.IsDeleted ? "Đã xóa mềm" : "Chưa xóa")</strong>.</p>
+<form data-confirm="Kiểm tra thông tin hồ sơ và phân công hiện tại trước khi tiếp tục." data-confirm-title="Xác nhận thay đổi hồ sơ" data-confirm-danger='@(!Model.Restore ? "true" : "false")' method="post" data-management-form>@Html.AntiForgeryToken()<input type="hidden" name="ExpectedUpdatedAt" value="@Model.ExpectedUpdatedAt" /><input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" /><div class="management-form-actions"><button type="submit" disabled="@blocked" class="btn @(Model.Restore ? "btn-primary" : "btn-danger")">Xác nhận @verb.ToLowerInvariant()</button><a class="btn btn-outline-secondary" href="@FacultyLinks.Screen(row.Id,"",Model.ReturnUrl)">Hủy</a></div></form></section>
+

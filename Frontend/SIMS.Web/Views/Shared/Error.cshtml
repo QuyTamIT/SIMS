@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Không xử lý được yêu cầu"; }
+<section class="public-content status-page">
+    <div class="state-symbol"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("help")' /></div>
+    <h1>Không xử lý được yêu cầu</h1>
+    <p>Vui lòng thử lại sau hoặc quay về không gian làm việc. Nếu lỗi vẫn tiếp diễn, hãy liên hệ quản trị viên.</p>
+    @if (Model.ShowRequestId) { <p class="support-reference">Mã hỗ trợ: <code>@Model.RequestId</code></p> }
+    <a class="btn btn-primary" href="/Dashboard">Về không gian làm việc</a>
+</section>

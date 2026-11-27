@@ -1,0 +1,1794 @@
+/* ==========================================================================
+   SIMS — Public / Landing Page Stylesheet (Premium Education SaaS)
+   Canonical Tokens: Forest Green (#155a37) + Plus Jakarta Sans, 8px Grid, 12px-16px Radius
+   Modes: Persuade / Explore / Onboard
+   ========================================================================== */
+
+:where(.public-layout, .auth-layout) {
+    --public-content-width: 76rem;
+    --public-section-space: 5rem;
+}
+
+.public-layout {
+    background: var(--sims-surface);
+    color: var(--sims-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================================================
+   HEADER & NAVIGATION
+   ========================================================================== */
+
+.public-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--sims-surface);
+    border-bottom: 1px solid var(--sims-border);
+    transition: background-color var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+    .public-header {
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    :root[data-theme="dark"] .public-header {
+        background: rgba(18, 26, 20, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+}
+
+.public-header-inner {
+    width: min(calc(100% - 3rem), var(--public-content-width));
+    min-height: 4.75rem;
+    margin-inline: auto;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ==========================================================================
+   HEADER LANTERN SPOTLIGHT NAVIGATION (Reference Image 1)
+   Applied STRICTLY to .public-explore (3 items: Ba phân hệ, Tính năng học vụ, Cách bắt đầu)
+   ========================================================================== */
+
+.public-explore {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: auto;
+    padding: 0.3125rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(21, 90, 55, 0.15);
+    box-shadow: 0 4px 16px rgba(21, 90, 55, 0.06);
+    overflow: visible;
+    transition: background-color var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease);
+}
+
+:root[data-theme="dark"] .public-explore {
+    background: rgba(13, 27, 19, 0.8);
+    border: 1px solid rgba(140, 216, 173, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Dedicated Lantern Track covering ONLY the 3 items */
+.nav-lantern-track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+/* Horizontal suspension wire running above the items */
+.nav-lantern-wire {
+    position: absolute;
+    top: -5px;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(21, 90, 55, 0.25) 15%, rgba(255, 178, 78, 0.45) 50%, rgba(21, 90, 55, 0.25) 85%, transparent 100%);
+}
+
+:root[data-theme="dark"] .nav-lantern-wire {
+    background: linear-gradient(90deg, transparent 0%, rgba(140, 216, 173, 0.25) 15%, rgba(255, 178, 78, 0.55) 50%, rgba(140, 216, 173, 0.25) 85%, transparent 100%);
+}
+
+/* Sliding Lantern Carriage / Vehicle */
+.nav-lantern-vehicle {
+    position: absolute;
+    top: -26px;
+    left: 0;
+    width: 44px;
+    height: 42px;
+    margin-left: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 3;
+    will-change: transform;
+    opacity: 0.35;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.public-explore[data-lantern-state="active"] .nav-lantern-vehicle {
+    opacity: 1;
+    filter: drop-shadow(0 2px 8px rgba(255, 178, 78, 0.4));
+}
+
+.nav-lantern-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    position: relative;
+    z-index: 3;
+}
+
+/* Downward Volumetric Light Beam */
+.nav-lantern-beam {
+    position: absolute;
+    top: 26px;
+    left: 50%;
+    width: 90px;
+    height: 52px;
+    transform: translateX(-50%);
+    clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+    background: linear-gradient(180deg, rgba(255, 200, 107, 0.75) 0%, rgba(255, 178, 78, 0.35) 45%, rgba(255, 140, 0, 0.08) 85%, transparent 100%);
+    filter: blur(4px);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.25s ease;
+}
+
+.public-explore[data-lantern-state="active"] .nav-lantern-beam {
+    opacity: 0.95;
+}
+
+/* Ambient Glow Halo around the lamp */
+.nav-lantern-halo {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 178, 78, 0.35) 0%, rgba(255, 140, 0, 0.12) 50%, transparent 75%);
+    filter: blur(6px);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+}
+
+.public-explore[data-lantern-state="active"] .nav-lantern-halo {
+    opacity: 1;
+}
+
+/* Sliding Spotlight Oval behind links */
+.nav-lantern-spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(ellipse 65% 85% at 50% 50%, rgba(255, 184, 92, 0.34) 0%, rgba(255, 160, 40, 0.15) 55%, transparent 80%);
+    box-shadow: 0 0 16px rgba(255, 178, 78, 0.36), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    opacity: 0;
+    will-change: transform, width, opacity;
+    transition: opacity 0.25s ease;
+}
+
+:root[data-theme="dark"] .nav-lantern-spot {
+    background: radial-gradient(ellipse 70% 85% at 50% 50%, rgba(255, 184, 92, 0.4) 0%, rgba(255, 160, 40, 0.18) 60%, transparent 85%);
+    box-shadow: 0 0 20px rgba(255, 178, 78, 0.45), inset 0 1px 2px rgba(255, 220, 160, 0.35);
+}
+
+.public-explore[data-lantern-state="active"] .nav-lantern-spot {
+    opacity: 1;
+}
+
+/* The 3 Navigation Links */
+.explore-nav-link,
+.public-explore a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--sims-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+    transition: color 0.2s ease, text-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.explore-nav-link:hover,
+.explore-nav-link.is-lit,
+.public-explore a:hover,
+.public-explore a.is-lit {
+    color: var(--sims-primary);
+    text-shadow: 0 0 10px rgba(255, 178, 78, 0.6);
+}
+
+:root[data-theme="dark"] .explore-nav-link,
+:root[data-theme="dark"] .public-explore a {
+    color: rgba(220, 235, 226, 0.72);
+}
+
+:root[data-theme="dark"] .explore-nav-link:hover,
+:root[data-theme="dark"] .explore-nav-link.is-lit,
+:root[data-theme="dark"] .public-explore a:hover,
+:root[data-theme="dark"] .public-explore a.is-lit {
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(255, 200, 107, 0.95), 0 0 24px rgba(255, 178, 78, 0.6);
+}
+
+.explore-nav-link:focus-visible,
+.public-explore a:focus-visible {
+    outline: 2px solid var(--sims-focus);
+    outline-offset: 2px;
+}
+
+.explore-nav-link:active,
+.public-explore a:active {
+    transform: scale(0.97);
+}
+
+.public-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.public-theme-switcher {
+    position: relative;
+}
+
+.public-theme-switcher > .dashboard-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    color: var(--sims-muted);
+    pointer-events: none;
+}
+
+.public-theme-switcher .form-select {
+    width: 8.5rem;
+    padding-left: 2.25rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+}
+
+.public-account {
+    flex-shrink: 0;
+}
+
+.public-account-request a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--sims-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--sims-duration) var(--sims-ease);
+}
+
+.public-account-request a:hover {
+    color: var(--sims-primary);
+}
+
+/* ==========================================================================
+   MAIN CONTENT CONTAINER
+   ========================================================================== */
+
+.public-main {
+    width: min(calc(100% - 3rem), var(--public-content-width));
+    margin-inline: auto;
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.public-main > :not(.home-page) {
+    padding-block: 3.5rem;
+}
+
+/* ==========================================================================
+   HERO SECTION
+   ========================================================================== */
+
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4rem;
+    padding: 4.5rem 0 3.5rem;
+}
+
+.hero-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Hero Badge Pill */
+.hero-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3125rem 0.875rem;
+    border-radius: 9999px;
+    background: var(--sims-tint);
+    border: 1px solid rgba(21, 90, 55, 0.2);
+    color: var(--sims-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+}
+
+:root[data-theme="dark"] .hero-badge-pill {
+    border-color: rgba(140, 216, 173, 0.25);
+}
+
+.hero-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sims-primary);
+    box-shadow: 0 0 0 2px rgba(21, 90, 55, 0.2);
+}
+
+/* Hero Typography */
+.home-hero h1 {
+    font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    margin: 0 0 1.25rem;
+    color: var(--sims-text);
+}
+
+.hero-title-accent {
+    color: var(--sims-primary);
+    display: inline-block;
+}
+
+.hero-lead {
+    color: var(--sims-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    max-width: 54ch;
+    margin: 0 0 2rem;
+}
+
+/* Hero Action Buttons */
+.hero-actions {
+    display: flex;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.hero-btn-main {
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(21, 90, 55, 0.22);
+}
+
+.hero-btn-main:hover {
+    box-shadow: 0 6px 20px rgba(21, 90, 55, 0.3);
+    transform: translateY(-1px);
+}
+
+.hero-btn-sub {
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* Hero Trust Strip */
+.hero-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sims-border);
+    width: 100%;
+}
+
+.trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sims-muted);
+}
+
+.trust-item .dashboard-icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--sims-primary);
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   HERO SHOWCASE (SaaS Product Window Preview)
+   ========================================================================== */
+
+.hero-visual-wrapper {
+    min-width: 0;
+    width: 100%;
+}
+
+.hero-showcase {
+    position: relative;
+    width: 100%;
+}
+
+.showcase-window {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--sims-duration) var(--sims-ease), box-shadow var(--sims-duration) var(--sims-ease);
+}
+
+:root[data-theme="dark"] .showcase-window {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.showcase-window:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.12);
+}
+
+/* Window Chrome */
+.showcase-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    background: var(--sims-panel);
+    border-bottom: 1px solid var(--sims-border);
+    gap: 0.75rem;
+}
+
+.showcase-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot-close { background: #ff5f56; }
+.dot-minimize { background: #ffbd2e; }
+.dot-maximize { background: #27c93f; }
+
+.showcase-url-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    font-size: 0.6875rem;
+    color: var(--sims-muted);
+    font-family: monospace;
+}
+
+.showcase-url-pill .dashboard-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--sims-primary);
+}
+
+.showcase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sims-success);
+}
+
+.live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sims-success);
+    animation: livePulse 2s infinite;
+}
+
+@keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* Showcase Body */
+.showcase-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--sims-hover);
+}
+
+/* Role Pills Bar */
+.showcase-roles {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--sims-surface);
+    padding: 0.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--sims-border);
+}
+
+.showcase-role-pill {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 7px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+    transition: all var(--sims-duration) var(--sims-ease);
+}
+
+.showcase-role-pill.is-active {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.role-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.dot-admin { background: #d97706; }
+.dot-faculty { background: var(--sims-primary); }
+.dot-student { background: #2563eb; }
+
+/* Showcase Card 1: Gradebook Snippet */
+.showcase-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.showcase-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.showcase-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.showcase-icon-box {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.showcase-icon-box .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.showcase-card-title strong {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1.3;
+}
+
+.showcase-card-title small {
+    font-size: 0.6875rem;
+    color: var(--sims-muted);
+}
+
+.showcase-status-badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sims-primary);
+    background: var(--sims-tint);
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+}
+
+/* Table Snippet */
+.showcase-table-snippet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+}
+
+.snippet-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 0.8fr 0.8fr;
+    align-items: center;
+    padding: 0.375rem 0.5rem;
+    border-radius: 6px;
+}
+
+.snippet-row.snippet-header {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    font-weight: 600;
+    font-size: 0.6875rem;
+}
+
+.snippet-student {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.snippet-avatar {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    font-size: 0.625rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.snippet-avatar.avatar-blue {
+    background: #e6f0fa;
+    color: #19548a;
+}
+
+:root[data-theme="dark"] .snippet-avatar.avatar-blue {
+    background: #162738;
+    color: #8cc0ee;
+}
+
+.snippet-student strong {
+    font-size: 0.75rem;
+    display: block;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.snippet-student small {
+    font-size: 0.625rem;
+    color: var(--sims-muted);
+}
+
+.snippet-code {
+    font-family: monospace;
+    font-size: 0.6875rem;
+    color: var(--sims-muted);
+}
+
+.snippet-score {
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.snippet-eval {
+    text-align: right;
+    font-weight: 700;
+}
+
+.snippet-eval.pass {
+    color: var(--sims-success);
+}
+
+/* Mini Grid Snippet */
+.showcase-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.showcase-mini-stat {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.mini-stat-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+}
+
+.mini-stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.mini-stat-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--sims-border);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 0.25rem;
+}
+
+.mini-stat-fill {
+    height: 100%;
+    background: var(--sims-primary);
+    border-radius: 9999px;
+}
+
+.mini-stat-sub {
+    font-size: 0.625rem;
+    color: var(--sims-muted);
+    line-height: 1.3;
+}
+
+/* Showcase Footer */
+.showcase-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.625rem 1.25rem;
+    background: var(--sims-panel);
+    border-top: 1px solid var(--sims-border);
+    font-size: 0.6875rem;
+    color: var(--sims-muted);
+}
+
+.showcase-footer-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.showcase-footer-item .dashboard-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--sims-primary);
+}
+
+/* ==========================================================================
+   PLATFORM FACTS RIBBON
+   ========================================================================== */
+
+.platform-facts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    padding: 1.25rem 1.75rem;
+    margin: 1rem 0 2rem;
+    border: 1px solid var(--sims-border);
+    border-radius: 14px;
+    background: var(--sims-panel);
+}
+
+.platform-facts-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--sims-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.platform-facts-label .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.platform-capabilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+}
+
+.platform-capabilities li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sims-text);
+    font-weight: 500;
+}
+
+.platform-capabilities li .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sims-primary);
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SECTION COMMON HEADINGS & SPACING
+   ========================================================================== */
+
+.home-section {
+    padding-block: var(--public-section-space);
+}
+
+.public-section-heading {
+    margin-bottom: 2.5rem;
+}
+
+.public-section-heading h2 {
+    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+    line-height: 1.25;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.025em;
+    color: var(--sims-text);
+}
+
+.public-section-heading p {
+    color: var(--sims-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 60ch;
+    margin: 0;
+}
+
+/* ==========================================================================
+   ROLES SECTION (3 Distinct Colored Role Cards)
+   ========================================================================== */
+
+.home-roles-section {
+    border-top: 1px solid var(--sims-border);
+}
+
+.role-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.public-role-card {
+    min-width: 0;
+    padding: 1.75rem;
+    border: 1px solid var(--role-border, var(--sims-border));
+    border-radius: 16px;
+    background: var(--sims-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease);
+}
+
+.public-role-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"] .public-role-card:hover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* Role-specific color variables */
+.role-card-admin {
+    --role-accent: #92570c;
+    --role-bg: #fef3e2;
+    --role-border: #eed4a6;
+}
+:root[data-theme="dark"] .role-card-admin {
+    --role-accent: #efbd69;
+    --role-bg: #332514;
+    --role-border: #5c4323;
+}
+
+.role-card-faculty {
+    --role-accent: #155a37;
+    --role-bg: #e3f2e9;
+    --role-border: #b6dec7;
+}
+:root[data-theme="dark"] .role-card-faculty {
+    --role-accent: #8cd8ad;
+    --role-bg: #1b3526;
+    --role-border: #2d5a41;
+}
+
+.role-card-student {
+    --role-accent: #19548a;
+    --role-bg: #e6f0fa;
+    --role-border: #b8d6f3;
+}
+:root[data-theme="dark"] .role-card-student {
+    --role-accent: #8cc0ee;
+    --role-bg: #162738;
+    --role-border: #254563;
+}
+
+.role-card-badge-wrap {
+    display: flex;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--role-bg);
+    color: var(--role-accent);
+    border: 1px solid var(--role-border);
+}
+
+.role-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+}
+
+.role-icon-box {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    background: var(--role-bg);
+    color: var(--role-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.role-icon-box .dashboard-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.role-card-header h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.25;
+}
+
+.role-card-header small {
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+}
+
+.role-description {
+    color: var(--sims-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.role-capability-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.role-capability-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    color: var(--sims-text);
+}
+
+.role-capability-list li .dashboard-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--role-accent);
+    flex-shrink: 0;
+    margin-top: 0.1875rem;
+}
+
+.role-card-action {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sims-border);
+}
+
+.role-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--role-accent);
+    background: var(--role-bg);
+    border: 1px solid var(--role-border);
+    transition: all var(--sims-duration) var(--sims-ease);
+}
+
+.role-action-btn:hover {
+    filter: brightness(0.96);
+    transform: translateX(2px);
+}
+
+:root[data-theme="dark"] .role-action-btn:hover {
+    filter: brightness(1.15);
+}
+
+.role-action-btn .dashboard-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform var(--sims-duration) var(--sims-ease);
+}
+
+.role-action-btn:hover .dashboard-icon {
+    transform: translateX(3px);
+}
+
+/* ==========================================================================
+   FEATURES SECTION (Asymmetrical Bento Grid)
+   ========================================================================== */
+
+.home-features-section {
+    border-top: 1px solid var(--sims-border);
+    background: var(--sims-panel);
+    padding-inline: max(1.5rem, calc((100% - var(--public-content-width)) / 2));
+    margin-inline: calc(50% - 50vw);
+    width: 100vw;
+}
+
+.home-features-section > .public-section-heading {
+    max-width: var(--public-content-width);
+    margin-inline: auto;
+}
+
+.features-bento-grid {
+    max-width: var(--public-content-width);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.bento-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease);
+}
+
+.bento-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--sims-primary);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme="dark"] .bento-card:hover {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+
+/* Hero Bento Card (Spans 2 Columns) */
+.bento-hero-gradebook {
+    grid-column: span 2;
+    background: linear-gradient(135deg, var(--sims-surface) 0%, var(--sims-tint) 100%);
+    border-color: rgba(21, 90, 55, 0.25);
+}
+
+:root[data-theme="dark"] .bento-hero-gradebook {
+    border-color: rgba(140, 216, 173, 0.3);
+}
+
+.bento-badge-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.bento-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--sims-primary);
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+}
+
+.bento-sub-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+    font-family: monospace;
+    padding: 0.25rem 0.5rem;
+}
+
+.bento-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.bento-icon-box {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bento-icon-box .dashboard-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.bento-card h3 {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.3;
+    color: var(--sims-text);
+}
+
+.bento-card p {
+    color: var(--sims-muted);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.bento-mini-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.bento-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    padding: 0.3125rem 0.625rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sims-text);
+}
+
+.bento-tag .dashboard-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--sims-primary);
+}
+
+.bento-feature-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--sims-panel);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sims-primary);
+}
+
+.highlight-check .dashboard-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ==========================================================================
+   STEPS SECTION (Connected Onboarding Pathway)
+   ========================================================================== */
+
+.home-steps-section {
+    border-top: 1px solid var(--sims-border);
+}
+
+.steps-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+}
+
+.step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.step-num {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--sims-border);
+}
+
+.step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--sims-border);
+}
+
+.step-card-content {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+    transition: transform var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease);
+}
+
+.step-card-content:hover {
+    transform: translateY(-2px);
+    border-color: var(--sims-primary);
+}
+
+.step-icon-wrap {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+    background: var(--sims-surface);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-bottom: 0.25rem;
+}
+
+.step-icon-wrap .dashboard-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.step-card-content h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--sims-text);
+}
+
+.step-card-content p {
+    color: var(--sims-muted);
+    font-size: 0.84375rem;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.step-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    color: var(--sims-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: gap var(--sims-duration) var(--sims-ease);
+}
+
+.step-link:hover {
+    text-decoration: underline;
+    gap: 0.625rem;
+}
+
+.step-link .dashboard-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.step-link-primary {
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   SUPPORT BANNER
+   ========================================================================== */
+
+.home-support {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 2.25rem;
+    margin-bottom: var(--public-section-space);
+}
+
+.home-support-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+}
+
+.support-icon-tile {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 12px;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.support-icon-tile .dashboard-icon {
+    width: 1.625rem;
+    height: 1.625rem;
+}
+
+.home-support h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin: 0 0 0.375rem;
+    color: var(--sims-text);
+}
+
+.home-support p {
+    font-size: 0.875rem;
+    color: var(--sims-muted);
+    max-width: 52ch;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.support-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    min-width: 18rem;
+}
+
+.support-action-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--sims-text);
+    transition: all var(--sims-duration) var(--sims-ease);
+}
+
+.support-action-link:hover {
+    border-color: var(--sims-primary);
+    transform: translateX(2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.support-action-link strong {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sims-text);
+}
+
+.support-action-link small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+}
+
+.support-action-link .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sims-primary);
+    flex-shrink: 0;
+    transition: transform var(--sims-duration) var(--sims-ease);
+}
+
+.support-action-link:hover .dashboard-icon {
+    transform: translateX(3px);
+}
+
+/* ==========================================================================
+   REDESIGNED PREMIUM FOOTER
+   ========================================================================== */
+
+.public-footer {
+    background: var(--sims-panel);
+    border-top: 1px solid var(--sims-border);
+    padding-top: 4rem;
+    margin-top: auto;
+}
+
+.public-footer-inner {
+    width: min(calc(100% - 3rem), var(--public-content-width));
+    margin-inline: auto;
+}
+
+.public-footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.15fr 1.25fr;
+    gap: 3rem;
+    padding-bottom: 3.5rem;
+}
+
+.public-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.brand-desc {
+    color: var(--sims-muted);
+    font-size: 0.84375rem;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 36ch;
+}
+
+.brand-tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.tech-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+
+.public-footer-col h2 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--sims-text);
+    margin: 0 0 1.25rem;
+    letter-spacing: -0.01em;
+}
+
+.footer-link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.footer-link-list a {
+    color: var(--sims-muted);
+    font-size: 0.84375rem;
+    text-decoration: none;
+    transition: color var(--sims-duration) var(--sims-ease);
+    display: inline-block;
+}
+
+.footer-link-list a:hover {
+    color: var(--sims-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.footer-a11y-note {
+    color: var(--sims-muted);
+    font-size: 0.78125rem;
+    line-height: 1.6;
+    margin: 0 0 1.25rem;
+}
+
+.public-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--sims-border);
+    color: var(--sims-muted);
+    font-size: 0.75rem;
+}
+
+.footer-bottom-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.badge-separator {
+    color: var(--sims-border);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Desktop, Tablet, Mobile down to 320px)
+   ========================================================================== */
+
+@media (max-width: 1199.98px) {
+    .home-hero {
+        gap: 2.5rem;
+    }
+    .public-footer-grid {
+        grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    :where(.public-layout, .auth-layout) {
+        --public-section-space: 4rem;
+    }
+    .public-header .brand-copy small {
+        display: none;
+    }
+    .home-hero {
+        padding: 2.75rem 0 3.25rem;
+        gap: 2rem;
+    }
+    .hero-copy {
+        max-width: 100%;
+    }
+    .hero-lead {
+        max-width: 65ch;
+    }
+    .role-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 36rem;
+        margin-inline: auto;
+    }
+    .features-bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bento-hero-gradebook {
+        grid-column: span 2;
+    }
+    .steps-container {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+    .step-line {
+        display: none;
+    }
+    .public-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem 2rem;
+    }
+    .home-support {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .support-actions {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 767.98px) {
+    :where(.public-layout, .auth-layout) {
+        --public-section-space: 3rem;
+    }
+    .public-header-inner {
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        padding-top: 0.75rem;
+    }
+    .public-actions {
+        margin-left: auto;
+    }
+    .public-explore {
+        order: 3;
+        width: 100%;
+        margin: 0;
+        justify-content: space-between;
+        border-top: 1px solid var(--sims-border);
+        gap: 0.5rem;
+        padding-block: 0.25rem;
+    }
+    .platform-facts {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .features-bento-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .bento-hero-gradebook {
+        grid-column: span 1;
+    }
+    .public-footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .public-header-inner,
+    .public-main,
+    .public-footer-inner {
+        width: calc(100% - 2rem);
+    }
+    .public-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .public-header .brand-mark {
+        width: 2rem;
+        height: 2rem;
+    }
+    .home-hero h1 {
+        font-size: 1.875rem;
+    }
+    .hero-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+    .hero-btn-main,
+    .hero-btn-sub {
+        width: 100%;
+        min-height: 3rem;
+    }
+    .home-support {
+        padding: 1.25rem;
+    }
+    .home-support-copy {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .public-footer {
+        padding-top: 2.5rem;
+    }
+    .public-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .footer-bottom-badges {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    .badge-separator {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: PREFERS REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .showcase-window,
+    .public-role-card,
+    .bento-card,
+    .step-card-content,
+    .support-action-link,
+    .role-action-btn {
+        transition: none !important;
+        transform: none !important;
+    }
+    .live-dot {
+        animation: none !important;
+    }
+    .hero-btn-main:hover {
+        transform: none !important;
+    }
+    .role-action-btn:hover .dashboard-icon,
+    .support-action-link:hover .dashboard-icon {
+        transform: none !important;
+    }
+}

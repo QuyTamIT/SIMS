@@ -1,0 +1,29 @@
+@model SIMS.Application.Dashboards.StudentDashboardData
+@{ var latest = Model.ResultRows.FirstOrDefault(); }
+<section id="academic-results" class="dashboard-panel student-results-panel" aria-labelledby="results-title">
+    <div class="panel-heading"><h2 id="results-title">Kết quả học tập</h2><a class="student-text-link" href="/Student/Grades">Xem điểm môn học <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></a></div>
+    @if (latest is null)
+    {
+        <div class="inline-empty student-empty"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' /><h3>Kết quả sẽ xuất hiện tại đây</h3><p>Chưa có GPA/CPA được lưu. Bạn vẫn có thể xem điểm từng môn đã được cập nhật.</p><a class="btn btn-outline-primary" href="/Student/Grades">Xem kết quả môn học</a></div>
+    }
+    else
+    {
+        <div class="student-latest-result">
+            <div class="student-result-context"><h3>@latest.Semester</h3><span>@latest.Status</span></div>
+            <dl class="student-result-scores"><div><dt>GPA học kỳ</dt><dd>@DashboardDisplay.Score(latest.GPA)</dd></div><div><dt>CPA tích lũy</dt><dd>@DashboardDisplay.Score(latest.CPA)</dd></div></dl>
+        </div>
+        <p class="student-result-note">GPA/CPA theo dữ liệu đã lưu, không tự tính lại từ điểm môn học.</p>
+        @if (Model.ResultRows.Count > 1)
+        {
+            <details class="student-result-history">
+                <summary>Xem các kết quả học kỳ khác</summary>
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm" role="region" aria-label="Kết quả các học kỳ khác" tabindex="0">
+                    <table class="table dashboard-table"><caption>Hiển thị tối đa 20 kết quả gần nhất theo học kỳ, gồm kết quả ở trên. Các dòng cùng học kỳ được giữ để đối chiếu.</caption>
+                        <thead><tr><th scope="col">Học kỳ</th><th scope="col" class="text-end">GPA</th><th scope="col" class="text-end">CPA</th><th scope="col">Trạng thái</th></tr></thead>
+                        <tbody>@foreach (var row in Model.ResultRows.Skip(1)) { <tr><th scope="row">@row.Semester</th><td class="text-end">@DashboardDisplay.Score(row.GPA)</td><td class="text-end">@DashboardDisplay.Score(row.CPA)</td><td>@row.Status</td></tr> }</tbody>
+                    </table>
+                </div>
+            </details>
+        }
+    }
+</section>

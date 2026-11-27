@@ -1,0 +1,4 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+# Shared project settings. Repository instructions live in ../AGENTS.md.
+project_root_markers = [".git", "Project_SIMS.sln"]
+project_doc_max_bytes = 32768

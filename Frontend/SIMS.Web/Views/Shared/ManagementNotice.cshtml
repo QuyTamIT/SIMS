@@ -1,0 +1,4 @@
+@model ManagementNotice
+@{ Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml"; ViewData["Title"] = Model.Title; var shell = (DashboardShell)ViewData["DashboardShell"]!; var section = shell.Section; }
+<section class="dashboard-heading"><div><h1>@Model.Title</h1></div></section>
+<section class="dashboard-panel management-panel"><p role="alert">@Model.Message</p><a class="btn btn-outline-primary" href="@ManagementNavigation.Path(section, shell.Role)">Quay lại @ManagementNavigation.Label(section).ToLowerInvariant()</a></section>

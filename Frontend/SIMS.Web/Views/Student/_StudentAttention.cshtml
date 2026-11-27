@@ -1,0 +1,31 @@
+@model SIMS.Application.Dashboards.StudentDashboardData
+@{ var summary = Model.StudySummary; }
+<section class="dashboard-panel student-attention" aria-labelledby="attention-title">
+    <div class="panel-heading"><h2 id="attention-title">Việc cần chú ý</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /></div>
+    <ul class="student-attention-list">
+        @if (summary is null)
+        {
+            <li><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("help")' /><div><h3>Xem các việc cần chú ý</h3><p>Mở danh sách để kiểm tra đăng ký và các môn chưa có điểm.</p></div></li>
+        }
+        else
+        {
+            @if (summary.ActiveSemesters.Count == 0)
+            {
+                <li><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("calendar")' /><div><h3>Chưa có học kỳ hoạt động</h3><p>Bạn vẫn có thể tra cứu môn học, đăng ký và kết quả các kỳ trước.</p><a href="/Student/Enrollments">Xem đăng ký của tôi</a></div></li>
+            }
+            else if (summary.ActiveEnrollments == 0)
+            {
+                <li><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("register")' /><div><h3>Chưa đăng ký môn trong kỳ</h3><p>Kiểm tra môn đang mở và điều kiện đăng ký của bạn.</p><a href="/Student/Registration?onlyEligible=true">Xem môn đủ điều kiện</a></div></li>
+            }
+            @if (summary.PendingGrades > 0)
+            {
+                <li><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' /><div><h3>@DashboardDisplay.Count(summary.PendingGrades) đăng ký trong kỳ chưa có điểm</h3><p>Điểm sẽ hiển thị khi được giảng viên hoặc nhà trường cập nhật.</p><a href="/Student/Grades?Graded=no">Xem các môn chưa có điểm</a></div></li>
+            }
+            else if (summary.ActiveEnrollments > 0)
+            {
+                <li class="student-attention-complete"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /><div><h3>Điểm trong kỳ đã được cập nhật</h3><p>Các đăng ký của bạn trong kỳ hoạt động đều đã có điểm.</p><a href="/Student/Grades">Xem kết quả</a></div></li>
+            }
+        }
+    </ul>
+    <a class="student-attention-footer" href="/WorkQueue/Student">Xem toàn bộ việc cần chú ý <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></a>
+</section>

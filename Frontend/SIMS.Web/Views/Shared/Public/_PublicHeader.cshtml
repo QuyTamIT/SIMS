@@ -1,0 +1,65 @@
+<header class="public-header">
+    <div class="public-header-inner">
+        <a class="brand-link" href="/" aria-label="SIMS · Trang chính">
+            <partial name="~/Views/Shared/Components/_Brand.cshtml" />
+        </a>
+        <nav class="public-explore" aria-label="Khám phá SIMS" id="public-explore-nav" data-lantern-state="idle">
+            <!-- Dedicated Lantern Spotlight Track & Vehicle (Applies STRICTLY to these 3 items) -->
+            <div class="nav-lantern-track" aria-hidden="true">
+                <div class="nav-lantern-wire"></div>
+                <div class="nav-lantern-vehicle" id="nav-lantern-vehicle">
+                    <div class="nav-lantern-beam"></div>
+                    <div class="nav-lantern-halo"></div>
+                    <svg class="nav-lantern-svg" viewBox="0 0 44 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="nav-lamp-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#141f17" />
+                                <stop offset="35%" stop-color="#36493c" />
+                                <stop offset="65%" stop-color="#4d6353" />
+                                <stop offset="100%" stop-color="#18241b" />
+                            </linearGradient>
+                            <radialGradient id="nav-lamp-bulb" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ffffff" />
+                                <stop offset="35%" stop-color="#fff0aa" />
+                                <stop offset="70%" stop-color="#ffb24e" />
+                                <stop offset="100%" stop-color="#d65e00" />
+                            </radialGradient>
+                            <radialGradient id="nav-lamp-flare" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ffb24e" stop-opacity="0.9" />
+                                <stop offset="50%" stop-color="#ff9a28" stop-opacity="0.3" />
+                                <stop offset="100%" stop-color="#ff8400" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+                        <line x1="22" y1="0" x2="22" y2="6" stroke="#4d6353" stroke-width="2" />
+                        <circle cx="22" cy="7" r="2.5" fill="#2d3d32" stroke="#4d6353" stroke-width="1" />
+                        <path d="M 14 15 L 14 10 Q 14 8 22 8 Q 30 8 30 10 L 30 15" fill="none" stroke="#36493c" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="13" cy="15" r="1.5" fill="#1b281e" />
+                        <circle cx="31" cy="15" r="1.5" fill="#1b281e" />
+                        <rect x="15" y="11" width="14" height="15" rx="2" fill="url(#nav-lamp-metal)" stroke="#111a14" stroke-width="0.8" />
+                        <line x1="15" y1="14" x2="29" y2="14" stroke="#121b14" stroke-width="1" />
+                        <line x1="15" y1="17" x2="29" y2="17" stroke="#121b14" stroke-width="1" />
+                        <line x1="15" y1="20" x2="29" y2="20" stroke="#121b14" stroke-width="1" />
+                        <line x1="15" y1="23" x2="29" y2="23" stroke="#121b14" stroke-width="1" />
+                        <path d="M 15 25 L 10 33 L 13 34 L 17 26 Z" fill="#223026" stroke="#111a14" stroke-width="0.7" />
+                        <path d="M 29 25 L 34 33 L 31 34 L 27 26 Z" fill="#223026" stroke="#111a14" stroke-width="0.7" />
+                        <ellipse cx="22" cy="26" rx="6.5" ry="2.2" fill="url(#nav-lamp-bulb)" />
+                        <ellipse cx="22" cy="26" rx="4" ry="1.4" fill="#ffffff" />
+                        <circle cx="22" cy="26" r="9" fill="url(#nav-lamp-flare)" pointer-events="none" />
+                    </svg>
+                </div>
+                <span class="nav-lantern-spot" id="nav-lantern-spot"></span>
+            </div>
+
+            <!-- The ONLY 3 Interactive Items in this Container -->
+            <a href="/#roles" class="explore-nav-link" data-explore-index="0">Ba phân hệ</a>
+            <a href="/#features" class="explore-nav-link" data-explore-index="1">Tính năng học vụ</a>
+            <a href="/#how-it-works" class="explore-nav-link" data-explore-index="2">Cách bắt đầu</a>
+        </nav>
+        <div class="public-actions">
+            <partial name="~/Views/Shared/Account/_ThemeSwitcher.cshtml" />
+            <nav class="public-account" aria-label="Tài khoản">
+                <partial name="~/Views/Shared/Public/_LoginPartial.cshtml" />
+            </nav>
+        </div>
+    </div>
+</header>

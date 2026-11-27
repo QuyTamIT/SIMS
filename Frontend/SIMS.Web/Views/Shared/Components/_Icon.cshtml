@@ -1,0 +1,16 @@
+@model string
+@{
+    var icon = Model switch
+    {
+        "overview" => "layout-dashboard", "register" => "list-plus", "courses" => "book-open",
+        "records" => "clipboard-list", "results" => "award", "attention" => "circle-alert",
+        "profile" => "user-round", "settings" => "settings-2", "logout" => "log-out",
+        "chevrons" => "chevrons-up-down", "sun" => "sun", "moon" => "moon", "monitor" => "monitor",
+        "check" => "check", "plus" => "plus", "menu" => "panel-left",
+        "arrow-right" => "arrow-right", "chevron-right" => "chevron-right",
+        "arrow-up" => "arrow-up", "arrow-down" => "arrow-down", "building" => "building-2",
+        "calendar" => "calendar-days", "credits" => "graduation-cap", "people" => "users",
+        "shield" => "shield-check", "help" => "circle-question-mark", "search" => "search", _ => "file-text"
+    };
+}
+<svg class="dashboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="@(Url.Content("~/images/lucide.svg") + "#" + icon)" /></svg>

@@ -1,0 +1,21 @@
+@using SIMS.Web.Security
+@{
+    var shell = (DashboardShell)ViewData["DashboardShell"]!;
+    var prefix = shell.Role == DashboardRoutes.Administrator ? "/Admin" : "/" + shell.Role;
+}
+<section class="dashboard-heading"><div><h1>Cài đặt tài khoản</h1><p>Điều chỉnh giao diện và quản lý phiên đăng nhập của bạn.</p></div></section>
+<div class="sims-settings">
+    <section class="dashboard-panel" aria-labelledby="appearance-settings-title">
+        <div class="panel-heading"><h2 id="appearance-settings-title">Giao diện</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("monitor")' /></div>
+        <div class="sims-settings-appearance"><p>Chọn Light, Dark hoặc theo hệ thống. Lựa chọn được lưu trên trình duyệt này và áp dụng cho toàn bộ SIMS.</p><partial name="~/Views/Shared/Account/_Appearance.cshtml" model='@("account-settings")' /><p class="form-text" role="status">Thay đổi được áp dụng ngay, không cần lưu.</p></div>
+    </section>
+    <section class="dashboard-panel" aria-labelledby="account-settings-title">
+        <div class="panel-heading"><h2 id="account-settings-title">Tài khoản của bạn</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /></div>
+        <div class="sims-setting-row"><div><h3>@shell.Name</h3><p>@(shell.Email ?? "Chưa có email")</p><small>Liên hệ quản trị viên nếu cần cập nhật thông tin tài khoản.</small></div><a class="btn btn-outline-secondary" href="@prefix/Profile">Xem hồ sơ</a></div>
+    </section>
+    <section class="dashboard-panel" aria-labelledby="security-settings-title">
+        <div class="panel-heading"><h2 id="security-settings-title">Đăng nhập và bảo mật</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></div>
+        <div class="sims-setting-row"><div><h3>Hỗ trợ mật khẩu</h3><p>Liên hệ quản trị viên khi cần đặt lại mật khẩu.</p></div><a class="btn btn-outline-secondary" href="/Account/ForgotPassword">Xem hướng dẫn</a></div>
+        <div class="sims-setting-row"><div><h3>Đăng xuất</h3><p>Kết thúc phiên đăng nhập trên trình duyệt này.</p></div><form asp-controller="Account" asp-action="Logout" method="post" data-dashboard-submit><button class="btn btn-outline-secondary" type="submit"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("logout")' />Đăng xuất</button></form></div>
+    </section>
+</div>

@@ -1,0 +1,912 @@
+/* ==========================================================================
+   SIMS — Faculty Teaching Workspace & Interactive Gradebook Stylesheet
+   Canonical Design Tokens: Forest Green + Plus Jakarta Sans, 8px Spacing, 12px Radius
+   Scoped under .faculty-workspace, .faculty-gradebook-container, .faculty-grade-edit-workspace
+   ========================================================================== */
+
+/* --- Layout & Base Container --- */
+.faculty-workspace,
+.faculty-gradebook-container,
+.faculty-grade-edit-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+/* --- Page Heading & Context Actions --- */
+.faculty-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.faculty-header-main h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--sims-text);
+    margin: 0 0 0.375rem 0;
+    line-height: 1.25;
+}
+
+.faculty-header-main p {
+    color: var(--sims-muted);
+    font-size: 0.9375rem;
+    margin: 0;
+}
+
+.faculty-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* --- KPI Metrics Grid --- */
+.faculty-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    width: 100%;
+}
+
+@media (max-width: 991px) {
+    .faculty-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .faculty-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.faculty-kpi-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: transform var(--sims-motion-duration, 200ms) ease, box-shadow var(--sims-motion-duration, 200ms) ease;
+}
+
+.faculty-kpi-card:hover {
+    border-color: var(--sims-primary);
+}
+
+.faculty-kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.faculty-kpi-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sims-muted);
+}
+
+.faculty-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.faculty-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--sims-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.faculty-kpi-detail {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+}
+
+.faculty-kpi-card.has-attention {
+    border-color: var(--sims-warning);
+    background: linear-gradient(180deg, var(--sims-surface) 0%, rgba(176, 109, 10, 0.04) 100%);
+}
+
+.faculty-kpi-card.has-attention .faculty-kpi-icon {
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+}
+
+/* --- Section Panel Container --- */
+.faculty-panel {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.faculty-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.faculty-panel-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--sims-text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.faculty-panel-subtitle {
+    font-size: 0.875rem;
+    color: var(--sims-muted);
+    margin: 0.25rem 0 0 0;
+}
+
+/* --- Grading Work Queue --- */
+.grading-queue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.grading-queue-card {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    transition: border-color var(--sims-motion-duration, 200ms) ease;
+}
+
+.grading-queue-card:hover {
+    border-color: var(--sims-primary);
+}
+
+.grading-queue-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.grading-queue-code {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: 6px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.grading-queue-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+}
+
+.grading-queue-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sims-text);
+    margin: 0;
+}
+
+.grading-queue-semester {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin: 0;
+}
+
+.grading-queue-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.25rem;
+}
+
+.grading-queue-stats {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+}
+
+.grading-queue-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1rem;
+    gap: 0.5rem;
+    color: var(--sims-muted);
+}
+
+.grading-queue-empty-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--sims-primary);
+    background: var(--sims-tint);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+}
+
+/* --- Teaching Cards Grid --- */
+.faculty-teaching-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+}
+
+.teaching-card {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform var(--sims-motion-duration, 200ms) ease, border-color var(--sims-motion-duration, 200ms) ease;
+}
+
+.teaching-card:hover {
+    border-color: var(--sims-primary);
+}
+
+.teaching-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.teaching-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.teaching-code-badge {
+    font-family: monospace;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.teaching-dept-badge {
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+}
+
+.teaching-status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+}
+
+.teaching-status-badge.status-completed {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.teaching-status-badge.status-in-progress {
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+}
+
+.teaching-status-badge.status-empty {
+    background: var(--sims-surface);
+    color: var(--sims-muted);
+    border: 1px solid var(--sims-border);
+}
+
+.teaching-card-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--sims-text);
+    margin: 0;
+    line-height: 1.35;
+}
+
+.teaching-card-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--sims-surface);
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+}
+
+.teaching-stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.teaching-stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sims-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.teaching-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--sims-border);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.teaching-progress-fill {
+    height: 100%;
+    background: var(--sims-primary);
+    border-radius: 9999px;
+    transition: width var(--sims-motion-duration, 200ms) ease;
+}
+
+.teaching-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--sims-border);
+    gap: 0.5rem;
+}
+
+/* ==========================================================================
+   TASK B: Interactive Gradebook Workspace Styles
+   ========================================================================== */
+
+/* --- Segmented Tabs Navigation --- */
+.gradebook-tabs-nav {
+    display: inline-flex;
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    width: fit-content;
+}
+
+.gradebook-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all var(--sims-motion-duration, 200ms) ease;
+    text-decoration: none;
+}
+
+.gradebook-tab-btn:hover {
+    color: var(--sims-text);
+    background: var(--sims-hover);
+}
+
+.gradebook-tab-btn.active,
+.gradebook-tab-btn[aria-selected="true"] {
+    background: var(--sims-surface);
+    color: var(--sims-text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.gradebook-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    font-variant-numeric: tabular-nums;
+    transition: all var(--sims-motion-duration, 200ms) ease;
+}
+
+.gradebook-tab-btn.active .gradebook-tab-count,
+.gradebook-tab-btn[aria-selected="true"] .gradebook-tab-count {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+/* --- Gradebook Summary Bar --- */
+.gradebook-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    width: 100%;
+}
+
+@media (max-width: 767px) {
+    .gradebook-summary-bar {
+        grid-template-columns: 1fr;
+    }
+}
+
+.gradebook-summary-card {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gradebook-summary-label {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin-bottom: 0.25rem;
+}
+
+.gradebook-summary-val {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--sims-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.gradebook-summary-indicator {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.gradebook-summary-indicator.warning {
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+}
+
+/* --- Filter Toolbar --- */
+.gradebook-filters {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.gradebook-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 180px;
+}
+
+.gradebook-filter-group.search-group {
+    flex: 1.5;
+    min-width: 220px;
+}
+
+.gradebook-filter-group label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+}
+
+/* --- Gradebook Table & Responsive Container --- */
+.gradebook-table-wrapper {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.gradebook-table {
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.gradebook-table th {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sims-border);
+    white-space: nowrap;
+}
+
+.gradebook-table td {
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--sims-border);
+    color: var(--sims-text);
+    font-size: 0.875rem;
+}
+
+.gradebook-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.gradebook-table tbody tr:hover {
+    background-color: var(--sims-hover);
+}
+
+/* Table Cells */
+.gradebook-student-code {
+    font-family: monospace;
+    font-weight: 700;
+    color: var(--sims-primary);
+}
+
+.gradebook-student-name {
+    font-weight: 600;
+    color: var(--sims-text);
+    display: block;
+}
+
+.gradebook-score-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+}
+
+.gradebook-score-pill.passed {
+    background: var(--sims-tint);
+    border-color: var(--sims-primary);
+    color: var(--sims-primary);
+}
+
+.gradebook-score-pill.failed {
+    background: rgba(194, 59, 59, 0.1);
+    border-color: var(--sims-danger);
+    color: var(--sims-danger);
+}
+
+.gradebook-score-pill.pending {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    border-style: dashed;
+}
+
+/* Input inside batch table */
+.gradebook-input-control {
+    width: 84px;
+    padding: 0.375rem 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    border-radius: 8px;
+    border: 1px solid var(--sims-input-border);
+    background: var(--sims-surface);
+    color: var(--sims-text);
+    transition: border-color var(--sims-motion-duration, 200ms) ease, box-shadow var(--sims-motion-duration, 200ms) ease;
+}
+
+.gradebook-input-control:focus {
+    border-color: var(--sims-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 90, 55, 0.15);
+}
+
+.gradebook-input-control.is-dirty {
+    border-color: var(--sims-warning);
+    background: rgba(176, 109, 10, 0.05);
+    box-shadow: 0 0 0 3px rgba(176, 109, 10, 0.15);
+}
+
+tr.row-dirty {
+    background-color: rgba(176, 109, 10, 0.035);
+}
+
+/* Status Pill in Batch Table */
+.grade-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.grade-status-pill.status-saved {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    border: 1px solid rgba(21, 90, 55, 0.25);
+}
+
+.grade-status-pill.status-dirty {
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+    border: 1px solid rgba(176, 109, 10, 0.35);
+}
+
+.grade-status-pill.status-locked {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    border: 1px solid var(--sims-border);
+}
+
+/* Floating Save Actions Bar (Active during uncommitted edits) */
+.gradebook-floating-bar {
+    position: fixed;
+    bottom: 1.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 9999px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 0.5rem 1rem 0.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    z-index: 1050;
+    animation: gradebookSlideUp 200ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.gradebook-floating-bar[hidden] {
+    display: none !important;
+}
+
+@keyframes gradebookSlideUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.floating-bar-content {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.floating-bar-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sims-warning);
+    box-shadow: 0 0 0 3px rgba(176, 109, 10, 0.2);
+    animation: pulseGlow 1.5s infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.15); }
+}
+
+.floating-bar-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sims-text);
+}
+
+.floating-bar-text strong {
+    font-weight: 700;
+    color: var(--sims-warning);
+    font-variant-numeric: tabular-nums;
+}
+
+.floating-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* History Tab Notice Banner */
+.gradebook-history-notice {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 0.875rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--sims-text);
+}
+
+.gradebook-history-notice .dashboard-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sims-primary);
+    flex-shrink: 0;
+}
+
+/* --- Grade Edit Workspace (Root cause fix for 56rem misalignment) --- */
+.faculty-grade-edit-layout {
+    display: grid;
+    grid-template-columns: minmax(360px, 480px) 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    width: 100%;
+}
+
+@media (max-width: 991px) {
+    .faculty-grade-edit-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.grade-edit-card,
+.grade-audit-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Audit Timeline */
+.audit-timeline {
+    position: relative;
+    padding-left: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.audit-timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--sims-border);
+}
+
+.audit-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.audit-item-marker {
+    position: absolute;
+    left: -1.5rem;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sims-primary);
+    border: 3px solid var(--sims-surface);
+    box-shadow: 0 0 0 1px var(--sims-border);
+}
+
+.audit-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.audit-action-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: 6px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.audit-timestamp {
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+}
+
+.audit-diff-box {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 8px;
+    padding: 0.625rem 0.75rem;
+    font-family: monospace;
+    font-size: 0.8125rem;
+    color: var(--sims-text);
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gradebook-floating-bar {
+        animation: none !important;
+    }
+    .floating-bar-indicator {
+        animation: none !important;
+    }
+    .faculty-kpi-card,
+    .teaching-course-card,
+    .gradebook-summary-card,
+    .gradebook-tab-btn,
+    .faculty-action-card {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+

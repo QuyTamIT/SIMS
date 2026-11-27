@@ -1,0 +1,64 @@
+/* Operate: title/actions -> aligned filters -> sortable rows. Only Courses/Index loads this file. */
+.courses-index { --courses-control-height: 2.5rem; container: courses-list / inline-size; min-width: 0; }
+.courses-toolbar { align-items: center; margin-bottom: 1.5rem; }
+.courses-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.courses-toolbar-actions .btn { white-space: nowrap; }
+.courses-list-panel { padding: 1.5rem; min-width: 0; }
+.courses-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: end; padding-bottom: 1.5rem; }
+.courses-field { min-width: 0; }
+.courses-field > .form-label { display: block; min-height: 1.5rem; line-height: 1.5rem; margin-bottom: .5rem; white-space: nowrap; }
+.courses-filters .form-control, .courses-filters .form-select { width: 100%; min-width: 0; height: var(--courses-control-height); min-height: var(--courses-control-height); border-radius: var(--sims-radius); }
+.courses-filter-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; }
+.courses-filter-actions .btn { min-height: var(--courses-control-height); white-space: nowrap; }
+.courses-faculty-control { position: relative; }
+.courses-faculty-control .form-control { padding-right: 3rem; text-overflow: ellipsis; }
+.courses-faculty-toggle { position: absolute; inset: 0 0 0 auto; width: var(--courses-control-height); padding: .5rem; display: inline-flex; justify-content: center; align-items: center; border: 0; border-radius: var(--sims-radius); background: transparent; color: var(--sims-muted); }
+.courses-faculty-toggle:hover { background: var(--sims-hover); color: var(--sims-text); }
+.courses-faculty-toggle .dashboard-icon { width: 1rem; height: 1rem; transform: rotate(90deg); }
+.courses-faculty-control:has([aria-expanded="true"]) .courses-faculty-toggle .dashboard-icon { transform: rotate(-90deg); }
+.courses-faculty-popup, .courses-action-menu { position: fixed; inset: auto; margin: 0; z-index: 1080; box-sizing: border-box; max-width: calc(100vw - 1rem); max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; padding: .5rem; border: 1px solid var(--sims-border); border-radius: var(--sims-radius); background: var(--sims-surface); color: var(--sims-text); box-shadow: var(--sims-menu-shadow); font: .875rem/1.5 var(--sims-font); }
+.courses-faculty-popup[popover], .courses-action-menu[popover] { display: none; }
+.courses-faculty-popup:popover-open, .courses-action-menu:popover-open { display: block; }
+.courses-faculty-popup.is-open, .courses-action-menu.is-open { display: block; }
+.courses-faculty-option, .courses-action-menu > a { display: flex; align-items: center; min-height: 2.5rem; padding: .5rem; border-radius: var(--sims-radius); color: var(--sims-text); text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.courses-faculty-option:hover, .courses-faculty-option.is-active, .courses-action-menu > a:hover, .courses-action-menu > a:focus-visible { background: var(--sims-hover); color: var(--sims-text); }
+.courses-faculty-option[aria-selected="true"] { background: var(--sims-tint); color: var(--sims-primary); }
+.courses-faculty-status { margin: .5rem 0 0; padding: .5rem; border-top: 1px solid var(--sims-border); color: var(--sims-muted); font-size: .75rem; line-height: 1.6; }
+.courses-table-region { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.courses-table { table-layout: fixed; width: 100%; min-width: 66rem; }
+.courses-col-code { width: 8rem; }
+.courses-col-credits { width: 5rem; }
+.courses-col-department { width: 11rem; }
+.courses-col-faculty { width: 13rem; }
+.courses-col-status { width: 8rem; }
+.courses-col-actions { width: 10rem; }
+.courses-table :is(td, th):last-child { padding-inline: .5rem; }
+.courses-table td, .courses-table th { overflow-wrap: anywhere; }
+.courses-course-title { font-weight: 500; }
+.courses-table th.text-end > a { justify-content: flex-end; }
+.courses-table .text-end { font-variant-numeric: tabular-nums; }
+.courses-row-actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: .5rem; white-space: nowrap; }
+.courses-row-actions > .btn { min-height: var(--courses-control-height); }
+.courses-more { width: var(--courses-control-height); padding: .5rem; flex-shrink: 0; }
+.courses-action-menu { width: 13rem; }
+.courses-list-panel > .management-pagination { padding-top: 1rem; }
+@container courses-list (min-width: 28rem) {
+    .courses-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .courses-filter-search { grid-column: 1 / -1; }
+}
+@container courses-list (min-width: 40rem) {
+    .courses-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .courses-filter-search, .courses-filter-faculty { grid-column: span 2; }
+}
+@container courses-list (min-width: 60rem) {
+    .courses-filters { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .courses-field { grid-column: span 2; }
+    .courses-filter-search, .courses-filter-department, .courses-filter-faculty, .courses-filter-actions { grid-column: span 4; }
+}
+@media (max-width: 575.98px) {
+    .courses-index { --courses-control-height: 3rem; }
+    .courses-list-panel { padding: 1rem; }
+    .courses-toolbar-actions { width: 100%; justify-content: stretch; }
+    .courses-toolbar-actions .btn, .courses-filter-actions .btn { flex: 1 1 auto; }
+    .courses-faculty-option, .courses-action-menu > a { min-height: 3rem; }
+}

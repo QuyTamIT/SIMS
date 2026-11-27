@@ -1,0 +1,12 @@
+@using SIMS.Web.Models.Academics
+@model ReferencePicker
+<div data-reference-picker data-kind="@Model.Kind" data-except="@Model.ExceptId" data-endpoint="@Model.Endpoint">
+    <label for="@Model.Name" class="form-label">@Model.Label</label>
+    <select id="@Model.Name" name="@Model.Name" class="form-select" aria-describedby="@(Model.Name+"-status")">
+        <option value="">Không chọn</option>
+        @foreach(var option in Model.Options){<option value="@option.Id" selected="@(Model.Value==option.Id)">@option.Label @(!option.Available?"(không khả dụng)":"")</option>}
+    </select>
+    @Html.ValidationMessage(Model.Name,null,new{@class="text-danger"})
+    <div class="input-group mt-2"><input type="search" class="form-control" maxlength="128" aria-label="Tìm @Model.Label.ToLowerInvariant()" placeholder="Tìm theo mã hoặc tên" /><button type="button" class="btn btn-outline-secondary" data-reference-find>Tìm</button></div>
+    <small id="@(Model.Name+"-status")" role="status" class="form-text">Tối đa 50 kết quả và lựa chọn hiện có. Tìm theo mã hoặc tên nếu chưa thấy.</small>
+</div>

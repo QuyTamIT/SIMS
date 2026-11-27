@@ -1,0 +1,93 @@
+/* Student dashboard content only; shell and primitives are shared. */
+.student-welcome { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 2rem; }
+.student-welcome > div { min-width: 0; }
+.student-welcome h1 { font-size: 1.75rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.student-welcome p { color: var(--sims-muted); font-size: .875rem; margin-bottom: 0; max-width: 65ch; }
+.student-term { display: flex; align-items: flex-start; gap: .5rem; margin-top: 1rem; color: var(--sims-muted); font-size: .75rem; overflow-wrap: anywhere; }
+.student-term .dashboard-icon { width: 1rem; height: 1rem; margin-top: 0; }
+.student-term strong { color: var(--sims-text); font-weight: 600; }
+.student-welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; flex-shrink: 0; }
+.student-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, .48fr); align-items: start; gap: 1.5rem; }
+.student-primary-column, .student-secondary-column { min-width: 0; }
+.student-text-link { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 600; text-decoration: none; flex-shrink: 0; }
+.student-text-link:hover { text-decoration: underline; }
+.student-text-link .dashboard-icon { width: 1rem; height: 1rem; }
+.student-course-table { min-width: 32rem; }
+.student-course-table > :not(caption) > * > * { padding: 1rem 1.5rem; }
+.student-course-table th[scope="row"] { width: 43%; font-weight: 400; }
+.student-course-code { display: block; color: var(--sims-primary); font-size: .75rem; font-weight: 600; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.student-course-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.student-semester-name { display: block; font-size: .875rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.student-status-pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: var(--sims-radius); padding: 0 .5rem; font-size: .75rem; background: var(--sims-hover); color: var(--sims-text); white-space: nowrap; }
+.student-grade { display: inline-block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.student-grade-pending { color: var(--sims-muted); font-size: .75rem; white-space: nowrap; }
+.student-panel-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: 1rem 1.5rem; background: var(--sims-hover); border-top: 1px solid var(--sims-border); font-size: .75rem; color: var(--sims-muted); }
+.student-panel-footer a { font-weight: 600; text-decoration: none; }
+.student-panel-footer a:hover { text-decoration: underline; }
+.student-empty { padding: 2rem 1.5rem; }
+.student-empty > .dashboard-icon { width: 1.75rem; height: 1.75rem; color: var(--sims-primary); margin-bottom: 1rem; }
+.student-empty p { max-width: 55ch; }
+.student-empty .btn { margin-top: 1rem; }
+.student-latest-result { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.5rem 1.5rem; }
+.student-result-context { min-width: 0; overflow-wrap: anywhere; }
+.student-result-context h3 { margin-bottom: .5rem; }
+.student-result-context > span { font-size: .875rem; color: var(--sims-muted); }
+.student-result-scores { display: flex; gap: 2rem; margin: 0; flex-shrink: 0; }
+.student-result-scores dt { font-size: .75rem; font-weight: 400; color: var(--sims-muted); }
+.student-result-scores dd { margin: .5rem 0 0; font-size: 1.75rem; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sims-text); }
+.student-result-note { font-size: .75rem; color: var(--sims-muted); margin: 0; padding: 0 1.5rem 1.5rem; }
+.student-result-history { border-top: 1px solid var(--sims-border); }
+.student-result-history summary { padding: 1rem 1.5rem; font-size: .875rem; font-weight: 600; color: var(--sims-primary); cursor: pointer; }
+.student-result-history summary:hover { background: var(--sims-tint); }
+.student-result-history table { min-width: 28rem; }
+.student-attention .panel-heading > .dashboard-icon { color: var(--sims-muted); }
+.student-attention-list { list-style: none; padding: 0 1.5rem; margin: 0; }
+.student-attention-list li { display: flex; gap: 1rem; padding-block: 1.5rem; }
+.student-attention-list li + li { border-top: 1px solid var(--sims-border); }
+.student-attention-list li > .dashboard-icon { margin-top: 0; color: var(--sims-primary); }
+.student-attention-list li > div { min-width: 0; }
+.student-attention-list h3 { font-size: .875rem; line-height: 1.5; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.student-attention-list p { font-size: .875rem; color: var(--sims-muted); line-height: 1.65; margin: 0 0 .5rem; }
+.student-attention-list a { font-size: .75rem; font-weight: 600; text-decoration: none; }
+.student-attention-list a:hover { text-decoration: underline; }
+.student-attention-list .student-attention-complete > .dashboard-icon { color: var(--sims-success); }
+.student-attention-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 1.5rem; border-top: 1px solid var(--sims-border); font-size: .75rem; font-weight: 600; text-decoration: none; }
+.student-attention-footer:hover { background: var(--sims-tint); }
+.student-quick-links { padding-inline: .5rem; }
+.student-quick-links h2 { font-size: 1rem; margin-bottom: .5rem; }
+.student-quick-links > a { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; color: var(--sims-text); text-decoration: none; border-bottom: 1px solid var(--sims-border); }
+.student-quick-links > a > span { flex: 1; min-width: 0; }
+.student-quick-links strong { display: block; font-size: .875rem; font-weight: 600; }
+.student-quick-links small { display: block; margin-top: 0; font-size: .75rem; color: var(--sims-muted); }
+.student-quick-links .dashboard-icon { color: var(--sims-primary); }
+.student-quick-links > a:hover strong { color: var(--sims-primary); text-decoration: underline; }
+
+@media (max-width: 1279.98px) {
+    .student-welcome { align-items: flex-start; flex-direction: column; gap: 1.5rem; }
+}
+@media (max-width: 1199.98px) {
+    .student-dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+    .student-secondary-column { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    .student-quick-links { padding-top: .5rem; }
+}
+@media (max-width: 991.98px) {
+    .student-welcome { flex-direction: row; align-items: center; flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+    .student-secondary-column { display: block; }
+    .student-quick-links { padding: 0 .5rem 1rem; }
+    .student-latest-result { flex-wrap: wrap; }
+}
+@media (max-width: 575.98px) {
+    .student-welcome { gap: 1rem; margin-bottom: 1.5rem; }
+    .student-welcome h1 { font-size: 1.5rem; }
+    .student-welcome-actions { flex: 1 1 100%; }
+    .student-welcome-actions .btn { flex: 1 1 auto; }
+    .student-latest-result { padding: 1.5rem; gap: 1rem; }
+    .student-result-scores { gap: 2rem; }
+    .student-result-note { padding-inline: 1.5rem; }
+    .student-result-history summary { padding-inline: 1.5rem; }
+}
+@media (max-width: 359.98px) {
+    .student-welcome-actions .btn { flex-basis: 100%; }
+}

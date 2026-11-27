@@ -1,0 +1,8 @@
+@model RegistrationForm
+@{ViewData["Title"]="Đăng ký môn cho sinh viên";ViewData["ManagementForm"]=true;}
+<section class="dashboard-heading"><div><h1>@ViewData["Title"]</h1><p>Chọn hồ sơ sinh viên, môn học và học kỳ đang mở để tạo đăng ký.</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><form method="post" data-management-form>@Html.AntiForgeryToken()<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+<partial name="~/Views/Shared/Forms/_ReferencePicker.cshtml" model='@(new ReferencePicker("StudentId","Sinh viên","students",Model.StudentId,Model.Students,Endpoint:"/Admin/Enrollments/References"))' />
+<partial name="~/Views/Shared/Forms/_ReferencePicker.cshtml" model='@(new ReferencePicker("CourseId","Môn","courses",Model.CourseId,Model.Courses,Endpoint:"/Admin/Enrollments/References"))' />
+<partial name="~/Views/Shared/Forms/_ReferencePicker.cshtml" model='@(new ReferencePicker("SemesterId","Học kỳ hoạt động","semesters",Model.SemesterId,Model.Semesters,Endpoint:"/Admin/Enrollments/References"))' />
+<div class="management-form-actions mt-3"><button class="btn btn-primary" type="submit">Xác nhận đăng ký</button><a class="btn btn-outline-secondary" href="/Admin/Enrollments">Hủy</a></div></form></section>

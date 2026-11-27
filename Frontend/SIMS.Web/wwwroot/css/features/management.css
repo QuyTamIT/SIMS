@@ -1,0 +1,42 @@
+/* Forms, filters and record lists shared across every management/portal module. */
+.management-panel { padding: var(--sims-panel-padding); }
+.management-panel h2 { margin-bottom: 1rem; }
+.management-list { padding: 1.5rem; }
+.management-filters { margin: -1.5rem -1.5rem 1.5rem; padding: 1.5rem; border-bottom: 1px solid var(--sims-border); background: var(--sims-panel); display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; padding-bottom: 1.5rem; }
+.management-filters > div { flex: 1 1 10rem; min-width: 0; }
+.management-filters .filter-search { flex-grow: 2; }
+.management-filters .filter-actions { display: flex; flex-wrap: wrap; gap: .5rem; flex: 1 1 18rem; }
+.management-actions, .management-form-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.management-actions { min-width: 10rem; }
+.management-actions .btn { white-space: nowrap; }
+.management-status { display: inline-flex; align-items: center; padding: 0 .5rem; min-height: 1.5rem; color: var(--sims-text); background: var(--sims-hover); border: 1px solid var(--sims-border); border-radius: var(--sims-radius); font-size: .75rem; white-space: nowrap; }
+.status-deleted { color: var(--sims-danger); background: var(--sims-danger-bg); border-style: dashed; }
+.management-email, .management-address, .management-facts dd { overflow-wrap: anywhere; }
+.management-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-bottom: 0; }
+.management-facts dt { font-weight: 400; color: var(--sims-muted); font-size: .875rem; }
+.management-facts dd { margin: .5rem 0 0; font-size: .875rem; }
+.management-address { white-space: pre-wrap; }
+.management-form-panel { max-width: 56rem; }
+.management-grade-grid { display: grid; grid-template-columns: minmax(320px, 480px) 1fr; gap: 1.5rem; align-items: start; width: 100%; }
+@media (max-width: 991.98px) { .management-grade-grid { grid-template-columns: 1fr; } }
+.management-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.span-two { grid-column: 1 / -1; }
+.management-account-picker { margin: 2rem 0; padding: 1.5rem 0 0; border: 0; border-top: 1px solid var(--sims-border); border-radius: 0; }
+.management-account-picker legend { font-size: 1rem; font-weight: 600; margin-bottom: .75rem; }
+.management-account-picker legend small { font-weight: 400; color: var(--sims-muted); font-size: .875rem; }
+.management-account-picker > p { color: var(--sims-muted); font-size: .875rem; }
+.management-form-actions { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid var(--sims-border); }
+.management-pagination { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-top: 1.5rem; font-size: .875rem; color: var(--sims-muted); }
+.required-mark { color: var(--sims-danger); }
+.management-error-summary:focus { outline: 2px solid var(--sims-primary); outline-offset: 3px; }
+.management-error-summary ul { margin-bottom: 0; }
+.management-error-summary a { color: inherit; }
+.management-account-result { display: block; width: 100%; text-align: left; margin-top: .5rem; overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 575.98px) {
+    .management-panel, .management-list { padding: 1rem; }
+    .management-filters { margin: -1rem -1rem 1rem; padding: 1rem; }
+    .management-facts, .management-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .management-filters > div, .management-filters .filter-actions { flex-basis: 100%; }
+    .management-form-actions .btn { flex: 1 1 auto; }
+    .management-pagination .page-link { padding: .5rem 1rem; }
+}

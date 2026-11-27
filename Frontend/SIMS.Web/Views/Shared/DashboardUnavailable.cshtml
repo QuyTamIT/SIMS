@@ -1,0 +1,6 @@
+@{ Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml"; ViewData["Title"] = "Dữ liệu chưa khả dụng"; }
+<section class="dashboard-state" role="alert">
+    <h1>Không tải được dữ liệu</h1>
+    <p>Vui lòng thử lại sau. Thống kê chưa được hiển thị để tránh cung cấp số liệu không chính xác.</p>
+    <a class="btn btn-primary" href="@Context.Request.Path" data-dashboard-load>Thử lại</a>
+</section>

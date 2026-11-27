@@ -1,0 +1,56 @@
+@using SIMS.Application.Dashboards
+@using SIMS.Web.Security
+@model SIMS.Web.Models.Accounts.AccountProfileViewModel
+@{
+    var shell = (DashboardShell)ViewData["DashboardShell"]!;
+    var prefix = shell.Role == DashboardRoutes.Administrator ? "/Admin" : "/" + shell.Role;
+    var roleLabel = DashboardRoutes.Destinations.Single(item => item.Role == shell.Role).Label;
+    var student = shell.Role == DashboardRoutes.Student;
+}
+<div class="sims-profile-page">
+    <section class="dashboard-heading">
+        <div><h1>Hồ sơ của tôi</h1><p>Danh tính của bạn và thông tin học vụ được liên kết.</p></div>
+        <a class="btn btn-outline-secondary" href="@prefix/Settings"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("settings")' />Cài đặt tài khoản</a>
+    </section>
+    <section class="dashboard-panel sims-profile-hero" aria-labelledby="identity-title">
+        <div class="sims-profile-cover" aria-hidden="true"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("credits")' /></div>
+        <div class="sims-profile-identity">
+            <span class="account-avatar" aria-hidden="true">@DashboardDisplay.Initials(shell.Name)</span>
+            <div><h2 id="identity-title">@shell.Name</h2><p>@(shell.Email ?? "Chưa có email")</p><div class="sims-profile-badges"><span class="subtle-badge">@roleLabel</span><span class="sims-profile-status"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />Đã đăng nhập</span></div></div>
+        </div>
+    </section>
+    <div class="sims-profile-sections">
+        <section class="dashboard-panel" aria-labelledby="profile-account-title">
+            <div class="panel-heading"><h2 id="profile-account-title">Thông tin tài khoản</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /></div>
+            <dl class="sims-profile-facts">
+                <div><dt>Họ và tên</dt><dd>@shell.Name</dd></div>
+                <div><dt>Email tài khoản</dt><dd>@(shell.Email ?? "Chưa có email")</dd></div>
+                <div><dt>Không gian làm việc</dt><dd>@roleLabel</dd></div>
+                <div><dt>Ảnh đại diện</dt><dd>Chữ viết tắt từ tên tài khoản</dd></div>
+            </dl>
+            <p class="sims-profile-note">Liên hệ quản trị viên nếu thông tin tài khoản cần được điều chỉnh.</p>
+        </section>
+        @if (Model.State == ProfileState.Ready && Model.Profile is { } profile)
+        {
+            <section class="dashboard-panel" aria-labelledby="profile-academic-title">
+                <div class="panel-heading"><h2 id="profile-academic-title">@(student ? "Hồ sơ sinh viên" : "Hồ sơ giảng viên")</h2><span class="subtle-badge">Chỉ đọc</span></div>
+                <dl class="sims-profile-facts">
+                    <div><dt>@(student ? "Mã sinh viên" : "Mã giảng viên")</dt><dd>@profile.Code</dd></div>
+                    <div><dt>Khoa</dt><dd>@(profile.Department ?? "Chưa có thông tin")</dd></div>
+                    <div><dt>@(student ? "Ngày nhập học" : "Ngày công tác")</dt><dd>@DashboardDisplay.Date(profile.Joined)</dd></div>
+                    @if (!string.IsNullOrWhiteSpace(profile.Title)) { <div><dt>Chức danh</dt><dd>@profile.Title</dd></div> }
+                </dl>
+                <p class="sims-profile-note">Thông tin do nhà trường quản lý. Vui lòng liên hệ đơn vị đào tạo nếu cần cập nhật.</p>
+            </section>
+        }
+        else if (shell.Role == DashboardRoutes.Administrator)
+        {
+            <section class="dashboard-panel" aria-labelledby="profile-workspace-title">
+                <div class="panel-heading"><h2 id="profile-workspace-title">Không gian quản trị</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' /></div>
+                <div class="sims-profile-support"><p>Quản lý hồ sơ, danh mục đào tạo và tài khoản trong phạm vi được cấp.</p><a class="btn btn-outline-secondary" href="/Admin/Dashboard">Về tổng quan quản trị<partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></a></div>
+            </section>
+        }
+    </div>
+    @if (Model.State is { } state && state != ProfileState.Ready) { <partial name="~/Views/Shared/Components/_ProfileState.cshtml" model="state" /> }
+    <p class="sims-profile-help"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />Thông tin hồ sơ chỉ hiển thị trong phạm vi tài khoản của bạn.</p>
+</div>

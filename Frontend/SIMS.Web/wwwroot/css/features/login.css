@@ -1,0 +1,120 @@
+﻿/* LOGIN DIRECTION: Operate; an academic folio connects people, courses and results.
+   Physical scene: students and staff sign in on personal laptops/phones, day or night.
+   FIRST VIEWPORT: balanced split; an authored geometric book on the left, real form on the right.
+   FORM: the brief's pinned split layout, Plus Jakarta Sans/Lucide/Forest Green; no alternate identity.
+   MOTION: one 360ms folio opening; form groups arrive in a capped 400ms sequence.
+   FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and docs/design/DESIGN.md
+*/
+.login-layout {
+    --login-art-bg: color-mix(in srgb, var(--sims-tint) 52%, var(--sims-surface));
+    --login-art-line: color-mix(in srgb, var(--sims-primary) 24%, transparent);
+    --login-glow: color-mix(in srgb, var(--sims-action) 12%, transparent);
+    --login-shadow: 0 24px 64px -32px color-mix(in srgb, var(--sims-text) 22%, transparent);
+    --login-enter: cubic-bezier(.16, 1, .3, 1);
+    background: var(--sims-bg);
+}
+.login-header, .login-footer { width: min(calc(100% - 3rem), 74rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.login-header { min-height: 5.5rem; padding-block: 1rem; }
+.login-header .brand-link { border-radius: var(--sims-radius); }
+.login-header .brand-mark { transition: transform 180ms var(--sims-ease); }
+.login-header .brand-link:hover .brand-mark { transform: rotate(-5deg); }
+.login-main { padding: 1.5rem; }
+.login-frame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 74rem; min-height: 38rem; box-shadow: var(--login-shadow); }
+.login-visual { min-width: 0; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 3rem; background: var(--login-art-bg); border-right: 1px solid var(--sims-border); }
+.login-visual::before { content: ""; position: absolute; z-index: -1; inset: 12% -24% -12%; pointer-events: none; background: radial-gradient(ellipse at 45% 58%, var(--login-glow), transparent 64%); }
+.login-visual-copy { position: relative; }
+.login-visual h2 { margin: 0 0 1.5rem; font-size: 2.75rem; line-height: 1.2; letter-spacing: -.035em; font-weight: 600; text-wrap: initial; }
+.login-visual h2 span { color: var(--sims-primary); }
+.login-visual-copy > p { margin: 0; color: var(--sims-muted); font-size: .875rem; line-height: 1.8; }
+.login-folio { position: relative; width: 100%; margin: 1.5rem 0 0; }
+.login-folio-art { display: block; width: 100%; height: auto; overflow: visible; }
+.folio-connections { color: var(--login-art-line); }
+.folio-ground { fill: var(--sims-action); opacity: .08; }
+.folio-back { fill: var(--sims-tint); stroke: var(--sims-primary); stroke-width: 1.5; }
+.folio-page { fill: var(--sims-surface); stroke: var(--sims-primary); stroke-width: 1.5; }
+.folio-cover { fill: var(--sims-action); stroke: var(--sims-action); stroke-width: 1.5; }
+.folio-page-lines { stroke: var(--sims-primary); opacity: .45; }
+.folio-cover-lines { stroke: var(--sims-white); opacity: .8; }
+.folio-spine { stroke: var(--sims-surface); }
+.folio-node { color: var(--sims-primary); }
+.folio-node > circle { fill: var(--sims-surface); stroke: var(--sims-border); stroke-width: 1; }
+.folio-node-accent > circle { fill: var(--sims-tint); stroke: var(--login-art-line); }
+.login-folio figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding-top: 1rem; color: var(--sims-muted); font-size: .75rem; }
+.login-form-panel { padding: 3rem; }
+.login-form-content { width: 100%; max-width: 24rem; margin-inline: auto; padding: 0; }
+.login-heading h1 { font-size: 2rem; line-height: 1.25; letter-spacing: -.03em; margin: 0 0 1rem; }
+.login-heading .auth-form-lead { margin-bottom: 2rem; line-height: 1.7; }
+.login-field { margin-bottom: 1.5rem; }
+.login-field .form-control { transition: border-color 180ms var(--sims-ease), background-color 180ms var(--sims-ease), box-shadow 180ms var(--sims-ease); }
+.login-field .form-control:hover:not(:focus) { border-color: var(--sims-text); }
+.login-field .form-control:focus { box-shadow: 0 0 0 4px var(--sims-tint); }
+.login-field .form-control.input-validation-error { border-style: dashed; border-color: var(--sims-text); background-color: var(--sims-hover); }
+.login-field .field-error { font-size: .75rem; line-height: 1.7; }
+.login-field .auth-field-heading { gap: .5rem; }
+.login-field .auth-field-heading a { font-size: .75rem; line-height: 1.5; }
+.login-field .password-control .form-control { padding-right: 6rem; }
+.login-field .password-toggle { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; color: var(--sims-muted); transition: background-color 180ms var(--sims-ease), color 180ms var(--sims-ease); }
+.login-field .password-toggle:hover, .login-field .password-toggle[aria-pressed="true"] { color: var(--sims-primary); background: var(--sims-tint); }
+.login-eye { width: 1.125rem; height: 1.125rem; }
+.login-eye-slash { opacity: 0; transition: opacity 150ms var(--sims-ease); }
+.password-toggle[aria-pressed="true"] .login-eye-slash { opacity: 1; }
+.login-form .login-submit { min-height: 3rem; padding-inline: 1rem; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--sims-action) 42%, transparent); transition: background-color 180ms var(--sims-ease), box-shadow 180ms var(--sims-ease), transform 150ms var(--sims-ease); }
+.login-form .login-submit > .dashboard-icon { transition: transform 180ms var(--sims-ease); }
+.login-form .login-submit:hover:not(:disabled) > .dashboard-icon { transform: translateX(4px); }
+.login-form .login-submit:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.login-submit-pending { display: none; }
+.login-form[aria-busy="true"] .login-submit-ready { display: none; }
+.login-form[aria-busy="true"] .login-submit-pending { display: inline; }
+.login-form[aria-busy="true"] .login-submit { cursor: wait; opacity: .8; }
+.login-form .login-alert.validation-summary-errors { margin-bottom: 1.5rem; padding: 1rem; background: var(--sims-hover); border: 1px dashed var(--sims-input-border); font-weight: 400; }
+.login-form .login-alert li + li { margin-top: .5rem; }
+.login-support { margin-top: 1.5rem; color: var(--sims-muted); font-size: .75rem; line-height: 1.8; }
+.login-support p { margin: 0; }
+.login-support p + p { margin-top: .5rem; }
+.login-support a { font-weight: 500; text-decoration-thickness: 1px; }
+.login-security { display: flex; align-items: flex-start; gap: .5rem; margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--sims-border); color: var(--sims-muted); font-size: .75rem; line-height: 1.7; }
+.login-security .dashboard-icon { width: 1rem; height: 1rem; margin-top: .125rem; }
+.login-footer { min-height: 4.5rem; padding-block: 1rem; color: var(--sims-muted); font-size: .75rem; }
+.login-footer a { color: var(--sims-muted); text-decoration: none; text-align: right; }
+.login-footer a:hover { color: var(--sims-primary); text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+    .login-visual-copy { animation: login-copy-enter 300ms var(--login-enter) both; }
+    .folio-book { transform-origin: 240px 240px; animation: login-folio-open 360ms var(--login-enter) both; }
+    .login-heading { animation: login-arrive 240ms var(--login-enter) both; }
+    .login-email-field { animation: login-arrive 240ms 40ms var(--login-enter) both; }
+    .login-password-field { animation: login-arrive 240ms 80ms var(--login-enter) both; }
+    /* Only opacity is filled on the button, leaving its pressed transform free. */
+    .login-form .login-submit { animation: login-node-enter 240ms 120ms var(--login-enter) both; }
+    .login-support, .login-security { animation: login-arrive 240ms 160ms var(--login-enter) both; }
+}
+@keyframes login-arrive { from { opacity: .6; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes login-copy-enter { from { transform: translateY(8px); } to { transform: translateY(0); } }
+@keyframes login-folio-open { from { transform: translateY(8px) scaleX(.94); } to { transform: translateY(0) scaleX(1); } }
+@keyframes login-node-enter { from { opacity: .6; } to { opacity: 1; } }
+@media (max-width: 1199.98px) {
+    .login-visual, .login-form-panel { padding: 2.5rem; }
+    .login-visual h2 { font-size: 2.25rem; }
+}
+@media (max-width: 991.98px) {
+    .login-frame { grid-template-columns: minmax(0, 1fr); max-width: 34rem; min-height: 0; }
+    .login-visual { display: none; }
+    .login-main { padding-block: 2rem; }
+    .login-form-panel { padding: 3rem; }
+}
+@media (max-width: 575.98px) {
+    .login-header, .login-footer { width: calc(100% - 2rem); gap: 1rem; }
+    .login-header { min-height: 5rem; }
+    .login-header .brand-copy small { display: none; }
+    .login-header .brand-mark { width: 2rem; height: 2rem; }
+    .login-header .public-theme-switcher .form-select { width: 8rem; }
+    .login-main { padding: 1rem; }
+    .login-form-panel { padding: 2rem 1rem; }
+    .login-heading h1 { font-size: 1.75rem; }
+    .login-heading .auth-form-lead { margin-bottom: 1.5rem; }
+    .login-footer { align-items: flex-start; flex-direction: column; gap: .5rem; padding-block: 1.5rem; }
+    .login-footer a { display: inline-flex; min-height: 2.5rem; align-items: center; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .login-layout *, .login-layout *::before, .login-layout *::after { animation: none !important; transition: none !important; }
+}
+

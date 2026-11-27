@@ -1,0 +1,296 @@
+@using SIMS.Application.Dashboards
+@model StudentDashboardData
+@{
+    Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Không gian học tập";
+    var shell = (DashboardShell)ViewData["DashboardShell"]!;
+    var hub = (StudentHubViewModel)ViewData["StudentHub"]!;
+    var summary = Model.StudySummary;
+    var courses = Model.EnrollmentRows.Where(row => row.ActiveSemester).ToArray();
+    var progress = new DashboardRatio((summary?.ActiveEnrollments ?? 0) - (summary?.PendingGrades ?? 0), summary?.ActiveEnrollments ?? 0);
+    var initials = DashboardDisplay.Initials(shell.Name);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/dashboard-insights.css" asp-append-version="true" />
+}
+
+<div class="academic-hub">
+    <!-- Student Welcome Hero Banner -->
+    <header class="student-hero-banner">
+        <div class="student-hero-profile">
+            <div class="student-hero-avatar">
+                @initials
+            </div>
+            <div class="student-hero-meta">
+                <h1>Xin chào, @shell.Name!</h1>
+                <div class="student-hero-badges">
+                    @if (Model.Profile != null)
+                    {
+                        <span class="student-code-chip">MSSV: @Model.Profile.Code</span>
+                        <span class="student-code-chip">Khoa: @(Model.Profile.Department ?? "Chưa phân khoa")</span>
+                    }
+                    @if (summary != null && summary.ActiveSemesters.Count > 0)
+                    {
+                        <span class="student-term-pill">
+                            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("calendar")' />
+                            @string.Join(" · ", summary.ActiveSemesters)
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.State == ProfileState.Ready)
+        {
+            <div>
+                <a class="btn btn-primary" href="/Student/Registration">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("register")' />
+                    Đăng ký môn học
+                </a>
+            </div>
+        }
+    </header>
+
+    @if (Model.State != ProfileState.Ready)
+    {
+        <partial name="~/Views/Shared/Components/_ProfileState.cshtml" model="Model.State" />
+        <div style="margin-top: 1rem;">
+            <a class="btn btn-outline-secondary" href="/Student/Profile">Xem thông tin hồ sơ</a>
+        </div>
+    }
+    else
+    {
+        <!-- 4-Card Student Telemetry -->
+        <section class="student-telemetry-grid" aria-label="Tóm tắt học tập cá nhân">
+            <div class="student-kpi-card">
+                <span class="admin-kpi-label">Đăng ký trong kỳ</span>
+                <div class="student-kpi-val">
+                    @(summary is null ? "—" : DashboardDisplay.Count(summary.ActiveEnrollments))
+                </div>
+                <span class="admin-kpi-note">Môn học đang theo học</span>
+            </div>
+
+            <div class="student-kpi-card">
+                <span class="admin-kpi-label">Tín chỉ đăng ký</span>
+                <div class="student-kpi-val">
+                    @(summary is null ? "—" : DashboardDisplay.Count(summary.ActiveCredits))
+                </div>
+                <span class="admin-kpi-note">Khối lượng học tập kỳ này</span>
+            </div>
+
+            <div class="student-kpi-card">
+                <span class="admin-kpi-label">Môn chờ điểm</span>
+                <div class="student-kpi-val" style="@(summary is { PendingGrades: > 0 } ? "color: var(--sims-warning);" : null)">
+                    @(summary is null ? "—" : DashboardDisplay.Count(summary.PendingGrades))
+                </div>
+                <span class="admin-kpi-note">@(summary is { PendingGrades: > 0 } ? "Đang chờ giảng viên chấm" : "Đã hoàn tất toàn bộ")</span>
+            </div>
+
+            <div class="student-kpi-card hero-gpa-card">
+                <span class="admin-kpi-label">@hub.GpaLabel</span>
+                <div class="student-kpi-val gpa-val">
+                    @(hub.LatestGpa is null ? "—" : DashboardDisplay.Score(hub.LatestGpa.GPA))
+                </div>
+                <span class="admin-kpi-note">
+                    @(hub.LatestGpa != null ? $"{hub.LatestGpa.Semester} · {hub.LatestGpa.AcademicStatus}" : "Chưa có kết quả GPA")
+                </span>
+            </div>
+        </section>
+
+        <!-- Central Academic Journey Grid -->
+        <div class="student-journey-grid">
+            <!-- Left: Current Enrolled Coursework Table -->
+            <section class="insights-panel" aria-labelledby="my-courses-title">
+                <header class="insights-panel-heading">
+                    <div>
+                        <h2 id="my-courses-title">Môn học trong học kỳ</h2>
+                        <p>Danh sách học phần đã đăng ký, số tín chỉ và điểm số cập nhật.</p>
+                    </div>
+                    <a class="insights-text-link" href="/Student/Courses">
+                        Tất cả môn học
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                    </a>
+                </header>
+
+                @if (courses.Length == 0)
+                {
+                    <div class="insights-empty">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                        <h3>Chưa có môn học trong học kỳ hiện hành</h3>
+                        <p>Bạn chưa đăng ký môn học nào cho học kỳ này hoặc học kỳ chưa bắt đầu.</p>
+                        <a href="/Student/Registration" class="btn btn-outline-secondary">Khám phá môn có thể đăng ký</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive" role="region" tabindex="0" aria-label="Bảng môn học và điểm số của bạn">
+                        <table class="table dashboard-table student-course-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width: 44%;">Học phần</th>
+                                    <th scope="col" class="text-end" style="width: 14%;">Tín chỉ</th>
+                                    <th scope="col" style="width: 22%; text-align: center;">Trạng thái</th>
+                                    <th scope="col" class="text-end" style="width: 20%;">Điểm số</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var course in courses)
+                                {
+                                    <tr>
+                                        <th scope="row">
+                                            <span class="student-code-chip">@course.Code</span>
+                                            <strong style="display: block; margin-top: 0.25rem;">@course.Course</strong>
+                                            <small style="color: var(--sims-muted);">@course.Semester</small>
+                                        </th>
+                                        <td class="text-end">@course.Credits</td>
+                                        <td style="text-align: center;">
+                                            @if (course.Grade.HasValue)
+                                            {
+                                                <span class="badge" style="background: var(--sims-tint); color: var(--sims-primary); font-size: 0.75rem;">
+                                                    Đã có điểm
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge" style="background: rgba(176, 109, 10, 0.12); color: var(--sims-warning); font-size: 0.75rem;">
+                                                    Chờ chấm điểm
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            @if (course.Grade.HasValue)
+                                            {
+                                                <span class="student-grade-badge graded">
+                                                    @course.Grade.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="student-grade-badge pending">Chưa có</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <!-- Right: Academic Standing Showcase & Guidance -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Academic Standing Showcase Card -->
+                <section class="standing-card" aria-labelledby="standing-title">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 id="standing-title" style="font-size: 1.0625rem; font-weight: 700; margin: 0; color: var(--sims-text);">
+                            Hồ sơ kết quả học tập
+                        </h2>
+                        <a href="/Student/Grades" class="insights-text-link">Chi tiết</a>
+                    </div>
+
+                    <div class="standing-hero">
+                        <div class="standing-score-box">
+                            <span class="standing-gpa-large">
+                                @(hub.LatestGpa is null ? "—" : DashboardDisplay.Score(hub.LatestGpa.GPA))
+                            </span>
+                            <span class="standing-cpa-label">
+                                @hub.GpaLabel · @(hub.LatestGpa?.Semester ?? "Kỳ hiện hành")
+                            </span>
+                        </div>
+                        @if (hub.LatestGpa != null)
+                        {
+                            <span class="standing-status-pill">
+                                @hub.LatestGpa.AcademicStatus
+                            </span>
+                        }
+                    </div>
+
+                    @if (summary != null && progress.Percent.HasValue)
+                    {
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8125rem; margin-bottom: 0.375rem;">
+                                <span style="color: var(--sims-muted);">Tiến độ công nhận điểm kỳ này:</span>
+                                <strong>@progress.Label</strong>
+                            </div>
+                            <div class="teaching-progress-bar" role="progressbar" aria-valuenow="@progress.Percent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="teaching-progress-fill" style="width: @progress.Percent%;"></div>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--sims-muted); margin: 0.375rem 0 0;">
+                                @DashboardDisplay.Count(progress.Value)/@DashboardDisplay.Count(progress.Total) môn đã có kết quả chính thức.
+                            </p>
+                        </div>
+                    }
+
+                    <div style="font-size: 0.75rem; color: var(--sims-muted); padding-top: 0.5rem; border-top: 1px solid var(--sims-border);">
+                        Điểm GPA/CPA được đọc trực tiếp từ hồ sơ lưu trữ chính thức của nhà trường, không tự suy diễn từ tỷ lệ hoàn thành.
+                    </div>
+                </section>
+
+                <!-- Academic Guidance Feed -->
+                <section class="insights-panel" aria-labelledby="guidance-title">
+                    <header class="insights-panel-heading" style="padding: 1.25rem 1.25rem 0.75rem;">
+                        <h2 id="guidance-title" style="font-size: 0.9375rem; margin: 0;">Góc nhắc việc học tập</h2>
+                    </header>
+                    <div style="padding: 1rem 1.25rem;">
+                        <ul class="academic-guidance-feed">
+                            @if (summary is { PendingGrades: > 0 })
+                            {
+                                <li class="academic-guidance-item">
+                                    <div class="academic-guidance-icon">
+                                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+                                    </div>
+                                    <div class="academic-guidance-text">
+                                        <h3>@DashboardDisplay.Count(summary.PendingGrades) môn đang chờ điểm</h3>
+                                        <p>Điểm đang được giảng viên phụ trách tổng hợp và cập nhật lên hệ thống.</p>
+                                        <a href="/Student/Grades?Graded=no">Xem tiến độ điểm</a>
+                                    </div>
+                                </li>
+                            }
+                            else if (summary is { ActiveEnrollments: > 0 })
+                            {
+                                <li class="academic-guidance-item">
+                                    <div class="academic-guidance-icon">
+                                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
+                                    </div>
+                                    <div class="academic-guidance-text">
+                                        <h3>Tất cả điểm trong kỳ đã hoàn tất</h3>
+                                        <p>Toàn bộ học phần đăng ký kỳ này đã được ghi nhận kết quả đầy đủ.</p>
+                                        <a href="/Student/Grades">Xem bảng điểm</a>
+                                    </div>
+                                </li>
+                            }
+
+                            <li class="academic-guidance-item">
+                                <div class="academic-guidance-icon">
+                                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("register")' />
+                                </div>
+                                <div class="academic-guidance-text">
+                                    <h3>Kế hoạch học tập & Đăng ký</h3>
+                                    <p>Kiểm tra các môn học tiên quyết và lịch đăng ký học phần cho học kỳ tới.</p>
+                                    <a href="/Student/Registration">Đi đến Đăng ký học phần</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Quick Access Actions Bar -->
+        <nav class="dashboard-quick-actions" style="margin-top: 1rem;" aria-label="Truy cập nhanh học vụ">
+            <a class="btn btn-outline-secondary" href="/Student/Registration">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("register")' />
+                Đăng ký môn học
+            </a>
+            <a class="btn btn-outline-secondary" href="/Student/Courses">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                Môn học của tôi
+            </a>
+            <a class="btn btn-outline-secondary" href="/Student/Grades">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
+                Kết quả học tập (GPA/CPA)
+            </a>
+        </nav>
+    }
+</div>

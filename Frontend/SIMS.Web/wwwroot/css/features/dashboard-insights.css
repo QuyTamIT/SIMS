@@ -1,0 +1,1409 @@
+/* ==========================================================================
+   SIMS — Dashboard Insights (Admin System Analytics & Student Academic Hub)
+   Canonical Tokens: Forest Green + Plus Jakarta Sans, 8px Spacing, 12px/16px Radius
+   Scoped for .analytics-page and .academic-hub
+   ========================================================================== */
+
+.analytics-page,
+.academic-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    --chart-student: var(--sims-primary);
+    --chart-faculty: #2e7d58;
+    --chart-course: #9e7529;
+    --chart-pending: var(--sims-border);
+}
+
+:root[data-theme="dark"] .analytics-page,
+:root[data-theme="dark"] .academic-hub {
+    --chart-student: #8cd8ad;
+    --chart-faculty: #66c297;
+    --chart-course: #e2c07c;
+    --chart-pending: #35463a;
+}
+
+/* --- Smooth Staggered Page Entrance Animation --- */
+@keyframes dashboardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.analytics-page > *,
+.academic-hub > * {
+    animation: dashboardEntrance 240ms cubic-bezier(.16, 1, .3, 1) backwards;
+}
+
+.analytics-page > *:nth-child(1),
+.academic-hub > *:nth-child(1) { animation-delay: 0ms; }
+.analytics-page > *:nth-child(2),
+.academic-hub > *:nth-child(2) { animation-delay: 40ms; }
+.analytics-page > *:nth-child(3),
+.academic-hub > *:nth-child(3) { animation-delay: 80ms; }
+.analytics-page > *:nth-child(4),
+.academic-hub > *:nth-child(4) { animation-delay: 120ms; }
+
+/* --- Common Page Heading --- */
+.insights-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.insights-heading > div {
+    min-width: 0;
+}
+
+.insights-heading h1 {
+    margin: 0 0 0.375rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--sims-text);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.insights-heading p {
+    margin: 0;
+    color: var(--sims-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    max-width: 65ch;
+}
+
+/* ==========================================================================
+   ADMIN SYSTEM ANALYTICS
+   ========================================================================== */
+
+/* 4-Card System Telemetry KPI Grid */
+.admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    width: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .admin-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-kpi-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease);
+}
+
+.admin-kpi-card:hover {
+    border-color: var(--sims-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="dark"] .admin-kpi-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.admin-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-kpi-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--sims-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.admin-kpi-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    flex-shrink: 0;
+}
+
+.admin-kpi-val {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.admin-kpi-note {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Central Analytics Split (Distribution vs Donut) */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(18rem, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+    width: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.insights-panel {
+    min-width: 0;
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    background: var(--sims-surface);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease);
+}
+
+.insights-panel:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.insights-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--sims-border);
+}
+
+.insights-panel-heading > div {
+    min-width: 0;
+}
+
+.insights-panel-heading h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--sims-text);
+}
+
+.insights-panel-heading p {
+    margin: 0;
+    color: var(--sims-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.insights-text-link {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--sims-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--sims-duration) var(--sims-ease), gap var(--sims-duration) var(--sims-ease);
+}
+
+.insights-text-link:hover {
+    text-decoration: underline;
+    gap: 0.5rem;
+}
+
+.insights-text-link .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* SVG Chart Elements */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 1rem 1.5rem 0.5rem;
+}
+
+.chart-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    font-weight: 500;
+}
+
+.chart-legend li > span,
+.grade-legend i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.series-student { background: var(--chart-student); fill: var(--chart-student); }
+.series-faculty { background: var(--chart-faculty); fill: var(--chart-faculty); }
+.series-course { background: var(--chart-course); fill: var(--chart-course); }
+.series-pending { background: var(--chart-pending); }
+
+.dashboard-chart {
+    position: relative;
+    margin: 0;
+    padding: 0 1rem;
+}
+
+.chart-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: var(--sims-input-border) var(--sims-surface);
+    scrollbar-width: thin;
+}
+
+.department-chart {
+    display: block;
+    min-width: 100%;
+}
+
+.plot-grid line {
+    stroke: var(--sims-border);
+    stroke-width: 1;
+}
+
+.plot-grid text,
+.plot-label {
+    fill: var(--sims-muted);
+    font: 12px var(--sims-font);
+}
+
+.plot-label {
+    fill: var(--sims-text);
+    font-weight: 600;
+}
+
+.bar-group {
+    cursor: pointer;
+}
+
+.bar-group rect {
+    transition: opacity var(--sims-duration) var(--sims-ease),
+                filter var(--sims-duration) var(--sims-ease);
+}
+
+.bar-group:hover rect,
+.bar-group:focus rect {
+    filter: brightness(1.15);
+    stroke: var(--sims-text);
+    stroke-width: 1;
+}
+
+.dashboard-chart figcaption {
+    padding: 0.5rem 1.5rem 1rem;
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+    line-height: 1.6;
+}
+
+.chart-data-table {
+    border-top: 1px solid var(--sims-border);
+    background: var(--sims-panel);
+}
+
+.chart-data-table summary {
+    padding: 0.875rem 1.5rem;
+    color: var(--sims-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--sims-duration) var(--sims-ease);
+}
+
+.chart-data-table summary:hover {
+    background: var(--sims-hover);
+}
+
+/* Donut Chart Elements */
+.grade-donut {
+    margin: 0;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.grade-donut svg {
+    display: block;
+    width: min(100%, 14rem);
+    margin: 0 auto 1.25rem;
+}
+
+.donut-track,
+.donut-value {
+    fill: none;
+    stroke-width: 16;
+}
+
+.donut-track { stroke: var(--chart-pending); }
+.donut-value {
+    stroke: var(--chart-student);
+    transition: stroke-dasharray 600ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.donut-number {
+    font: 700 32px var(--sims-font);
+    fill: var(--sims-text);
+    letter-spacing: -0.03em;
+}
+
+.donut-label {
+    font: 12px var(--sims-font);
+    fill: var(--sims-muted);
+}
+
+.grade-legend-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    width: 100%;
+}
+
+.grade-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+}
+
+.grade-legend strong {
+    margin-left: auto;
+    color: var(--sims-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.ratio-method {
+    margin: 0;
+    color: var(--sims-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.panel-scope {
+    padding: 0.875rem 1.5rem;
+    color: var(--sims-muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    border-top: 1px solid var(--sims-border);
+    background: var(--sims-panel);
+}
+
+/* Operational Command Center Grid */
+.operational-dispatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .operational-dispatch-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.operational-card {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--sims-text);
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease),
+                background-color var(--sims-duration) var(--sims-ease);
+}
+
+.operational-card:hover {
+    border-color: var(--sims-primary);
+    background: var(--sims-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="dark"] .operational-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.operational-card-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.operational-card-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.operational-card.has-warning .operational-card-icon {
+    background: rgba(176, 109, 10, 0.12);
+    color: var(--sims-warning);
+    border-color: rgba(176, 109, 10, 0.25);
+}
+
+.operational-card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sims-text);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.operational-card-sub {
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+    margin: 0.125rem 0 0;
+    line-height: 1.4;
+}
+
+.operational-card-badge {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+    padding: 0.25rem 0.625rem;
+    border-radius: 8px;
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    flex-shrink: 0;
+}
+
+.operational-card.has-warning .operational-card-badge {
+    color: var(--sims-warning);
+    background: rgba(176, 109, 10, 0.1);
+    border-color: rgba(176, 109, 10, 0.2);
+}
+
+/* Empty State Handling */
+.insights-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 15rem;
+    gap: 0.75rem;
+    padding: 2rem 1.5rem;
+}
+
+.insights-empty > .dashboard-icon {
+    color: var(--sims-primary);
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.insights-empty h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--sims-text);
+}
+
+.insights-empty p {
+    max-width: 48ch;
+    color: var(--sims-muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ==========================================================================
+   STUDENT ACADEMIC PROGRESS HUB
+   ========================================================================== */
+
+/* Student Welcome Hero Banner */
+.student-hero-banner {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.student-hero-profile {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.student-hero-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+    font-size: 1.375rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--sims-border);
+    transition: transform var(--sims-duration) var(--sims-ease);
+}
+
+.student-hero-avatar:hover {
+    transform: scale(1.05);
+}
+
+.student-hero-meta {
+    min-width: 0;
+}
+
+.student-hero-meta h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 0.375rem;
+    color: var(--sims-text);
+    overflow-wrap: anywhere;
+}
+
+.student-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.student-code-chip {
+    font-family: monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    color: var(--sims-text);
+}
+
+.student-term-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sims-primary);
+    background: var(--sims-tint);
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+}
+
+.student-term-pill .dashboard-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* 4-Card Student Telemetry */
+.student-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    width: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .student-telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .student-telemetry-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.student-kpi-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease);
+}
+
+.student-kpi-card:hover {
+    border-color: var(--sims-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="dark"] .student-kpi-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.student-kpi-card.hero-gpa-card {
+    background: linear-gradient(135deg, var(--sims-surface) 0%, var(--sims-tint) 100%);
+    border-color: var(--sims-primary);
+}
+
+.student-kpi-val {
+    font-size: 1.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.student-kpi-val.gpa-val {
+    color: var(--sims-primary);
+}
+
+/* Student Main Split: Coursework vs Academic Standing */
+.student-journey-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(18rem, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    width: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .student-journey-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Academic Standing Showcase Card */
+.standing-card {
+    background: var(--sims-surface);
+    border: 1px solid var(--sims-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    transition: transform var(--sims-duration) var(--sims-ease),
+                box-shadow var(--sims-duration) var(--sims-ease),
+                border-color var(--sims-duration) var(--sims-ease);
+}
+
+.standing-card:hover {
+    border-color: var(--sims-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="dark"] .standing-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.standing-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    min-width: 0;
+}
+
+.standing-score-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.standing-gpa-large {
+    font-size: 2.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-primary);
+    line-height: 1.1;
+}
+
+.standing-cpa-label {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin-top: 0.25rem;
+}
+
+.standing-status-pill {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+/* Enrolled Courses Table */
+.student-course-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.student-course-table th {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sims-border);
+}
+
+.student-course-table td {
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--sims-border);
+}
+
+.student-grade-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.student-grade-badge.graded {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.student-grade-badge.pending {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    border: 1px dashed var(--sims-border);
+}
+
+/* Academic Guidance Checklist Feed */
+.academic-guidance-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.academic-guidance-item {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: border-color var(--sims-duration) var(--sims-ease),
+                background-color var(--sims-duration) var(--sims-ease);
+}
+
+.academic-guidance-item:hover {
+    border-color: var(--sims-primary);
+    background: var(--sims-hover);
+}
+
+.academic-guidance-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--sims-surface);
+    color: var(--sims-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.academic-guidance-icon .dashboard-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.academic-guidance-text h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sims-text);
+    margin: 0 0 0.25rem;
+}
+
+.academic-guidance-text p {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin: 0 0 0.375rem;
+    line-height: 1.5;
+}
+
+.academic-guidance-text a {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sims-primary);
+    text-decoration: none;
+}
+
+.academic-guidance-text a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   LEGACY / BACKWARD-COMPATIBILITY SURFACES
+   ========================================================================== */
+
+.dashboard-snapshot {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 1.5rem;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--sims-border);
+}
+
+.dashboard-snapshot > div {
+    min-width: 0;
+    padding: 0 1.5rem;
+}
+
+.dashboard-snapshot > div:first-child {
+    padding-left: 0;
+}
+
+.dashboard-snapshot > div + div {
+    border-left: 1px solid var(--sims-border);
+}
+
+.dashboard-snapshot dt {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+    color: var(--sims-muted);
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+.dashboard-snapshot dt .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.dashboard-snapshot dd {
+    margin: 0 0 .25rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+}
+
+.dashboard-snapshot .snapshot-note {
+    display: block;
+    margin: 0;
+    color: var(--sims-muted);
+    font-size: .75rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.operational-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 1.5rem 1rem;
+    column-gap: 2rem;
+}
+
+.operational-rows > a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem 0;
+    color: var(--sims-text);
+    border-top: 1px solid var(--sims-border);
+    text-decoration: none;
+    transition: color var(--sims-duration) var(--sims-ease);
+}
+
+.operational-rows > a > .dashboard-icon {
+    color: var(--sims-primary);
+    flex-shrink: 0;
+}
+
+.operational-rows > a > .dashboard-icon:last-child {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sims-muted);
+}
+
+.operational-rows > a > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.operational-rows strong {
+    display: block;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.operational-rows small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--sims-muted);
+    font-size: .75rem;
+    line-height: 1.6;
+}
+
+.operational-rows b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.operational-rows a:hover strong {
+    color: var(--sims-primary);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.dashboard-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding-top: 1rem;
+}
+
+.dashboard-quick-actions > a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    color: var(--sims-primary);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-underline-offset: .2em;
+}
+
+.dashboard-quick-actions .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.hub-term {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    color: var(--sims-primary);
+    font-size: .8125rem;
+    font-weight: 500;
+    margin-top: .75rem;
+}
+
+.hub-term .dashboard-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    margin-top: .125rem;
+}
+
+.hub-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, .65fr);
+    margin-bottom: 1.5rem;
+}
+
+.hub-progress-copy {
+    padding: 1.5rem;
+    min-width: 0;
+}
+
+.hub-progress-copy > p:first-of-type {
+    margin: 0;
+    color: var(--sims-muted);
+    font-size: .8125rem;
+    line-height: 1.7;
+}
+
+.progress-numbers {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    margin: 1.25rem 0 .75rem;
+    font-size: .8125rem;
+}
+
+.progress-numbers > strong {
+    font-size: 1.75rem;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-numbers > span {
+    color: var(--sims-muted);
+}
+
+.semester-progress {
+    display: block;
+    width: 100%;
+    height: .75rem;
+    margin-bottom: 1rem;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    appearance: none;
+    accent-color: var(--sims-action);
+    background: var(--sims-border);
+}
+
+.semester-progress::-webkit-progress-bar { background: var(--sims-border); }
+.semester-progress::-webkit-progress-value { background: var(--sims-action); border-radius: 999px; }
+.semester-progress::-moz-progress-bar { background: var(--sims-action); border-radius: 999px; }
+
+.gpa-context {
+    position: relative;
+    min-width: 0;
+    padding: 1.5rem;
+    border-left: 1px solid var(--sims-border);
+    background: var(--sims-panel);
+}
+
+.gpa-context > .dashboard-icon {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    color: var(--sims-primary);
+}
+
+.gpa-context h3 {
+    margin: 0 2rem .5rem 0;
+    color: var(--sims-muted);
+    font-size: .8125rem;
+}
+
+.gpa-context .gpa-stored-value {
+    margin: 0 0 .25rem;
+    color: var(--sims-primary);
+    font-size: 2rem;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.gpa-context > strong {
+    display: block;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.term-status {
+    display: inline-block;
+    margin-top: .5rem;
+    color: var(--sims-primary);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.gpa-context > p:last-child {
+    margin: .5rem 0 0;
+    color: var(--sims-muted);
+    font-size: .75rem;
+    line-height: 1.7;
+}
+
+.academic-insights {
+    list-style: none;
+    margin: 0;
+    padding: 0 1.5rem;
+}
+
+.academic-insights > li {
+    display: flex;
+    gap: .75rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--sims-border);
+}
+
+.academic-insights > li > .dashboard-icon {
+    color: var(--sims-primary);
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: .125rem;
+}
+
+.academic-insights h3 {
+    margin: 0 0 .5rem;
+}
+
+.academic-insights p {
+    margin: 0 0 .5rem;
+    font-size: .8125rem;
+    line-height: 1.75;
+    color: var(--sims-muted);
+    overflow-wrap: anywhere;
+}
+
+.academic-insights a {
+    color: var(--sims-primary);
+    font-size: .75rem;
+    font-weight: 600;
+    text-underline-offset: .2em;
+}
+
+/* ==========================================================================
+   FOCUS AND SELECTION STATES
+   ========================================================================== */
+
+.analytics-page :focus-visible,
+.academic-hub :focus-visible {
+    outline: 2px solid var(--sims-primary);
+    outline-offset: 3px;
+}
+
+.analytics-page ::selection,
+.academic-hub ::selection {
+    color: var(--sims-action-text);
+    background: var(--sims-action);
+}
+
+/* ==========================================================================
+   RESPONSIVE HARDENING (1279px, 991px, 767px, 575px, down to 320px)
+   ========================================================================== */
+
+@media (max-width: 1279.98px) {
+    .analytics-grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 1fr);
+    }
+    .insights-panel-heading {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .analytics-grid,
+    .student-journey-grid,
+    .hub-content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .insights-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    .dashboard-snapshot {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 1.5rem;
+    }
+    .dashboard-snapshot > div {
+        padding: 0 1rem;
+    }
+    .dashboard-snapshot > div:nth-child(odd) {
+        padding-left: 0;
+        border-left: 0;
+    }
+    .hub-progress {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .gpa-context {
+        border-left: 0;
+        border-top: 1px solid var(--sims-border);
+    }
+    .operational-rows {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .standing-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .insights-heading h1 {
+        font-size: 1.5rem;
+    }
+    .insights-panel-heading {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .chart-legend,
+    .academic-insights {
+        padding-inline: 1rem;
+    }
+    .operational-rows {
+        padding-inline: 1rem;
+    }
+    .grade-donut {
+        padding: 1rem;
+    }
+    .grade-donut svg {
+        max-width: 12rem;
+    }
+    .student-hero-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+        gap: 1rem;
+    }
+    .student-hero-profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .student-hero-meta h1 {
+        font-size: 1.25rem;
+    }
+    .student-hero-avatar {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1.125rem;
+    }
+    .student-kpi-card,
+    .admin-kpi-card,
+    .standing-card {
+        padding: 1rem;
+    }
+    .student-kpi-val,
+    .admin-kpi-val {
+        font-size: 1.625rem;
+    }
+    .standing-score-box .standing-gpa-large {
+        font-size: 1.875rem;
+    }
+    .operational-dispatch-grid {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    .operational-card {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    .operational-card-icon {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+    .operational-card-badge {
+        font-size: 1rem;
+        padding: 0.125rem 0.5rem;
+    }
+    .hub-progress-copy,
+    .gpa-context {
+        padding: 1rem;
+    }
+    .progress-numbers {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .25rem;
+    }
+    .dashboard-quick-actions {
+        gap: .5rem;
+    }
+    .dashboard-quick-actions > a {
+        min-height: 3rem;
+    }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: PREFERS REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .analytics-page > *,
+    .academic-hub > * {
+        animation: none !important;
+    }
+    .admin-kpi-card,
+    .student-kpi-card,
+    .operational-card,
+    .standing-card,
+    .insights-panel,
+    .academic-guidance-item,
+    .student-hero-avatar {
+        transition: none !important;
+        transform: none !important;
+    }
+    .donut-value {
+        transition: none !important;
+    }
+    .bar-group rect {
+        transition: none !important;
+    }
+    .bar-group:hover rect,
+    .bar-group:focus rect {
+        filter: none;
+    }
+}

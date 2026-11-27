@@ -1,0 +1,30 @@
+@{ var loginPage = ViewData["LoginPage"] is true; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <partial name="~/Views/Shared/Layouts/_UiHead.cshtml" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/css/features/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/features/auth.css" asp-append-version="true" />
+    @if (loginPage) { <link rel="stylesheet" href="~/css/features/login.css" asp-append-version="true" /> }
+</head>
+<body class="auth-layout @(loginPage ? "login-layout" : null)">
+<a class="dashboard-skip" href="#main-content">Đến nội dung tài khoản</a>
+@if (loginPage)
+{
+    <header class="login-header">
+        <a class="brand-link" href="/" aria-label="SIMS · Trang chính"><partial name="~/Views/Shared/Components/_Brand.cshtml" /></a>
+        <partial name="~/Views/Shared/Account/_ThemeSwitcher.cshtml" />
+    </header>
+}
+else { <partial name="~/Views/Shared/Public/_PublicHeader.cshtml" /> }
+<main id="main-content" class="auth-main @(loginPage ? "login-main" : null)" tabindex="-1">@RenderBody()</main>
+@if (loginPage)
+{
+    <footer class="login-footer"><span>SIMS · Quản lý thông tin sinh viên</span><a href="/Home/Privacy">Thông tin &amp; quyền truy cập</a></footer>
+}
+else { <partial name="~/Views/Shared/Public/_PublicFooter.cshtml" /> }
+<partial name="~/Views/Shared/Layouts/_UiScripts.cshtml" />
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

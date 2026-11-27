@@ -1,0 +1,21 @@
+@model FacultyRoster
+@{ViewData["Title"]="Sinh viên đăng ký môn"; string Report(string format)=>"/Reports/Faculty/Grades"+QueryString.Create(new Dictionary<string,string?>{["CourseId"]=Model.Course.Id.ToString(),["SemesterId"]=Model.Query.SemesterId?.ToString(),["Search"]=Model.Query.Search,["Graded"]=Model.Query.Graded,["format"]=format}); }
+<section class="dashboard-heading"><div><h1>@Model.Course.Code · @Model.Course.Title</h1><p>Danh sách đăng ký môn theo học kỳ đang hoạt động; chưa phải lớp học phần độc lập.</p></div><a class="btn btn-outline-secondary" href="/Faculty/Courses">Môn phụ trách</a></section>
+<partial name="~/Views/AcademicPortal/_CourseInfo.cshtml" model="Model.Course" />
+<section class="dashboard-panel management-list"><h2>Sinh viên đăng ký</h2>
+<div class="management-actions mb-3"><a class="btn btn-outline-primary" href="@("/Faculty/Grades/Batch"+QueryString.Create(new Dictionary<string,string?>{["courseId"]=Model.Course.Id.ToString(),["semesterId"]=Model.Query.SemesterId?.ToString()}))">Nhập điểm theo danh sách</a><a class="btn btn-outline-secondary" href="@Report("xlsx")">Xuất Excel</a><a class="btn btn-outline-secondary" href="@Report("csv")">Xuất CSV</a></div>
+<form method="get" class="management-filters">
+    <div class="filter-search"><label for="Search" class="form-label">Mã hoặc họ tên sinh viên</label><input id="Search" name="Search" value="@Model.Query.Search" type="search" maxlength="128" class="form-control" /></div>
+    <div><label for="SemesterId" class="form-label">Học kỳ đang hoạt động</label><select id="SemesterId" name="SemesterId" class="form-select"><option value="">Tất cả kỳ được phép</option>@foreach(var s in Model.Semesters){<option value="@s.Id" selected="@(Model.Query.SemesterId==s.Id)">@s.Name</option>}</select></div>
+    <div><label for="PageSize" class="form-label">Số dòng</label><select id="PageSize" name="PageSize" class="form-select">@foreach(var size in new[]{10,20,50}){<option value="@size" selected="@(Model.Query.PageSize==size)">@size</option>}</select></div>
+    <button class="btn btn-primary" type="submit">Lọc đăng ký</button>
+    <div><label for="Graded" class="form-label">Tình trạng điểm</label><select id="Graded" name="Graded" class="form-select">@foreach(var (v,t)in new[]{("all","Tất cả"),("yes","Đã có"),("no","Chưa có")}){<option value="@v" selected="@(Model.Query.Graded==v)">@t</option>}</select></div>
+    <div><label for="Sort" class="form-label">Sắp xếp</label><select id="Sort" name="Sort" class="form-select">@foreach(var (v,t)in new[]{("code","Mã sinh viên"),("name","Họ tên"),("grade","Điểm")}){<option value="@v" selected="@(Model.Query.Sort==v)">@t</option>}</select></div><div class="form-check"><input id="Descending" type="checkbox" name="Descending" value="true" checked="@Model.Query.Descending" class="form-check-input" /><label for="Descending" class="form-check-label">Giảm dần</label></div>
+</form>
+<p>@Model.Students.Total đăng ký phù hợp. Mỗi dòng là một bản ghi đăng ký; không tự gộp bản ghi trùng hoặc sửa dữ liệu học tập.</p>
+@if(Model.Students.Rows.Count==0){<div class="inline-empty"><h3>Chưa có đăng ký phù hợp</h3><p>Thử đổi bộ lọc hoặc kiểm tra lại phân công.</p></div>}
+else{<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Đăng ký và điểm trong môn đang được phân công, chỉ ở kỳ hoạt động.</caption><thead><tr><th scope="col">Mã sinh viên</th><th scope="col">Họ tên</th><th scope="col">Học kỳ</th><th scope="col">Ngày đăng ký</th><th scope="col">Điểm đang lưu</th><th scope="col">Thao tác</th></tr></thead><tbody>
+@foreach(var row in Model.Students.Rows){<tr><th scope="row" class="code-cell">@row.Code</th><td>@(row.Name??"Chưa liên kết tài khoản")</td><td>@row.Semester</td><td>@DashboardDisplay.Date(row.EnrollmentDate)</td><td>@(row.Grade?.ToString("R",System.Globalization.CultureInfo.InvariantCulture)??"Chưa có")</td><td><a class="btn btn-sm btn-outline-primary" href="/Faculty/Grades/@row.EnrollmentId/Edit">Nhập / lịch sử</a></td></tr>}
+</tbody></table></div>}
+<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Students.Number,Model.Students.Pages,n=>PortalLinks.Roster(Model.Course.Id,Model.Query with{Page=n}),"Trang sinh viên đăng ký"))' />
+</section>

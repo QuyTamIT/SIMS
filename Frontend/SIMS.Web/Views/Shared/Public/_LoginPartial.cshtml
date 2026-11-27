@@ -1,0 +1,14 @@
+<ul class="account-navigation">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <li><a class="btn btn-primary" href="/Dashboard">Không gian làm việc</a></li>
+    <li><form asp-controller="Account" asp-action="Logout" method="post" data-ui-form>
+        <button type="submit" class="btn btn-ghost">Đăng xuất</button>
+    </form></li>
+}
+else
+{
+    <li class="public-account-request"><a href="/Account/RequestAccess">Yêu cầu tài khoản</a></li>
+    <li><a class="btn btn-primary" asp-controller="Account" asp-action="Login">Đăng nhập</a></li>
+}
+</ul>

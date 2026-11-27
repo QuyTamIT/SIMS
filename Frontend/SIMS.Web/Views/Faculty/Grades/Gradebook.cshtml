@@ -1,0 +1,496 @@
+@using SIMS.Web.Models.Faculties
+@model FacultyGradebookViewModel
+@{
+    Layout = "~/Views/Shared/Layouts/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Sổ điểm & Quản lý điểm";
+    var shell = (DashboardShell)ViewData["DashboardShell"]!;
+    var root = "/Faculty/Grades";
+    var isBatchReady = Model.SelectedCourseId.HasValue && Model.SelectedSemesterId.HasValue;
+    var finished = ViewData["BatchFinished"] is true;
+
+    string ReportLink(string format) => "/Reports/Faculty/Grades" + QueryString.Create(new Dictionary<string, string?>
+    {
+        ["CourseId"] = Model.Data.Query.CourseId?.ToString(),
+        ["SemesterId"] = Model.Data.Query.SemesterId?.ToString(),
+        ["DepartmentId"] = Model.Data.Query.DepartmentId?.ToString(),
+        ["Search"] = Model.Data.Query.Search,
+        ["Status"] = Model.Data.Query.Status,
+        ["Graded"] = Model.Data.Query.Graded,
+        ["format"] = format
+    });
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/faculty.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/features/faculty-gradebook.js" asp-append-version="true" defer></script>
+}
+
+<div class="faculty-gradebook-container">
+    <!-- Page Header -->
+    <header class="faculty-page-header">
+        <div class="faculty-header-main">
+            <h1>Sổ điểm & Quản lý điểm</h1>
+            <p>
+                @if (isBatchReady)
+                {
+                    <span>Đang xem: <strong>@Model.SelectedCourseName</strong> · Học kỳ: <strong>@Model.SelectedSemesterName</strong></span>
+                }
+                else
+                {
+                    <span>Không gian quản lý kết quả học tập và nhập điểm cho các học phần được phân công.</span>
+                }
+            </p>
+        </div>
+        <div class="faculty-header-actions">
+            @if (isBatchReady)
+            {
+                <span class="badge" style="background: var(--sims-tint); color: var(--sims-primary); font-size: 0.8125rem; padding: 0.5rem 0.75rem; border-radius: 8px;">
+                    Chế độ nhập theo danh sách
+                </span>
+            }
+            <a class="btn btn-outline-primary" href="@ReportLink("xlsx")">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                Xuất Excel
+            </a>
+            <a class="btn btn-outline-secondary" href="@ReportLink("csv")">
+                Xuất CSV
+            </a>
+        </div>
+    </header>
+
+    <!-- Segmented Navigation Tabs -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <nav class="gradebook-tabs-nav" role="tablist" aria-label="Phân hệ sổ điểm">
+            <button type="button" role="tab" class="gradebook-tab-btn @(Model.ActiveTab == "entry" ? "active" : "")"
+                    aria-selected="@(Model.ActiveTab == "entry" ? "true" : "false")"
+                    aria-controls="panel-entry"
+                    data-gradebook-tab="entry">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                <span>Nhập điểm</span>
+                <span class="gradebook-tab-count">@Model.TotalCount</span>
+            </button>
+            <button type="button" role="tab" class="gradebook-tab-btn @(Model.ActiveTab == "history" ? "active" : "")"
+                    aria-selected="@(Model.ActiveTab == "history" ? "true" : "false")"
+                    aria-controls="panel-history"
+                    data-gradebook-tab="history">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
+                <span>Lịch sử điểm</span>
+                <span class="gradebook-tab-count">@Model.GradedCount</span>
+            </button>
+        </nav>
+
+        @if (!isBatchReady)
+        {
+            <div style="font-size: 0.8125rem; color: var(--sims-muted);">
+                <span>Mẹo: Chọn <strong>Môn</strong> và <strong>Học kỳ</strong> để kích hoạt bảng nhập điểm nhanh.</span>
+            </div>
+        }
+    </div>
+
+    <!-- Summary Metrics Bar (Synchronized Horizontal Axis) -->
+    <section class="gradebook-summary-bar" aria-label="Thống kê sổ điểm">
+        <div class="gradebook-summary-card">
+            <div>
+                <div class="gradebook-summary-label">Đã có điểm</div>
+                <div class="gradebook-summary-val">@Model.GradedCount</div>
+            </div>
+            <div class="gradebook-summary-indicator">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
+            </div>
+        </div>
+
+        <div class="gradebook-summary-card">
+            <div>
+                <div class="gradebook-summary-label">Chưa có điểm</div>
+                <div class="gradebook-summary-val" style="@(Model.UngradedCount > 0 ? "color: var(--sims-warning);" : null)">
+                    @Model.UngradedCount
+                </div>
+            </div>
+            <div class="gradebook-summary-indicator @(Model.UngradedCount > 0 ? "warning" : null)">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+            </div>
+        </div>
+
+        <div class="gradebook-summary-card">
+            <div>
+                <div class="gradebook-summary-label">Tiến độ nhập điểm</div>
+                <div class="gradebook-summary-val">@($"{Model.ProgressRate:0.#}%")</div>
+            </div>
+            <div style="width: 4.5rem;">
+                <div class="teaching-progress-bar" style="margin-top: 0.5rem;" role="progressbar" aria-valuenow="@Model.ProgressRate" aria-valuemin="0" aria-valuemax="100">
+                    <div class="teaching-progress-fill" style="width: @Model.ProgressRate%;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters Toolbar -->
+    <form method="get" action="/Faculty/Grades" class="gradebook-filters" aria-label="Bộ lọc sổ điểm">
+        <input type="hidden" id="gradebook-filter-tab" name="tab" value="@Model.ActiveTab" />
+
+        <div class="gradebook-filter-group">
+            <label for="filter-course">Môn học</label>
+            <select id="filter-course" name="CourseId" class="form-select">
+                <option value="">Tất cả môn phụ trách</option>
+                @foreach (var c in Model.Data.Courses)
+                {
+                    <option value="@c.Id" selected="@(Model.Data.Query.CourseId == c.Id)">@c.Label</option>
+                }
+            </select>
+        </div>
+
+        <div class="gradebook-filter-group">
+            <label for="filter-semester">Học kỳ</label>
+            <select id="filter-semester" name="SemesterId" class="form-select">
+                <option value="">Tất cả kỳ hoạt động</option>
+                @foreach (var s in Model.Data.Semesters)
+                {
+                    <option value="@s.Id" selected="@(Model.Data.Query.SemesterId == s.Id)">@s.Label</option>
+                }
+            </select>
+        </div>
+
+        <div class="gradebook-filter-group search-group">
+            <label for="filter-search">Tìm sinh viên</label>
+            <input id="filter-search" name="Search" class="form-control" type="search" placeholder="Mã hoặc họ tên sinh viên..." value="@Model.Data.Query.Search" maxlength="128" />
+        </div>
+
+        <div class="gradebook-filter-group" style="flex: 0.7; min-width: 140px;">
+            <label for="filter-graded">Trạng thái điểm</label>
+            <select id="filter-graded" name="Graded" class="form-select">
+                <option value="all" selected="@(Model.Data.Query.Graded == "all")">Tất cả</option>
+                <option value="yes" selected="@(Model.Data.Query.Graded == "yes")">Đã có điểm</option>
+                <option value="no" selected="@(Model.Data.Query.Graded == "no")">Chưa có điểm</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+            <button class="btn btn-primary" type="submit">
+                Lọc
+            </button>
+            <a class="btn btn-outline-secondary" href="/Faculty/Grades">
+                Đặt lại
+            </a>
+        </div>
+    </form>
+
+    <partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+
+    <!-- TAB 1: NHẬP ĐIỂM (Interactive Gradebook) -->
+    <div id="panel-entry" role="tabpanel" data-gradebook-panel="entry" @(Model.ActiveTab == "entry" ? null : "hidden")>
+        @if (!Model.Policy.AllowWrites)
+        {
+            <div class="alert alert-warning mb-3">
+                Chính sách ghi điểm chưa được bật trong môi trường hiện tại. Bạn chỉ có thể tra cứu điểm.
+            </div>
+        }
+
+        @if (Model.Data.Page.Rows.Count == 0)
+        {
+            <div class="faculty-panel">
+                <div class="inline-empty">
+                    <h3>Không có hồ sơ đăng ký phù hợp</h3>
+                    <p>Thử điều chỉnh bộ lọc môn học, học kỳ hoặc từ khóa tìm kiếm sinh viên.</p>
+                </div>
+            </div>
+        }
+        else if (isBatchReady)
+        {
+            <!-- Batch Entry Form with Concurrency and Validation -->
+            <form method="post" action="/Faculty/Grades/Batch"
+                  data-confirm="Bạn có chắc chắn muốn lưu toàn bộ thay đổi điểm trong danh sách này vào cùng một giao dịch?"
+                  data-confirm-title="Xác nhận lưu bảng điểm"
+                  data-management-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CourseId" value="@Model.SelectedCourseId" />
+                <input type="hidden" name="SemesterId" value="@Model.SelectedSemesterId" />
+
+                <div class="gradebook-table-wrapper" tabindex="0" role="region" aria-label="Bảng nhập điểm học phần">
+                    <table class="gradebook-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 28%;">Sinh viên</th>
+                                <th scope="col" style="width: 14%; text-align: center;">Điểm hiện tại</th>
+                                <th scope="col" style="width: 18%; text-align: center;">Điểm mới</th>
+                                <th scope="col" style="width: 16%; text-align: center;">Đánh giá</th>
+                                <th scope="col" style="width: 12%; text-align: center;">Trạng thái</th>
+                                <th scope="col" style="width: 12%; text-align: right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.BatchItems.Count; i++)
+                            {
+                                var item = Model.BatchItems[i];
+                                var row = Model.Data.Page.Rows.FirstOrDefault(r => r.Id == item.EnrollmentId);
+                                if (row == null) continue;
+                                var isLocked = finished || !row.RelatedAvailable || !row.SemesterActive || row.IsDeleted || !Model.Policy.AllowWrites;
+                                var isPassed = row.Grade.HasValue && (decimal)row.Grade.Value >= Model.Policy.PassMark;
+
+                                <tr id="grade-row-@i" data-row-index="@i">
+                                    <td>
+                                        <span class="gradebook-student-code">@row.StudentCode</span>
+                                        <span class="gradebook-student-name">@(row.StudentName ?? "Chưa liên kết")</span>
+                                        <input type="hidden" name="Items[@i].EnrollmentId" value="@item.EnrollmentId" />
+                                        <input type="hidden" name="Items[@i].ExpectedUpdatedAt" value="@item.ExpectedUpdatedAt" />
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if (row.Grade.HasValue)
+                                        {
+                                            <span class="gradebook-score-pill @(isPassed ? "passed" : "failed")">
+                                                @row.Grade.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gradebook-score-pill pending">Chưa có</span>
+                                        }
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label for="grade-input-@i" class="visually-hidden">Điểm mới của @row.StudentCode</label>
+                                        <input id="grade-input-@i"
+                                               name="Items[@i].Grade"
+                                               type="text"
+                                               inputmode="decimal"
+                                               class="gradebook-input-control"
+                                               value="@item.Grade"
+                                               data-original-val="@item.Grade"
+                                               data-row-index="@i"
+                                               placeholder="—"
+                                               disabled="@isLocked"
+                                               maxlength="24"
+                                               autocomplete="off" />
+                                        <div class="text-danger" style="font-size: 0.75rem; margin-top: 2px;">
+                                            @Html.ValidationMessage($"Items[{i}].Grade")
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if (row.Grade.HasValue)
+                                        {
+                                            <span class="badge" id="preview-badge-@i" style="@(isPassed ? "background: var(--sims-tint); color: var(--sims-primary);" : "background: rgba(194, 59, 59, 0.1); color: var(--sims-danger);") font-size: 0.75rem;">
+                                                @(isPassed ? "Đạt" : "Không đạt")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span id="preview-badge-@i" style="font-size: 0.75rem; color: var(--sims-muted);">Chờ đánh giá</span>
+                                        }
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span class="grade-status-pill @(isLocked ? "status-locked" : "status-saved")" id="row-status-@i">
+                                            <span class="status-dot"></span>
+                                            <span class="status-text">@(isLocked ? "Khóa ghi" : "Đã lưu")</span>
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a class="btn btn-sm btn-outline-secondary" href="/Faculty/Grades/@row.Id/Edit" title="Chi tiết và lịch sử">
+                                            Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="faculty-panel mt-3" style="padding: 1.25rem;">
+                    <div class="form-check">
+                        <input id="confirm-batch" name="Confirm" value="true" type="checkbox" required class="form-check-input" />
+                        <label for="confirm-batch" class="form-check-label" style="font-size: 0.875rem; font-weight: 500;">
+                            Tôi xác nhận đã kiểm tra tính chính xác của các điểm mới trước khi cập nhật.
+                        </label>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem; border-top: 1px solid var(--sims-border); padding-top: 1rem;">
+                        <button class="btn btn-primary" type="submit" disabled="@(finished || !Model.Policy.AllowWrites)">
+                            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                            Lưu bảng điểm
+                        </button>
+                        <a class="btn btn-outline-secondary" href="@(root + QueryString.Create(new Dictionary<string, string?> { ["CourseId"] = Model.SelectedCourseId.ToString(), ["SemesterId"] = Model.SelectedSemesterId.ToString() }))">
+                            Tải lại
+                        </a>
+                        <span style="font-size: 0.8125rem; color: var(--sims-muted);">
+                            Quy ước: Điểm từ @Model.Policy.Minimum đến @Model.Policy.Maximum, tối đa @Model.Policy.DecimalPlaces chữ số thập phân (dấu chấm).
+                        </span>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Floating Save Bar for live changes feedback -->
+            <aside id="floating-save-bar" class="gradebook-floating-bar" role="status" aria-live="polite" hidden>
+                <div class="floating-bar-content">
+                    <span class="floating-bar-indicator"></span>
+                    <span class="floating-bar-text">Có <strong id="dirty-count-display">0</strong> điểm thay đổi chưa lưu</span>
+                </div>
+                <div class="floating-bar-actions">
+                    <button type="button" id="btn-revert-changes" class="btn btn-sm btn-outline-secondary">Hoàn tác</button>
+                    <button type="button" id="btn-floating-save" class="btn btn-sm btn-primary">Lưu bảng điểm</button>
+                </div>
+            </aside>
+        }
+        else
+        {
+            <!-- Standard Grade List View -->
+            <div class="gradebook-table-wrapper" tabindex="0" role="region" aria-label="Danh sách điểm sinh viên">
+                <table class="gradebook-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã sinh viên</th>
+                            <th scope="col">Họ và tên</th>
+                            <th scope="col">Môn học</th>
+                            <th scope="col">Học kỳ</th>
+                            <th scope="col" style="text-align: center;">Điểm số</th>
+                            <th scope="col" style="text-align: center;">Đánh giá</th>
+                            <th scope="col" style="text-align: right;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Data.Page.Rows)
+                        {
+                            var isPassed = row.Grade.HasValue && (decimal)row.Grade.Value >= Model.Policy.PassMark;
+                            <tr>
+                                <td>
+                                    <span class="gradebook-student-code">@row.StudentCode</span>
+                                </td>
+                                <td>
+                                    <span class="gradebook-student-name">@(row.StudentName ?? "Chưa liên kết")</span>
+                                </td>
+                                <td>@row.CourseCode · @row.Course</td>
+                                <td>@row.Semester</td>
+                                <td style="text-align: center;">
+                                    @if (row.Grade.HasValue)
+                                    {
+                                        <span class="gradebook-score-pill @(isPassed ? "passed" : "failed")">
+                                            @row.Grade.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="gradebook-score-pill pending">Chưa có</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    @if (row.Grade.HasValue)
+                                    {
+                                        <span class="badge" style="@(isPassed ? "background: var(--sims-tint); color: var(--sims-primary);" : "background: rgba(194, 59, 59, 0.1); color: var(--sims-danger);") font-size: 0.75rem;">
+                                            @(isPassed ? "Đạt" : "Không đạt")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size: 0.75rem; color: var(--sims-muted);">Chờ nhập</span>
+                                    }
+                                </td>
+                                <td style="text-align: right;">
+                                    <a class="btn btn-sm btn-outline-primary" href="/Faculty/Grades/@row.Id/Edit">
+                                        @(row.SemesterActive && !row.IsDeleted ? "Nhập / Sửa điểm" : "Xem chi tiết")
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @{
+            string PageLink(int n) => root + QueryString.Create(new Dictionary<string, string?>
+            {
+                ["tab"] = "entry",
+                ["Search"] = Model.Data.Query.Search,
+                ["CourseId"] = Model.Data.Query.CourseId?.ToString(),
+                ["DepartmentId"] = Model.Data.Query.DepartmentId?.ToString(),
+                ["SemesterId"] = Model.Data.Query.SemesterId?.ToString(),
+                ["Status"] = Model.Data.Query.Status,
+                ["Graded"] = Model.Data.Query.Graded,
+                ["Page"] = n.ToString(),
+                ["PageSize"] = Model.Data.Query.PageSize.ToString()
+            });
+        }
+        <partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml"
+                 model='@(new ManagementPagination(Model.Data.Page.Number, Model.Data.Page.Pages, PageLink, "Trang sổ điểm"))' />
+    </div>
+
+    <!-- TAB 2: LỊCH SỬ ĐIỂM (Grade History & Audit) -->
+    <div id="panel-history" role="tabpanel" data-gradebook-panel="history" @(Model.ActiveTab == "history" ? null : "hidden")>
+        <div class="gradebook-history-notice mb-3">
+            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
+            <span>Toàn bộ kết quả điểm đã được thẩm định và công nhận. Để kiểm tra nhật ký chi tiết thay đổi qua từng phiên của sinh viên, hãy chọn <strong>Xem Audit</strong>.</span>
+        </div>
+
+        @if (Model.HistoryRows.Count == 0)
+        {
+            <div class="faculty-panel">
+                <div class="inline-empty">
+                    <h3>Chưa có bản ghi điểm nào được ghi nhận</h3>
+                    <p>Các sinh viên đã được nhập điểm sẽ hiển thị tại đây để tiện tra cứu và đối soát.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="gradebook-table-wrapper" tabindex="0" role="region" aria-label="Bảng lịch sử điểm đã ghi nhận">
+                <table class="gradebook-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 25%;">Sinh viên</th>
+                            <th scope="col" style="width: 22%;">Môn học</th>
+                            <th scope="col" style="width: 15%;">Học kỳ</th>
+                            <th scope="col" style="width: 12%; text-align: center;">Điểm số</th>
+                            <th scope="col" style="width: 12%; text-align: center;">Đánh giá</th>
+                            <th scope="col" style="width: 14%;">Cập nhật lần cuối</th>
+                            <th scope="col" style="width: 12%; text-align: right;">Nhật ký thay đổi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.HistoryRows)
+                        {
+                            var isPassed = row.Grade.HasValue && (decimal)row.Grade.Value >= Model.Policy.PassMark;
+                            <tr>
+                                <td>
+                                    <span class="gradebook-student-code">@row.StudentCode</span>
+                                    <span class="gradebook-student-name">@(row.StudentName ?? "Chưa liên kết")</span>
+                                </td>
+                                <td>@row.CourseCode · @row.Course</td>
+                                <td>@row.Semester</td>
+                                <td style="text-align: center;">
+                                    <span class="gradebook-score-pill @(isPassed ? "passed" : "failed")">
+                                        @(row.Grade.HasValue ? row.Grade.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "—")
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge" style="@(isPassed ? "background: var(--sims-tint); color: var(--sims-primary);" : "background: rgba(194, 59, 59, 0.1); color: var(--sims-danger);") font-size: 0.75rem;">
+                                        @(isPassed ? "Đạt" : "Không đạt")
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.8125rem; color: var(--sims-muted);">
+                                    @(row.UpdatedAt.HasValue ? row.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Ban đầu (Seed)")
+                                </td>
+                                <td style="text-align: right;">
+                                    <a class="btn btn-sm btn-outline-secondary" href="/Faculty/Grades/@row.Id/Edit">
+                                        Xem Audit
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            string HistoryPageLink(int n) => root + QueryString.Create(new Dictionary<string, string?>
+            {
+                ["tab"] = "history",
+                ["Search"] = Model.Data.Query.Search,
+                ["CourseId"] = Model.Data.Query.CourseId?.ToString(),
+                ["SemesterId"] = Model.Data.Query.SemesterId?.ToString(),
+                ["Status"] = Model.Data.Query.Status,
+                ["Graded"] = "yes",
+                ["Page"] = n.ToString(),
+                ["PageSize"] = Model.Data.Query.PageSize.ToString()
+            });
+            <partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml"
+                     model='@(new ManagementPagination(Model.Data.Page.Number, Model.Data.Page.Pages, HistoryPageLink, "Trang lịch sử điểm"))' />
+        }
+    </div>
+</div>

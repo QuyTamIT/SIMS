@@ -1,0 +1,18 @@
+@model DashboardShell
+<div id="account-menu" class="sims-account-menu" popover="auto" role="group" aria-label="Giao diện và tài khoản SIMS">
+    <div class="account-menu-heading">Tài khoản SIMS</div>
+    <partial name="~/Views/Shared/Account/_Appearance.cshtml" model='@("account-menu")' />
+    <nav class="sims-menu-links" aria-label="Tài khoản">
+        @foreach (var item in DashboardDisplay.Navigation(Model.Role, Model.Section).Where(item => item.Label is "My Profile" or "Settings"))
+        {
+            <a href="@item.Href" aria-current="@(item.Active ? "page" : null)"><partial name="~/Views/Shared/Components/_Icon.cshtml" model="item.Icon" /><span>@DashboardDisplay.NavigationLabel(item.Label, Model.Role)</span></a>
+        }
+        @if (Model.Destinations.Count > 1)
+        {
+            <a href="/Dashboard"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' /><span>Chuyển không gian</span></a>
+        }
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="sims-menu-signout" data-dashboard-submit>
+        <button type="submit"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("logout")' /><span>Đăng xuất</span></button>
+    </form>
+</div>

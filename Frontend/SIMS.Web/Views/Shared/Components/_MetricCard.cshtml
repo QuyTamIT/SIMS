@@ -1,0 +1,6 @@
+@model MetricCard
+<article class="metric-card">
+    <div class="metric-label"><span>@Model.Label</span><partial name="~/Views/Shared/Components/_Icon.cshtml" model="Model.Icon" /></div>
+    <p class="metric-value">@Model.Value</p>
+    <p class="metric-detail">@Model.Detail</p>
+</article>

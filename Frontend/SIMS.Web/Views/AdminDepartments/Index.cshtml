@@ -1,0 +1,19 @@
+@model DepartmentList
+@{ ViewData["Title"] = "Quản lý khoa"; var back=AcademicLinks.Departments(Model.Query); }
+<section class="dashboard-heading"><div><h1>Quản lý khoa</h1><p>@Model.Page.Total khoa phù hợp · Danh mục và các hồ sơ liên quan.</p></div><a class="btn btn-primary" href="@AcademicLinks.Screen("Departments",null,"Create",back)">Thêm khoa</a></section>
+<section class="dashboard-panel management-list">
+<form method="get" class="management-filters">
+    <div class="filter-search"><label for="Search" class="form-label">Tìm mã hoặc tên khoa</label><input id="Search" name="Search" value="@Model.Query.Search" class="form-control" type="search" maxlength="128" /></div>
+    <div><label for="Status" class="form-label">Trạng thái</label><select id="Status" name="Status" class="form-select">@foreach(var (value,label) in new[]{("active","Chưa xóa"),("deleted","Đã xóa mềm"),("all","Tất cả")}){<option value="@value" selected="@(Model.Query.Status==value)">@label</option>}</select></div>
+    <div><label for="PageSize" class="form-label">Số dòng</label><select id="PageSize" name="PageSize" class="form-select">@foreach(var size in new[]{10,20,50}){<option value="@size" selected="@(Model.Query.PageSize==size)">@size</option>}</select></div>
+    <input type="hidden" name="Sort" value="@Model.Query.Sort" /><input type="hidden" name="Descending" value="@Model.Query.Descending" />
+    <div class="filter-actions"><button type="submit" class="btn btn-primary">Lọc danh sách</button><a class="btn btn-outline-secondary" href="/Admin/Departments">Xóa bộ lọc</a></div>
+</form>
+@if(Model.Page.Rows.Count==0){<div class="inline-empty"><h2>Chưa có khoa phù hợp</h2><p>Thử thay đổi bộ lọc.</p></div>}
+else {<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Khoa và số hồ sơ chưa xóa liên quan.</caption><thead><tr>
+@foreach(var (key,label) in new[]{("code","Mã khoa"),("name","Tên khoa")}){<th scope="col" aria-sort="@(Model.Query.Sort==key?(Model.Query.Descending?"descending":"ascending"):"none")"><a href="@AcademicLinks.Departments(Model.Query with{Sort=key,Descending=Model.Query.Sort==key&&!Model.Query.Descending,Page=1})">@label</a></th>}
+<th scope="col">Sinh viên</th><th scope="col">Giảng viên</th><th scope="col">Môn học</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody>
+@foreach(var row in Model.Page.Rows){<tr><th scope="row" class="code-cell"><a href="@AcademicLinks.Screen("Departments",row.Id,"",back)">@row.Code</a></th><td>@row.Name</td><td>@row.Students</td><td>@row.Faculties</td><td>@row.Courses</td><td>@(row.IsDeleted?"Đã xóa mềm":"Chưa xóa")</td><td><div class="management-actions"><a class="btn btn-sm btn-outline-secondary" href="@AcademicLinks.Screen("Departments",row.Id,"",back)">Xem</a><a class="btn btn-sm btn-outline-primary" href="@AcademicLinks.Screen("Departments",row.Id,row.IsDeleted?"Restore":"Edit",back)">@(row.IsDeleted?"Khôi phục":"Sửa")</a>@if(!row.IsDeleted){<a class="btn btn-sm btn-outline-danger" href="@AcademicLinks.Screen("Departments",row.Id,"Delete",back)">Xóa mềm</a>}</div></td></tr>}
+</tbody></table></div>}
+<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Page.Number,Model.Page.Pages,n=>AcademicLinks.Departments(Model.Query with{Page=n}),"Trang khoa"))' />
+</section>

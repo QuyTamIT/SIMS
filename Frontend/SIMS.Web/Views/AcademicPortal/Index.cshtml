@@ -1,0 +1,22 @@
+@model PortalCourseList
+@{ViewData["Title"]=Model.Faculty?"Môn phụ trách":"Môn của tôi";var path=Model.Faculty?"/Faculty/Courses":"/Student/Courses";}
+<section class="dashboard-heading"><div><h1>@ViewData["Title"]</h1><p>@(Model.Faculty?"Môn theo phân công hiện tại; danh sách đăng ký chỉ thuộc học kỳ đang hoạt động.":"Môn gắn với đăng ký của chính bạn; thông tin giảng viên theo phân công hiện tại.")</p></div></section>
+@if(Model.State!=ProfileState.Ready){
+    <section class="dashboard-panel management-panel"><h2>Hồ sơ chưa khả dụng</h2><p>@(Model.State==ProfileState.Ambiguous?"Tài khoản đang liên kết nhiều hồ sơ; cần quản trị viên kiểm tra.":Model.State==ProfileState.Missing?"Chưa có hồ sơ liên kết phù hợp.":"Hồ sơ hoặc khoa liên quan không khả dụng.") Không tải dữ liệu môn của tài khoản khác.</p></section>
+}else{
+<section class="dashboard-panel management-list"><form method="get" action="@path" class="management-filters">
+    <div class="filter-search"><label for="Search" class="form-label">Tìm môn hoặc giảng viên</label><input id="Search" name="Search" value="@Model.Query.Search" type="search" maxlength="128" class="form-control" /></div>
+    <div><label for="DepartmentId" class="form-label">Khoa sở hữu môn</label><select id="DepartmentId" name="DepartmentId" class="form-select"><option value="">Tất cả khoa trong phạm vi</option>@foreach(var d in Model.Departments){<option value="@d.Id" selected="@(Model.Query.DepartmentId==d.Id)">@d.Name @(d.IsDeleted?"(không khả dụng)":"")</option>}</select></div>
+    <div><label for="SemesterId" class="form-label">Học kỳ</label><select id="SemesterId" name="SemesterId" class="form-select"><option value="">Tất cả kỳ được phép</option>@foreach(var s in Model.Semesters){<option value="@s.Id" selected="@(Model.Query.SemesterId==s.Id)">@s.Name @(s.Active?"(đang hoạt động)":"")</option>}</select></div>
+    <div><label for="PageSize" class="form-label">Số dòng</label><select id="PageSize" name="PageSize" class="form-select">@foreach(var size in new[]{10,20,50}){<option value="@size" selected="@(Model.Query.PageSize==size)">@size</option>}</select></div>
+    <input type="hidden" name="Sort" value="@Model.Query.Sort" /><input type="hidden" name="Descending" value="@Model.Query.Descending" /><div class="filter-actions"><button class="btn btn-primary" type="submit">Lọc danh sách</button><a href="@path" class="btn btn-outline-secondary">Xóa bộ lọc</a></div>
+</form>
+<p>@Model.Page.Total môn phù hợp.</p>
+@if(Model.Page.Rows.Count==0){<div class="inline-empty"><h2>Chưa có môn phù hợp</h2><p>@(Model.Faculty?"Chưa có phân công phù hợp hoặc chưa có đăng ký ở bộ lọc học kỳ đã chọn.":"Chưa có đăng ký phù hợp. Thử thay đổi khoa, học kỳ hoặc từ khóa.")</p></div>}
+else{<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Môn học trong phạm vi tài khoản. Thông tin giảng viên là phân công hiện tại.</caption><thead><tr>
+@foreach(var (key,label) in new[]{("code","Mã môn"),("title","Tên môn"),("credits","Tín chỉ")}){<th scope="col" aria-sort="@(Model.Query.Sort==key?(Model.Query.Descending?"descending":"ascending"):"none")"><a href="@PortalLinks.List(Model.Faculty,Model.Query with{Sort=key,Descending=Model.Query.Sort==key&&!Model.Query.Descending,Page=1})">@label</a></th>}
+<th scope="col">Khoa</th><th scope="col">Giảng viên hiện tại</th><th scope="col">Thao tác</th></tr></thead><tbody>
+@foreach(var row in Model.Page.Rows){<tr><th scope="row" class="code-cell">@row.Code</th><td>@row.Title</td><td>@row.Credits</td><td>@row.Department</td><td>@AcademicDisplay.Faculty(row.Assigned,row.FacultyName) @if(row.FacultyUnavailable){<small class="d-block">Liên kết không khả dụng</small>}</td><td><a class="btn btn-sm btn-outline-primary" href="@(Model.Faculty?$"/Faculty/Courses/{row.Id}/Students":$"/Student/Courses/{row.Id}")">@(Model.Faculty?"Xem đăng ký":"Thông tin môn")</a></td></tr>}
+</tbody></table></div>}
+<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Page.Number,Model.Page.Pages,n=>PortalLinks.List(Model.Faculty,Model.Query with{Page=n}),"Trang môn trong phạm vi"))' />
+</section>}

@@ -1,0 +1,40 @@
+@model DashboardShell
+@using SIMS.Web.Security
+@{
+    var destination = DashboardRoutes.Destinations.Single(item => item.Role == Model.Role);
+    var title = ViewData["Title"]?.ToString() ?? "Tổng quan";
+    var pageLabel = Model.Section == ManagementSection.None ? "Tổng quan" : title;
+    var active = DashboardDisplay.Navigation(Model.Role, Model.Section).FirstOrDefault(item => item.Active);
+    var childPage = active?.Href is { } path && !string.Equals(Context.Request.Path.Value?.TrimEnd('/'), path.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+    var academicPath = Model.Role == DashboardRoutes.Administrator ? "/Admin/Courses/Assignments" : Model.Role == DashboardRoutes.Faculty ? "/Faculty/Grades/Batch" : "/Student/Registration";
+    var academicLabel = Model.Role == DashboardRoutes.Administrator ? "Phân công" : Model.Role == DashboardRoutes.Faculty ? "Nhập điểm" : "Đăng ký môn";
+}
+<header class="dashboard-topbar">
+    <div class="topbar-context">
+        <button class="btn btn-menu d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashboard-sidebar" aria-controls="dashboard-sidebar" aria-label="Mở menu điều hướng"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("menu")' /></button>
+        <nav class="sims-breadcrumb" aria-label="Đường dẫn">
+            <ol>
+                <li><a href="@destination.Path">@destination.Label</a></li>
+                @if (childPage)
+                {
+                    <li><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("chevron-right")' /><a href="@(active!.Href)">@DashboardDisplay.NavigationLabel(active.Label, Model.Role)</a></li>
+                }
+                <li aria-current="page"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("chevron-right")' /><span>@pageLabel</span></li>
+            </ol>
+        </nav>
+    </div>
+    <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost topbar-search" data-context-search hidden aria-label="Tìm kiếm trong trang"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("search")' /><span>Tìm trong trang</span><kbd aria-hidden="true">/</kbd></button>
+        @if (Model.HasUsableProfile)
+        {
+            <a class="topbar-link topbar-academic" href="@academicPath"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("credits")' /><span>@academicLabel</span></a>
+        }
+        @if (Model.HasUsableProfile && Model.Section != ManagementSection.WorkQueue)
+        {
+            <a class="topbar-link" href="/WorkQueue/@Model.Role" aria-label="Việc cần chú ý" title="Việc cần chú ý"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /></a>
+        }
+        <button type="button" id="topbar-account-trigger" class="topbar-account" popovertarget="account-menu" aria-controls="account-menu" aria-expanded="false" aria-label="Mở tùy chọn tài khoản của @Model.Name" title="@Model.Name">
+            <span class="account-avatar" aria-hidden="true">@DashboardDisplay.Initials(Model.Name)</span>
+        </button>
+    </div>
+</header>

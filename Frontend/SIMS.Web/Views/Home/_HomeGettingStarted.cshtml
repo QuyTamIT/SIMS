@@ -1,0 +1,72 @@
+<section id="how-it-works" class="home-section home-steps-section" aria-labelledby="how-title">
+    <div class="public-section-heading">
+        <div>
+            <h2 id="how-title">Quy trình bắt đầu nhanh chóng</h2>
+            <p>Ba bước chuẩn hóa để tiếp nhận và sử dụng hệ thống an toàn, chính xác.</p>
+        </div>
+    </div>
+
+    <div class="steps-container">
+        <!-- Step 1 -->
+        <article class="step-card">
+            <div class="step-indicator">
+                <span class="step-num">01</span>
+                <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <div class="step-card-content">
+                <div class="step-icon-wrap">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' />
+                </div>
+                <h3>Tiếp nhận tài khoản &amp; Hồ sơ</h3>
+                <p>
+                    Quản trị viên khởi tạo tài khoản và liên kết với hồ sơ sinh viên hoặc giảng viên thực tế trong cơ sở dữ liệu trường.
+                </p>
+                <a class="step-link" href="/Account/RequestAccess">
+                    <span>Hướng dẫn yêu cầu tài khoản</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="step-card">
+            <div class="step-indicator">
+                <span class="step-num">02</span>
+                <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <div class="step-card-content">
+                <div class="step-icon-wrap">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
+                </div>
+                <h3>Kích hoạt &amp; Đặt mật khẩu</h3>
+                <p>
+                    Sử dụng liên kết bảo mật một lần do nhà trường cấp để thiết lập mật khẩu cá nhân cho lần đăng nhập đầu tiên.
+                </p>
+                <a class="step-link" href="/Account/Activation">
+                    <span>Quy trình kích hoạt</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="step-card">
+            <div class="step-indicator">
+                <span class="step-num">03</span>
+            </div>
+            <div class="step-card-content">
+                <div class="step-icon-wrap">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
+                </div>
+                <h3>Đăng nhập &amp; Làm việc</h3>
+                <p>
+                    Đăng nhập bằng email chính thức. Hệ thống tự động phân luồng vào đúng không gian làm việc của vai trò.
+                </p>
+                <a class="step-link step-link-primary" href="/Account/Login">
+                    <span>Đăng nhập hệ thống</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+    </div>
+</section>

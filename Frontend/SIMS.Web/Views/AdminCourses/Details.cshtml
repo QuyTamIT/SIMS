@@ -1,0 +1,10 @@
+@model CourseRow
+@{ViewData["Title"]="Thông tin môn học";var back=(string)ViewData["ReturnUrl"]!;}
+<section class="dashboard-heading"><div><h1>@Model.Title</h1><p>@Model.Code · @(Model.IsDeleted?"Đã xóa mềm":"Chưa xóa")</p></div><div class="management-actions"><a class="btn btn-outline-primary" href="@AcademicLinks.Screen("Courses",Model.Id,"Assignment",back)">Phân công</a><a class="btn btn-outline-secondary" href="@back">Danh sách</a><a class="btn btn-primary" href="@AcademicLinks.Screen("Courses",Model.Id,Model.IsDeleted?"Restore":"Edit",back)">@(Model.IsDeleted?"Khôi phục":"Sửa môn")</a>@if(!Model.IsDeleted){<a class="btn btn-outline-danger" href="@AcademicLinks.Screen("Courses",Model.Id,"Delete",back)">Xóa mềm</a>}</div></section>
+<section class="dashboard-panel management-panel"><h2>Thông tin môn</h2><p class="management-address">@Model.Description</p><dl class="management-facts">
+<div><dt>Tín chỉ</dt><dd>@Model.Credits</dd></div><div><dt>Khoa</dt><dd>@Model.Department @(Model.DepartmentDeleted?"(không khả dụng)":"")</dd></div>
+<div><dt>Môn tiên quyết</dt><dd>@if(Model.PrerequisiteCourseId.HasValue){<a href="@AcademicLinks.Screen("Courses",Model.PrerequisiteCourseId,"",back)">@(Model.Prerequisite??"Môn không khả dụng")</a> @(Model.PrerequisiteDeleted?"(đã xóa)":"")}else{<span>Không có</span>}</dd></div>
+<div><dt>Giảng viên phụ trách hiện tại</dt><dd>@if(Model.AssignedFacultyId.HasValue){<a href="/Admin/Faculties/@Model.AssignedFacultyId">@AcademicDisplay.Faculty(true,Model.FacultyName,Model.FacultyCode)</a> @(Model.FacultyUnavailable?"(cần kiểm tra)":"")}else{<span>Chưa phân công</span>}</dd></div>
+<div><dt>Đăng ký chưa xóa / tổng đang lưu</dt><dd>@Model.Enrollments / @Model.AllEnrollments</dd></div><div><dt>Môn phụ thuộc chưa xóa</dt><dd>@Model.Dependents</dd></div>
+<div><dt>Ngày tạo / cập nhật (UTC)</dt><dd>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss") / @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm:ss")??"Chưa cập nhật")</dd></div>
+</dl></section>

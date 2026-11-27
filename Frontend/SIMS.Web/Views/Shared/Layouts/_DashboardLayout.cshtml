@@ -1,0 +1,53 @@
+@using SIMS.Web.Security
+@{
+    var shell = (DashboardShell)ViewData["DashboardShell"]!;
+    var student = shell.Role == DashboardRoutes.Student;
+    var managing = shell.Section != ManagementSection.None;
+    var destination = DashboardRoutes.Destinations.Single(item => item.Role == shell.Role);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <partial name="~/Views/Shared/Layouts/_UiHead.cshtml" />
+    <link rel="stylesheet" href="~/css/layouts/dashboard.css" asp-append-version="true" />
+    @if (managing) { <link rel="stylesheet" href="~/css/features/management.css" asp-append-version="true" /> }
+    @if (student) { <link rel="stylesheet" href="~/css/features/student.css" asp-append-version="true" /> }
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="dashboard-body @(student ? "student-area" : null)" data-dashboard-role="@shell.Role">
+<a class="dashboard-skip" href="#main-content">Đến nội dung chính</a>
+<div class="dashboard-app">
+    <aside class="dashboard-sidebar offcanvas offcanvas-start" tabindex="-1" id="dashboard-sidebar" aria-label="Điều hướng @destination.Label">
+        <div class="sidebar-brand">
+            <a href="@destination.Path" class="brand-link" aria-label="SIMS · Tổng quan @destination.Label"><partial name="~/Views/Shared/Components/_Brand.cshtml" /></a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" aria-label="Đóng menu"></button>
+        </div>
+        <div class="sidebar-workspace">@destination.Label</div>
+        <partial name="~/Views/Shared/Shell/_DashboardNavigation.cshtml" model="shell" />
+        <partial name="~/Views/Shared/Shell/_Account.cshtml" model="shell" />
+    </aside>
+    <div class="dashboard-workspace">
+        <partial name="~/Views/Shared/Shell/_Topbar.cshtml" model="shell" />
+        <main id="main-content" class="dashboard-main" tabindex="-1">
+            <div id="dashboard-loading" class="dashboard-loading" role="status" hidden>Đang tải dữ liệu…</div>
+            <partial name="~/Views/Shared/Components/_Feedback.cshtml" />
+            @RenderBody()
+        </main>
+        <footer class="dashboard-footer">
+            <span>SIMS · @destination.Label</span><span>Thông tin trong phạm vi tài khoản</span>
+            @if (shell.Destinations.Count > 1) { <a href="/Dashboard">Chuyển không gian làm việc</a> }
+        </footer>
+    </div>
+</div>
+<partial name="~/Views/Shared/Layouts/_UiScripts.cshtml" />
+<script src="~/js/shell.js" asp-append-version="true" defer></script>
+<script src="~/js/feedback.js" asp-append-version="true" defer></script>
+@if (ViewData["ManagementForm"] is true) { <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" /> }
+@if (managing)
+{
+    <script src="~/js/features/management.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/academics.js" asp-append-version="true" defer></script>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,7 @@
+@{ ViewData["Title"] = "Không có quyền truy cập"; }
+<section class="public-content status-page">
+    <div class="state-symbol"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></div>
+    <span class="status-code">403</span><h1>Bạn không có quyền truy cập trang này</h1>
+    <p>Vui lòng chọn Dashboard được cấp hoặc liên hệ quản trị viên nếu cần hỗ trợ.</p>
+    <div class="page-actions"><a class="btn btn-primary" href="/Dashboard">Về Dashboard</a><a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Login">Đăng nhập</a></div>
+</section>

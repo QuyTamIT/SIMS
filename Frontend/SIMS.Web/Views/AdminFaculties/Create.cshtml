@@ -1,0 +1,7 @@
+@model CreateFacultyViewModel
+@{ ViewData["Title"]="Thêm giảng viên"; ViewData["ManagementForm"]=true; }
+<section class="dashboard-heading"><div><h1>Thêm hồ sơ giảng viên</h1><p>Tạo hồ sơ và tùy chọn cấp tài khoản Faculty chưa có mật khẩu.</p></div></section>
+<section class="dashboard-panel management-panel management-form-panel"><form method="post" action="/Admin/Faculties/Create" data-management-form>@Html.AntiForgeryToken()
+<partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" /><div class="mb-4"><label asp-for="Code" class="form-label"></label><span class="required-mark"> *</span><input asp-for="Code" required maxlength="64" class="form-control" aria-describedby="code-help code-error" /><span asp-validation-for="Code" id="code-error" class="text-danger"></span><small id="code-help" class="form-text">Mã cố định sau khi tạo và không tái sử dụng mã đã xóa mềm.</small></div>
+<partial name="_Fields" model="Model" /><partial name="~/Views/Shared/Forms/_AccountProvision.cshtml" model="Model.Account" /><div class="management-form-actions"><button type="submit" class="btn btn-primary">Tạo hồ sơ</button><a class="btn btn-outline-secondary" href="@Model.ReturnUrl">Hủy</a></div></form></section>
+@section Scripts { <script src="~/js/features/account-provision.js" asp-append-version="true" defer></script> }

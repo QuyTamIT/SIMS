@@ -1,0 +1,7 @@
+@{var current = Context.Request.Path.Value;}
+<nav class="auth-links" aria-label="Điều hướng tài khoản">
+    <a href="/Account/Login" aria-current="@(current == "/Account/Login" ? "page" : null)">Đăng nhập</a>
+    <a href="/Account/ForgotPassword" aria-current="@(current == "/Account/ForgotPassword" ? "page" : null)">Quên mật khẩu</a>
+    <a href="/Account/Activation" aria-current="@(current == "/Account/Activation" ? "page" : null)">Kích hoạt</a>
+    <a href="/Account/RequestAccess" aria-current="@(current == "/Account/RequestAccess" ? "page" : null)">Yêu cầu tài khoản</a>
+</nav>

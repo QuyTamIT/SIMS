@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><partial name="~/Views/Shared/Layouts/_UiHead.cshtml" /><link rel="stylesheet" href="~/css/features/public.css" asp-append-version="true" />@if(ViewData["Description"] is string description){<meta name="description" content="@description" />}</head>
+<body class="public-layout">
+<a class="dashboard-skip" href="#main-content">Đến nội dung chính</a>
+<partial name="~/Views/Shared/Public/_PublicHeader.cshtml" />
+<main id="main-content" class="public-main" tabindex="-1">@RenderBody()</main>
+<partial name="~/Views/Shared/Public/_PublicFooter.cshtml" />
+<partial name="~/Views/Shared/Layouts/_UiScripts.cshtml" />
+<script src="~/js/header-lantern.js" asp-append-version="true" defer></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

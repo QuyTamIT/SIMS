@@ -1,0 +1,22 @@
+@* Server messages remain readable without JavaScript; the shared script enhances them. *@
+<div class="sims-toast-region" aria-label="Thông báo thao tác">
+    <div data-toast-live role="status" aria-live="polite" aria-atomic="true"></div>
+    <div data-toast-urgent role="alert" aria-live="assertive" aria-atomic="true"></div>
+</div>
+@if (TempData["ManagementSuccess"] is string success)
+{
+    <div class="alert alert-success" data-ui-toast="success">@success</div>
+}
+@if (TempData["WorkflowMessage"] is string message)
+{
+    <div class="alert alert-info" data-ui-toast="info">@message</div>
+}
+<dialog class="sims-confirm" id="sims-confirm" aria-labelledby="sims-confirm-title" aria-describedby="sims-confirm-description">
+    <div class="sims-confirm-symbol"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></div>
+    <h2 id="sims-confirm-title">Xác nhận thao tác</h2>
+    <p id="sims-confirm-description"></p>
+    <div class="sims-confirm-actions">
+        <button type="button" class="btn btn-outline-secondary" data-confirm-cancel autofocus>Quay lại</button>
+        <button type="button" class="btn btn-primary" data-confirm-accept>Tiếp tục</button>
+    </div>
+</dialog>

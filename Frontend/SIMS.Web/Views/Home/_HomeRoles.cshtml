@@ -1,0 +1,139 @@
+<section id="roles" class="home-section home-roles-section" aria-labelledby="roles-title">
+    <div class="public-section-heading">
+        <div>
+            <h2 id="roles-title">Không gian làm việc chuyên biệt theo từng vai trò</h2>
+            <p>SIMS tự động nhận diện danh tính và điều hướng đúng giao diện công việc theo quyền hạn được phân bổ.</p>
+        </div>
+    </div>
+
+    <div class="role-card-grid">
+        <!-- Admin Role Card -->
+        <article class="public-role-card role-card-admin">
+            <div class="role-card-badge-wrap">
+                <span class="role-badge badge-admin">Quản trị &amp; Điều phối</span>
+            </div>
+            <div class="role-card-header">
+                <span class="role-icon-box icon-admin">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
+                </span>
+                <div>
+                    <h3>Quản trị viên</h3>
+                    <small>Administrator</small>
+                </div>
+            </div>
+            <p class="role-description">
+                Giám sát nguồn lực đào tạo toàn trường, phân bổ giảng viên và kiểm soát dữ liệu học vụ tập trung.
+            </p>
+            <ul class="role-capability-list">
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Quản lý hồ sơ Sinh viên, Giảng viên và Khoa</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Phân công giảng viên phụ trách cho từng môn học</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Quản trị tài khoản, phân quyền và mở khóa bảo mật</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Nhập và xuất danh sách qua file Excel / CSV</span>
+                </li>
+            </ul>
+            <div class="role-card-action">
+                <a class="role-action-btn btn-admin" href="/Account/Login">
+                    <span>Đăng nhập phân hệ Quản trị</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+
+        <!-- Faculty Role Card -->
+        <article class="public-role-card role-card-faculty">
+            <div class="role-card-badge-wrap">
+                <span class="role-badge badge-faculty">Giảng dạy &amp; Sổ điểm</span>
+            </div>
+            <div class="role-card-header">
+                <span class="role-icon-box icon-faculty">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
+                </span>
+                <div>
+                    <h3>Giảng viên</h3>
+                    <small>Faculty</small>
+                </div>
+            </div>
+            <p class="role-description">
+                Tập trung vào các môn học được phân công, quản lý sinh viên đăng ký và đánh giá kết quả học tập.
+            </p>
+            <ul class="role-capability-list">
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Theo dõi môn học được phân công trong kỳ hoạt động</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Hàng đợi ưu tiên nhập điểm cho các môn đang chờ</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Sổ điểm tương tác: nhập điểm theo danh sách nhanh</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Lịch sử thay đổi điểm số (Audit Trail) minh bạch</span>
+                </li>
+            </ul>
+            <div class="role-card-action">
+                <a class="role-action-btn btn-faculty" href="/Account/Login">
+                    <span>Đăng nhập phân hệ Giảng viên</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+
+        <!-- Student Role Card -->
+        <article class="public-role-card role-card-student">
+            <div class="role-card-badge-wrap">
+                <span class="role-badge badge-student">Học tập &amp; Tiến độ</span>
+            </div>
+            <div class="role-card-header">
+                <span class="role-icon-box icon-student">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                </span>
+                <div>
+                    <h3>Sinh viên</h3>
+                    <small>Student</small>
+                </div>
+            </div>
+            <p class="role-description">
+                Chủ động theo dõi lộ trình đào tạo cá nhân, đăng ký học phần trực tuyến và tra cứu bảng điểm chính thức.
+            </p>
+            <ul class="role-capability-list">
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Tra cứu hồ sơ cá nhân và số tín chỉ tích lũy</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Đăng ký môn học có kiểm tra điều kiện tiên quyết</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Xem điểm số theo từng môn và trạng thái đánh giá</span>
+                </li>
+                <li>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
+                    <span>Tra cứu GPA học kỳ và CPA chính thức từ hệ thống</span>
+                </li>
+            </ul>
+            <div class="role-card-action">
+                <a class="role-action-btn btn-student" href="/Account/Login">
+                    <span>Đăng nhập phân hệ Sinh viên</span>
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                </a>
+            </div>
+        </article>
+    </div>
+</section>
