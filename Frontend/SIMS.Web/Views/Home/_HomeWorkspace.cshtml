@@ -1,103 +1,263 @@
-<div class="hero-showcase" aria-hidden="true">
+<div class="hero-showcase" data-hero-showcase>
     <div class="showcase-window">
         <!-- Window Chrome Topbar -->
         <div class="showcase-chrome">
-            <div class="showcase-dots">
+            <div class="showcase-dots" aria-hidden="true">
                 <span class="dot dot-close"></span>
                 <span class="dot dot-minimize"></span>
                 <span class="dot dot-maximize"></span>
             </div>
             <div class="showcase-url-pill">
                 <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
-                <span>sims.edu.vn · Không gian làm việc</span>
+                <span data-showcase-url>sims.edu.vn/Faculty/Dashboard</span>
             </div>
-            <div class="showcase-badge">
-                <span class="live-dot"></span>
-                <span>Hệ thống trực tuyến</span>
-            </div>
+            <span class="showcase-demo-badge" title="Số liệu mô phỏng minh họa giao diện, không phải hồ sơ học vụ thật">
+                <span class="demo-dot" aria-hidden="true"></span>
+                <span>Dữ liệu minh họa</span>
+            </span>
         </div>
 
-        <!-- Showcase Body Content -->
+        <!-- Showcase Body -->
         <div class="showcase-body">
-            <!-- Role Tabs Indicator -->
-            <div class="showcase-roles">
-                <div class="showcase-role-pill role-admin">
-                    <span class="role-dot dot-admin"></span>
+            <!-- Interactive Role Preview Tabs (Lucian #416 inspired) -->
+            <div class="showcase-tabs" role="tablist" aria-label="Xem trước giao diện theo vai trò">
+                <span class="showcase-tabs-thumb" aria-hidden="true"></span>
+                <button type="button"
+                        class="showcase-tab"
+                        id="hero-tab-admin"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="hero-panel-admin"
+                        tabindex="-1"
+                        data-role="admin"
+                        data-route="sims.edu.vn/Admin/Dashboard">
+                    <span class="role-dot dot-admin" aria-hidden="true"></span>
                     <span>Quản trị viên</span>
-                </div>
-                <div class="showcase-role-pill role-faculty is-active">
-                    <span class="role-dot dot-faculty"></span>
+                </button>
+                <button type="button"
+                        class="showcase-tab"
+                        id="hero-tab-faculty"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="hero-panel-faculty"
+                        tabindex="0"
+                        data-role="faculty"
+                        data-route="sims.edu.vn/Faculty/Dashboard">
+                    <span class="role-dot dot-faculty" aria-hidden="true"></span>
                     <span>Giảng viên</span>
-                </div>
-                <div class="showcase-role-pill role-student">
-                    <span class="role-dot dot-student"></span>
+                </button>
+                <button type="button"
+                        class="showcase-tab"
+                        id="hero-tab-student"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="hero-panel-student"
+                        tabindex="-1"
+                        data-role="student"
+                        data-route="sims.edu.vn/Student/Dashboard">
+                    <span class="role-dot dot-student" aria-hidden="true"></span>
                     <span>Sinh viên</span>
-                </div>
+                </button>
             </div>
 
-            <!-- Preview Card 1: Live Interactive Gradebook Snippet -->
-            <div class="showcase-card showcase-gradebook-card">
-                <div class="showcase-card-header">
-                    <div class="showcase-card-title">
-                        <span class="showcase-icon-box">
-                            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
-                        </span>
-                        <div>
-                            <strong>Sổ điểm học phần · CS102</strong>
-                            <small>Học kỳ 1 · Lớp chuyên ngành K21</small>
+            <!-- Role Preview Panels -->
+            <div class="showcase-panels">
+                <!-- Admin Preview Panel -->
+                <div class="showcase-panel" id="hero-panel-admin" role="tabpanel" aria-labelledby="hero-tab-admin" tabindex="0">
+                    <div class="showcase-card">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-title">
+                                <span class="showcase-icon-box is-admin">
+                                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
+                                </span>
+                                <div>
+                                    <strong>Điều phối học kỳ · HK1 2026–2027</strong>
+                                    <small>Tổng quan phân bổ khoa &amp; giảng dạy</small>
+                                </div>
+                            </div>
+                            <span class="showcase-status-badge is-orange">3 chờ phân công</span>
                         </div>
-                    </div>
-                    <span class="showcase-status-badge">Đang cập nhật</span>
-                </div>
 
-                <!-- Simulated Table Row Preview -->
-                <div class="showcase-table-snippet">
-                    <div class="snippet-row snippet-header">
-                        <span>Sinh viên</span>
-                        <span>Mã SV</span>
-                        <span class="text-center">Điểm số</span>
-                        <span class="text-end">Đánh giá</span>
-                    </div>
-                    <div class="snippet-row">
-                        <div class="snippet-student">
-                            <span class="snippet-avatar">NV</span>
-                            <div>
-                                <strong>Nguyễn Văn An</strong>
-                                <small>Khoa CNTT</small>
+                        <div class="showcase-kpi-row">
+                            <div class="showcase-kpi-item">
+                                <span>Sinh viên</span>
+                                <strong>1.248</strong>
+                            </div>
+                            <div class="showcase-kpi-item">
+                                <span>Môn đang mở</span>
+                                <strong>64</strong>
+                            </div>
+                            <div class="showcase-kpi-item is-accent">
+                                <span>Cần xử lý</span>
+                                <strong>3</strong>
                             </div>
                         </div>
-                        <span class="snippet-code">SV202401</span>
-                        <span class="snippet-score">8.5</span>
-                        <span class="snippet-eval pass">Đạt</span>
-                    </div>
-                    <div class="snippet-row">
-                        <div class="snippet-student">
-                            <span class="snippet-avatar avatar-blue">TH</span>
-                            <div>
-                                <strong>Trần Thị Hằng</strong>
-                                <small>Khoa CNTT</small>
+
+                        <div class="showcase-mini-list">
+                            <div class="mini-list-row">
+                                <div>
+                                    <strong>Công nghệ Thông tin</strong>
+                                    <small>18 giảng viên · 26 môn học</small>
+                                </div>
+                                <span class="snippet-eval pass">Đủ phân công</span>
+                            </div>
+                            <div class="mini-list-row">
+                                <div>
+                                    <strong>Quản trị Kinh doanh</strong>
+                                    <small>14 giảng viên · 19 môn học</small>
+                                </div>
+                                <span class="snippet-eval warn">Cần gán 3 môn</span>
                             </div>
                         </div>
-                        <span class="snippet-code">SV202402</span>
-                        <span class="snippet-score">9.0</span>
-                        <span class="snippet-eval pass">Đạt</span>
                     </div>
-                </div>
-            </div>
 
-            <!-- Preview Card 2: Metrics Split Snippet -->
-            <div class="showcase-mini-grid">
-                <div class="showcase-mini-stat">
-                    <span class="mini-stat-label">Tiến độ nhập điểm kỳ</span>
-                    <div class="mini-stat-value">94.8%</div>
-                    <div class="mini-stat-bar">
-                        <div class="mini-stat-fill" style="width: 94.8%;"></div>
+                    <div class="showcase-mini-grid">
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">Nhập / xuất danh sách</span>
+                            <div class="mini-stat-value">Excel &amp; CSV</div>
+                            <span class="mini-stat-sub">Đối soát hợp lệ trước khi lưu</span>
+                        </div>
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">Quản trị truy cập</span>
+                            <div class="mini-stat-value">Tài khoản &amp; Hồ sơ</div>
+                            <span class="mini-stat-sub">Cấp quyền, mở khóa, tạo liên kết</span>
+                        </div>
                     </div>
                 </div>
-                <div class="showcase-mini-stat">
-                    <span class="mini-stat-label">Bảo mật danh tính</span>
-                    <div class="mini-stat-value">ASP.NET Identity</div>
-                    <span class="mini-stat-sub">Phân quyền máy chủ nghiêm ngặt</span>
+
+                <!-- Faculty Preview Panel (Default Active) -->
+                <div class="showcase-panel is-on" id="hero-panel-faculty" role="tabpanel" aria-labelledby="hero-tab-faculty" tabindex="0">
+                    <div class="showcase-card showcase-gradebook-card">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-title">
+                                <span class="showcase-icon-box">
+                                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                                </span>
+                                <div>
+                                    <strong>Sổ điểm học phần · CS102</strong>
+                                    <small>Học kỳ 1 · 42 sinh viên đăng ký</small>
+                                </div>
+                            </div>
+                            <span class="showcase-status-badge">Đang cập nhật</span>
+                        </div>
+
+                        <div class="showcase-table-snippet">
+                            <div class="snippet-row snippet-header">
+                                <span>Sinh viên</span>
+                                <span class="snippet-col-code">Mã SV</span>
+                                <span class="text-center">Điểm</span>
+                                <span class="text-end">Trạng thái</span>
+                            </div>
+                            <div class="snippet-row">
+                                <div class="snippet-student">
+                                    <span class="snippet-avatar">NV</span>
+                                    <div>
+                                        <strong>Nguyễn Văn An</strong>
+                                        <small>Khoa CNTT</small>
+                                    </div>
+                                </div>
+                                <span class="snippet-code">SV202401</span>
+                                <span class="snippet-score">8.5</span>
+                                <span class="snippet-eval pass">Đạt</span>
+                            </div>
+                            <div class="snippet-row">
+                                <div class="snippet-student">
+                                    <span class="snippet-avatar avatar-blue">TH</span>
+                                    <div>
+                                        <strong>Trần Thị Hằng</strong>
+                                        <small>Khoa CNTT</small>
+                                    </div>
+                                </div>
+                                <span class="snippet-code">SV202402</span>
+                                <span class="snippet-score">9.0</span>
+                                <span class="snippet-eval pass">Đạt</span>
+                            </div>
+                            <div class="snippet-row">
+                                <div class="snippet-student">
+                                    <span class="snippet-avatar avatar-orange">LM</span>
+                                    <div>
+                                        <strong>Lê Minh Quân</strong>
+                                        <small>Khoa CNTT</small>
+                                    </div>
+                                </div>
+                                <span class="snippet-code">SV202403</span>
+                                <span class="snippet-score is-pending">—</span>
+                                <span class="snippet-eval warn">Chờ nhập</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-mini-grid">
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">Tiến độ nhập điểm kỳ</span>
+                            <div class="mini-stat-value">94.8%</div>
+                            <div class="mini-stat-bar">
+                                <div class="mini-stat-fill progress-95"></div>
+                            </div>
+                        </div>
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">Hàng đợi ưu tiên</span>
+                            <div class="mini-stat-value">2 học phần</div>
+                            <span class="mini-stat-sub">Nhập nhanh theo danh sách &amp; lưu vết</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Preview Panel -->
+                <div class="showcase-panel" id="hero-panel-student" role="tabpanel" aria-labelledby="hero-tab-student" tabindex="0">
+                    <div class="showcase-card">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-title">
+                                <span class="showcase-icon-box is-student">
+                                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("credits")' />
+                                </span>
+                                <div>
+                                    <strong>Lộ trình học tập · SV202418</strong>
+                                    <small>Ngành Kỹ thuật Phần mềm · HK1</small>
+                                </div>
+                            </div>
+                            <span class="showcase-status-badge is-student">Đang học</span>
+                        </div>
+
+                        <div class="showcase-mini-list">
+                            <div class="mini-list-row">
+                                <div>
+                                    <strong>CS201 · Cấu trúc dữ liệu</strong>
+                                    <small>3 tín chỉ · Điểm công nhận: 8.8</small>
+                                </div>
+                                <span class="snippet-eval pass">Đạt</span>
+                            </div>
+                            <div class="mini-list-row">
+                                <div>
+                                    <strong>CS304 · Hệ cơ sở dữ liệu</strong>
+                                    <small>3 tín chỉ · Đã mở đăng ký kỳ này</small>
+                                </div>
+                                <span class="snippet-eval pass">Đủ tiên quyết</span>
+                            </div>
+                            <div class="mini-list-row">
+                                <div>
+                                    <strong>CS401 · Đồ án chuyên ngành</strong>
+                                    <small>4 tín chỉ · Yêu cầu hoàn tất CS304</small>
+                                </div>
+                                <span class="snippet-eval warn">Chờ điều kiện</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-mini-grid">
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">GPA tích lũy (minh họa)</span>
+                            <div class="mini-stat-value">3.62 / 4.0</div>
+                            <span class="mini-stat-sub">Chỉ hiển thị điểm đã xác nhận</span>
+                        </div>
+                        <div class="showcase-mini-stat">
+                            <span class="mini-stat-label">Tín chỉ hoàn thành</span>
+                            <div class="mini-stat-value">86 / 120</div>
+                            <div class="mini-stat-bar">
+                                <div class="mini-stat-fill progress-72"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -105,12 +265,8 @@
         <!-- Showcase Footer -->
         <div class="showcase-footer">
             <span class="showcase-footer-item">
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
-                Kiểm soát đồng thời lạc quan
-            </span>
-            <span class="showcase-footer-item">
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
-                Audit Trail minh bạch
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' />
+                <span>Dữ liệu mẫu minh họa · Hồ sơ thật chỉ hiển thị sau khi đăng nhập</span>
             </span>
         </div>
     </div>

@@ -17,7 +17,7 @@
                     <span asp-validation-for="Email" id="email-error" class="field-error"></span>
                 </div>
                 <div class="login-field login-password-field">
-                    <div class="auth-field-heading"><label asp-for="Password" class="form-label"></label><a href="/Account/ForgotPassword">Quên mật khẩu?</a></div>
+                    <label asp-for="Password" class="form-label"></label>
                     <div class="password-control">
                         <input asp-for="Password" class="form-control" value="" autocomplete="current-password" maxlength="1024" required aria-describedby="password-error" aria-invalid="@(ViewData.ModelState[nameof(Model.Password)]?.Errors.Count > 0 ? "true" : null)" />
                         <button type="button" class="password-toggle" data-password-toggle aria-controls="Password" aria-pressed="false" aria-label="Hiện mật khẩu">
@@ -28,7 +28,10 @@
                             <span data-password-toggle-label>Hiện</span>
                         </button>
                     </div>
-                    <span asp-validation-for="Password" id="password-error" class="field-error"></span>
+                    <div class="login-password-help">
+                        <span asp-validation-for="Password" id="password-error" class="field-error"></span>
+                        <a href="/Account/ForgotPassword">Quên mật khẩu?</a>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary login-submit">
                     <span class="login-submit-ready">Đăng nhập</span><span class="login-submit-pending">Đang xác thực…</span>
@@ -36,6 +39,9 @@
                 </button>
                 <p class="form-submit-status visually-hidden" role="status" hidden>Đang xác thực tài khoản…</p>
             </form>
+            <environment include="Development">
+                <partial name="_QuickLogin" />
+            </environment>
             <div class="login-support">
                 <p>Chưa có tài khoản? <a href="/Account/RequestAccess">Hướng dẫn truy cập</a></p>
                 <p>Lần đầu sử dụng? <a href="/Account/Activation">Thiết lập tài khoản</a></p>
@@ -44,4 +50,9 @@
         </div>
     </section>
 </div>
-@section Scripts { <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" /> }
+@section Scripts {
+    <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" />
+    <environment include="Development">
+        <script src="~/js/features/quick-login.js" asp-append-version="true" defer></script>
+    </environment>
+}

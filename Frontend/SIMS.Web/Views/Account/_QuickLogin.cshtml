@@ -1,0 +1,27 @@
+@* Segmented selection adapted from Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 *@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var roles = new[] { ("Administrator", "Admin", "shield"), ("Faculty", "Giảng viên", "courses"), ("Student", "Sinh viên", "credits") };
+    var configured = Configuration.GetSection("DevelopmentQuickLogin:Accounts").GetChildren().ToArray();
+    var choices = from role in roles
+                  let entry = configured.FirstOrDefault(account => account["Role"] == role.Item1)
+                  where !string.IsNullOrWhiteSpace(entry?["Email"]) && !string.IsNullOrWhiteSpace(entry?["Password"])
+                  select new { Role = role.Item1, Label = role.Item2, Icon = role.Item3, Email = entry!["Email"], Password = entry["Password"] };
+}
+@if (choices.Any())
+{
+    <fieldset class="login-quick" data-quick-login hidden>
+        <legend>Tài khoản thử nghiệm</legend>
+        <div class="login-quick-options">
+            @foreach (var choice in choices)
+            {
+                <label class="login-quick-option">
+                    <input type="radio" class="visually-hidden" name="quick-login-role" value="@choice.Role"
+                           data-email="@choice.Email" data-password="@choice.Password" />
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model="choice.Icon" />
+                    <span>@choice.Label</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+}

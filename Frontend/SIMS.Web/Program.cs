@@ -5,6 +5,18 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Optional local demo credentials. Environment variables and normal .NET configuration take precedence.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.Sources.Insert(0, new Microsoft.Extensions.Configuration.Json.JsonConfigurationSource
+    {
+        FileProvider = builder.Environment.ContentRootFileProvider,
+        Path = "QuickLogin.Development.user",
+        Optional = true,
+        ReloadOnChange = true
+    });
+}
+
 // Add services to the container.
 SqlConnectionPolicy.Validate(builder.Configuration, builder.Environment);
 builder.Services.AddControllersWithViews();

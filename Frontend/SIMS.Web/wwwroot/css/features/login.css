@@ -50,8 +50,8 @@
 .login-field .form-control:focus { box-shadow: 0 0 0 4px var(--sims-tint); }
 .login-field .form-control.input-validation-error { border-style: dashed; border-color: var(--sims-text); background-color: var(--sims-hover); }
 .login-field .field-error { font-size: .75rem; line-height: 1.7; }
-.login-field .auth-field-heading { gap: .5rem; }
-.login-field .auth-field-heading a { font-size: .75rem; line-height: 1.5; }
+.login-password-help { display: flex; align-items: baseline; gap: .5rem; margin-top: .375rem; }
+.login-password-help a { flex: none; margin-inline-start: auto; font-size: .75rem; line-height: 1.5; }
 .login-field .password-control .form-control { padding-right: 6rem; }
 .login-field .password-toggle { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; color: var(--sims-muted); transition: background-color 180ms var(--sims-ease), color 180ms var(--sims-ease); }
 .login-field .password-toggle:hover, .login-field .password-toggle[aria-pressed="true"] { color: var(--sims-primary); background: var(--sims-tint); }
@@ -68,6 +68,16 @@
 .login-form[aria-busy="true"] .login-submit { cursor: wait; opacity: .8; }
 .login-form .login-alert.validation-summary-errors { margin-bottom: 1.5rem; padding: 1rem; background: var(--sims-hover); border: 1px dashed var(--sims-input-border); font-weight: 400; }
 .login-form .login-alert li + li { margin-top: .5rem; }
+/* Development account selector, scoped to the login form panel. */
+.login-quick { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+.login-quick[hidden] { display: none; }
+.login-quick legend { float: none; width: auto; margin: 0 0 .5rem; color: var(--sims-muted); font-size: .75rem; font-weight: 600; }
+.login-quick-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: .25rem; padding: .25rem; background: var(--sims-panel); border: 1px solid var(--sims-border); border-radius: var(--sims-radius); }
+.login-quick-option { position: relative; display: flex; align-items: center; justify-content: center; gap: .375rem; padding: .375rem .125rem; min-height: 2.25rem; margin: 0; border: 1px solid transparent; border-radius: calc(var(--sims-radius) - 3px); color: var(--sims-muted); font-size: .75rem; font-weight: 600; cursor: pointer; }
+.login-quick-option .dashboard-icon { width: .9375rem; height: .9375rem; flex: none; }
+.login-quick-option:hover { color: var(--sims-text); background: var(--sims-hover); }
+.login-quick-option:has(:checked) { color: var(--sims-primary); background: var(--sims-surface); border-color: var(--sims-primary); }
+.login-quick-option:has(:focus-visible) { outline: 2px solid var(--sims-primary); outline-offset: 1px; }
 .login-support { margin-top: 1.5rem; color: var(--sims-muted); font-size: .75rem; line-height: 1.8; }
 .login-support p { margin: 0; }
 .login-support p + p { margin-top: .5rem; }

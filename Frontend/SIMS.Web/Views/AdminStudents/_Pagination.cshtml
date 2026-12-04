@@ -1,0 +1,21 @@
+@* Lucian UX/UI Prompt #449 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#449 *@
+@model ManagementPagination
+@if (Model.Pages > 1)
+{
+    var start = Math.Max(2, Math.Min(Model.Number - 1, Model.Pages - 3));
+    var end = Math.Min(Model.Pages - 1, start + 2);
+    var middle = Enumerable.Range(start, Math.Max(0, end - start + 1));
+    var numbers = new[] { 1 }.Concat(middle).Append(Model.Pages);
+    var previous = 0;
+    <nav class="as-pages" aria-label="@Model.Label">
+        @if (Model.Number > 1) { <a href="@Model.Link(Model.Number - 1)" rel="prev" aria-label="Trang trước">Trước</a> }
+        @foreach (var number in numbers)
+        {
+            if (number - previous > 1) { <span aria-hidden="true">…</span> }
+            if (number == Model.Number) { <span class="as-current" aria-current="page" aria-label="Trang @number">@number</span> }
+            else { <a href="@Model.Link(number)" aria-label="Trang @number">@number</a> }
+            previous = number;
+        }
+        @if (Model.Number < Model.Pages) { <a href="@Model.Link(Model.Number + 1)" rel="next" aria-label="Trang sau">Sau</a> }
+    </nav>
+}

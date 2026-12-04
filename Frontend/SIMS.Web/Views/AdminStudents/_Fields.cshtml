@@ -1,9 +1,58 @@
 @model StudentFormFields
 <input asp-for="ReturnUrl" type="hidden" />
-<div class="management-form-grid"><div><label asp-for="DateOfBirth" class="form-label"></label><span class="required-mark"> *</span><input asp-for="DateOfBirth" asp-format="{0:yyyy-MM-dd}" class="form-control" required aria-describedby="birth-error" /><span id="birth-error" asp-validation-for="DateOfBirth" class="text-danger"></span></div>
-<div><label asp-for="EnrollmentDate" class="form-label"></label><span class="required-mark"> *</span><input asp-for="EnrollmentDate" asp-format="{0:yyyy-MM-dd}" class="form-control" required aria-describedby="enrollment-error" /><span id="enrollment-error" asp-validation-for="EnrollmentDate" class="text-danger"></span></div>
-<div class="span-two"><label asp-for="Address" class="form-label"></label><span class="required-mark"> *</span><textarea asp-for="Address" class="form-control" rows="3" required maxlength="@(Model.LegacyAddress ? null : "1000")" aria-describedby="address-help address-error"></textarea><span id="address-error" asp-validation-for="Address" class="text-danger"></span><small id="address-help" class="form-text">Địa chỉ mới tối đa 1000 ký tự. Giá trị cũ dài hơn được giữ nguyên nếu không thay đổi.</small></div>
-<div class="span-two"><label asp-for="DepartmentId" class="form-label"></label><span class="required-mark"> *</span><select asp-for="DepartmentId" class="form-select" required aria-describedby="department-error"><option value="">Chọn khoa</option>
-@foreach(var department in Model.Departments.Where(item => !item.IsDeleted || item.Id == Model.DepartmentId)){<option value="@department.Id">@department.Name @(department.IsDeleted ? "(đã xóa; chỉ được giữ nguyên)" : "")</option>}
-</select><span id="department-error" asp-validation-for="DepartmentId" class="text-danger"></span></div></div>
-<partial name="~/Views/Shared/Forms/_AccountLink.cshtml" model='@(new AccountLinkViewModel(Model.UserId, Model.HasLinkedAccount, Model.LinkedAccount, "Student", "/Admin/Students/Accounts"))' />
+<fieldset class="as-group">
+    <legend>Thông tin học vụ</legend>
+    <div class="as-grid">
+        <div>
+            @if (Model is CreateStudentViewModel)
+            {
+                <label for="Code">Mã sinh viên</label>
+                @Html.TextBox("Code", null, new { @class = "form-control", required = "required", maxlength = 64, data_val = "true", data_val_required = "Vui lòng nhập mã sinh viên.", aria_describedby = "code-help code-error" })
+                <span id="code-error">@Html.ValidationMessage("Code", null, new { @class = "text-danger" })</span>
+                <small id="code-help">Mã cố định sau khi tạo hồ sơ.</small>
+            }
+            else
+            {
+                <label for="student-code">Mã sinh viên</label>
+                <input id="student-code" class="form-control" value="@ViewData["StudentCode"]" readonly />
+            }
+        </div>
+        <div>
+            <label asp-for="EnrollmentDate"></label>
+            <div class="as-date-input">
+                <input asp-for="EnrollmentDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required aria-describedby="enrollment-error" />
+            </div>
+            <span id="enrollment-error" asp-validation-for="EnrollmentDate" class="text-danger"></span>
+        </div>
+        <div class="as-wide">
+            <label asp-for="DepartmentId"></label>
+            <select asp-for="DepartmentId" class="form-select" required aria-describedby="department-error">
+                <option value="">Chọn khoa</option>
+                @foreach (var department in Model.Departments.Where(item => !item.IsDeleted || item.Id == Model.DepartmentId))
+                {
+                    <option value="@department.Id">@department.Name @(department.IsDeleted ? "(đã xóa, chỉ có thể giữ nguyên)" : "")</option>
+                }
+            </select>
+            <span id="department-error" asp-validation-for="DepartmentId" class="text-danger"></span>
+        </div>
+    </div>
+</fieldset>
+<fieldset class="as-group">
+    <legend>Thông tin cá nhân</legend>
+    <div class="as-grid">
+        <div>
+            <label asp-for="DateOfBirth"></label>
+            <div class="as-date-input">
+                <input asp-for="DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required aria-describedby="birth-error" />
+            </div>
+            <span id="birth-error" asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        <div class="as-wide">
+            <label asp-for="Address"></label>
+            <textarea asp-for="Address" class="form-control" rows="2" required maxlength="@(Model.LegacyAddress ? null : "1000")" aria-describedby="address-error address-help"></textarea>
+            <span id="address-error" asp-validation-for="Address" class="text-danger"></span>
+            <small id="address-help">@(Model.LegacyAddress ? "Bạn có thể giữ địa chỉ hiện tại. Địa chỉ mới tối đa 1.000 ký tự." : "Tối đa 1.000 ký tự.")</small>
+        </div>
+    </div>
+</fieldset>
+<partial name="_AccountFields" model="Model" />

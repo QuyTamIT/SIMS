@@ -1,101 +1,124 @@
-<section id="features" class="home-section home-features-section" aria-labelledby="features-title">
-    <div class="public-section-heading">
-        <div>
-            <h2 id="features-title">Công nghệ hiện đại phục vụ quản lý đào tạo</h2>
-            <p>Kiến trúc Clean Architecture kết hợp các giải pháp nghiệp vụ giáo dục chuẩn xác, an toàn và dễ sử dụng.</p>
+<section id="features" class="home-section home-connected-section" aria-labelledby="features-title">
+    <div class="connected-header">
+        <div class="public-section-heading">
+            <div>
+                <h2 id="features-title">Không gian học vụ kết nối ba chiều</h2>
+                <p>Chọn một quy trình nghiệp vụ để xem cách quản trị viên, giảng viên và sinh viên phối hợp trên cùng dữ liệu học kỳ.</p>
+            </div>
+        </div>
+
+        <div class="workflow-switcher" role="tablist" aria-label="Quy trình phối hợp học vụ">
+            <button type="button"
+                    class="workflow-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-workflow="assign">
+                Phân công &amp; Mở môn
+            </button>
+            <button type="button"
+                    class="workflow-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-workflow="grading">
+                Đăng ký &amp; Sổ điểm
+            </button>
+            <button type="button"
+                    class="workflow-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-workflow="access">
+                Cấp &amp; Kích hoạt tài khoản
+            </button>
         </div>
     </div>
 
-    <!-- Asymmetrical Bento Grid -->
-    <div class="features-bento-grid">
-        <!-- Bento 1: Hero Feature (Interactive Gradebook) - Large (2 Columns) -->
-        <article class="bento-card bento-hero-gradebook">
-            <div class="bento-badge-row">
-                <span class="bento-pill">Sổ điểm thông minh</span>
-                <span class="bento-sub-pill">Real-time Save State</span>
-            </div>
-            <div class="bento-content">
-                <div class="bento-icon-box">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
-                </div>
-                <h3>Sổ điểm tương tác &amp; Kiểm soát đồng thời</h3>
-                <p>
-                    Nhập điểm theo danh sách thời gian thực cho tối đa 50 sinh viên với phím tắt điều hướng nhanh, tự động phát hiện thay đổi chưa lưu (dirty tracking), thanh lưu nổi (floating save bar) và lưu vết kiểm toán (Audit Trail) chi tiết từng lần cập nhật.
-                </p>
-                <div class="bento-mini-preview">
-                    <div class="bento-tag">
-                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
-                        <span>Phím tắt Enter / Mũi tên</span>
+    <div class="connected-stage" data-connected-stage data-active-workflow="grading">
+        <!-- SVG Animated Beam Layer (drawn dynamically via ResizeObserver in home.js) -->
+        <svg class="connected-beams" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="beam-grad-emerald" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#27865a" stop-opacity="0" />
+                    <stop offset="45%" stop-color="#5dbd8b" stop-opacity="0.95" />
+                    <stop offset="85%" stop-color="#155a37" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#27865a" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="beam-grad-orange" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#d97706" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#ffb24e" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+                </linearGradient>
+            </defs>
+            <g class="beam-tracks"></g>
+            <g class="beam-pulses"></g>
+        </svg>
+
+        <div class="connected-nodes">
+            <!-- Node 1: Administrator -->
+            <article class="workspace-node node-admin" data-beam-node="admin">
+                <div class="node-head">
+                    <span class="node-icon is-admin">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
+                    </span>
+                    <div>
+                        <h3>Quản trị viên</h3>
+                        <small>Điều phối &amp; Kiểm soát</small>
                     </div>
-                    <div class="bento-tag">
-                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
-                        <span>Xác nhận Modal #sims-confirm</span>
+                </div>
+                <p class="node-step-copy" data-node-copy="admin">
+                    Mở học kỳ hoạt động, duyệt phân công giảng viên và giám sát tỷ lệ hoàn tất điểm toàn trường.
+                </p>
+                <span class="node-flow-pill" data-node-pill="admin">Bước 3 · Công nhận &amp; báo cáo</span>
+            </article>
+
+            <!-- Center Hub: SIMS Core -->
+            <div class="workspace-hub" data-beam-node="hub" aria-label="Trung tâm điều phối học vụ SIMS">
+                <div class="hub-ring">
+                    <svg class="hub-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor" />
+                        <path d="m8 14 10-5 10 5-10 5-10-5Zm4 3v7c4 3 8 3 12 0v-7M28 15v9" stroke="var(--brand-mark-ink, white)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <strong>Cổng học vụ SIMS</strong>
+                <span class="hub-rule-badge" data-hub-rule>Kiểm tra tiên quyết &amp; phạm vi quyền</span>
+            </div>
+
+            <!-- Node 2: Faculty -->
+            <article class="workspace-node node-faculty" data-beam-node="faculty">
+                <div class="node-head">
+                    <span class="node-icon is-faculty">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
+                    </span>
+                    <div>
+                        <h3>Giảng viên</h3>
+                        <small>Giảng dạy &amp; Đánh giá</small>
                     </div>
-                    <div class="bento-tag">
-                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
-                        <span>Xem trước kết quả Đạt / Không đạt</span>
+                </div>
+                <p class="node-step-copy" data-node-copy="faculty">
+                    Tiếp nhận danh sách sinh viên đăng ký môn phụ trách, nhập điểm hàng loạt hoặc cập nhật từng trường hợp.
+                </p>
+                <span class="node-flow-pill" data-node-pill="faculty">Bước 2 · Nhập sổ điểm</span>
+            </article>
+
+            <!-- Node 3: Student -->
+            <article class="workspace-node node-student" data-beam-node="student">
+                <div class="node-head">
+                    <span class="node-icon is-student">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("credits")' />
+                    </span>
+                    <div>
+                        <h3>Sinh viên</h3>
+                        <small>Đăng ký &amp; Theo dõi</small>
                     </div>
                 </div>
-            </div>
-        </article>
-
-        <!-- Bento 2: Course Registration & Prerequisites (1 Column) -->
-        <article class="bento-card bento-card-prereq">
-            <div class="bento-badge-row">
-                <span class="bento-pill">Đào tạo chuẩn mực</span>
-            </div>
-            <div class="bento-content">
-                <div class="bento-icon-box">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("register")' />
-                </div>
-                <h3>Đăng ký môn &amp; Kiểm tra tiên quyết</h3>
-                <p>
-                    Bảo đảm sinh viên chỉ đăng ký khi đã hoàn thành môn tiên quyết, quản lý khối lượng tín chỉ và học kỳ hoạt động chặt chẽ.
+                <p class="node-step-copy" data-node-copy="student">
+                    Đăng ký học phần hợp lệ trong học kỳ đang mở và nhận kết quả điểm cùng GPA ngay khi được cập nhật.
                 </p>
-                <div class="bento-feature-highlight">
-                    <span class="highlight-check"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /></span>
-                    <span>Tự động chặn đăng ký sai lộ trình đào tạo</span>
-                </div>
-            </div>
-        </article>
+                <span class="node-flow-pill" data-node-pill="student">Bước 1 · Đăng ký môn học</span>
+            </article>
+        </div>
 
-        <!-- Bento 3: Resource Allocation & Department Visualizer (1 Column) -->
-        <article class="bento-card">
-            <div class="bento-content">
-                <div class="bento-icon-box">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
-                </div>
-                <h3>Phân bổ nguồn lực &amp; Thống kê khoa</h3>
-                <p>
-                    Biểu đồ cột trực quan so sánh tương quan Sinh viên - Giảng viên - Môn học giữa các khoa đào tạo toàn trường.
-                </p>
-            </div>
-        </article>
-
-        <!-- Bento 4: Identity & Security Governance (1 Column) -->
-        <article class="bento-card">
-            <div class="bento-content">
-                <div class="bento-icon-box">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
-                </div>
-                <h3>Bảo mật danh tính &amp; Quản trị Identity</h3>
-                <p>
-                    Khóa/mở khóa tài khoản an toàn, liên kết hồ sơ thực tế, thiết lập mật khẩu một lần qua token riêng biệt.
-                </p>
-            </div>
-        </article>
-
-        <!-- Bento 5: Import/Export Excel & CSV (1 Column) -->
-        <article class="bento-card">
-            <div class="bento-content">
-                <div class="bento-icon-box">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
-                </div>
-                <h3>Nhập / Xuất Excel &amp; CSV an toàn</h3>
-                <p>
-                    Kiểm tra đối soát dữ liệu (preflight validation), xem trước và xác nhận trước khi lưu vào cơ sở dữ liệu.
-                </p>
-            </div>
-        </article>
+        <div class="connected-caption" aria-live="polite" data-workflow-summary>
+            Luồng <strong>Đăng ký &amp; Sổ điểm</strong>: Sinh viên đăng ký môn hợp lệ → Giảng viên chấm điểm trong học kỳ → Quản trị viên theo dõi tổng hợp &amp; xuất báo cáo.
+        </div>
     </div>
 </section>

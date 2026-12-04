@@ -1,29 +1,123 @@
 @model StudentDetails
-@{ ViewData["Title"] = "Hồ sơ sinh viên"; var row = Model.Profile; var summary = Model.Summary; var back = (string)ViewData["ReturnUrl"]!;
-string AcademicLink(int enroll, int result) => StudentLinks.Screen(row.Id, "", back) + "&enrollmentPage=" + enroll + "&resultPage=" + result;
+@{
+    var row = Model.Profile;
+    var person = Model.Summary;
+    var back = (string)ViewData["ReturnUrl"]!;
+    ViewData["Title"] = "Hồ sơ sinh viên";
+    var enrollmentCount = Model.AllEnrollments > Model.Enrollments.Total
+        ? $"{Model.Enrollments.Total} hiện hành trong {Model.AllEnrollments} đăng ký"
+        : $"{Model.Enrollments.Total} đăng ký hiện hành";
+    string AcademicLink(int enroll, int result) => StudentLinks.Screen(row.Id, "", back) + "&enrollmentPage=" + enroll + "&resultPage=" + result;
 }
-<section class="dashboard-heading"><div><h1>@row.Code</h1><p>@(string.IsNullOrWhiteSpace(summary.Name) ? "Chưa có họ tên · Chưa liên kết tài khoản khả dụng" : summary.Name)</p></div>
-<div class="management-actions"><a class="btn btn-outline-secondary" href="@back">Danh sách</a><a class="btn btn-primary" href="@StudentLinks.Screen(row.Id, row.IsDeleted ? "Restore" : "Edit", back)">@(row.IsDeleted ? "Khôi phục" : "Sửa hồ sơ")</a>
-@if(!row.IsDeleted){<a class="btn btn-outline-danger" href="@StudentLinks.Screen(row.Id, "Delete", back)">Xóa mềm</a>}</div></section>
-@if(row.UserId==null&&!row.IsDeleted&&!summary.DepartmentDeleted){<div class="dashboard-notice"><div><strong>Hồ sơ chưa có tài khoản</strong><p>Cấp tài khoản Student bằng email thực, hoặc sửa hồ sơ để liên kết Identity đã có.</p></div><a class="btn btn-primary" href="/Admin/Accounts/Create?role=Student&amp;profileId=@row.Id">Cấp tài khoản</a></div>}
-<section class="dashboard-panel management-panel"><h2>Thông tin hồ sơ</h2><dl class="management-facts">
-<div><dt>Mã sinh viên</dt><dd>@row.Code</dd></div><div><dt>Ngày sinh</dt><dd>@DashboardDisplay.Date(row.DateOfBirth)</dd></div><div><dt>Địa chỉ</dt><dd class="management-address">@row.Address</dd></div>
-<div><dt>Ngày nhập học</dt><dd>@DashboardDisplay.Date(row.EnrollmentDate)</dd></div><div><dt>Khoa</dt><dd>@summary.Department @(summary.DepartmentDeleted ? "(không khả dụng)" : "")</dd></div><div><dt>Trạng thái</dt><dd>@(row.IsDeleted ? "Đã xóa mềm" : "Chưa xóa")</dd></div>
-<div><dt>Ngày tạo (UTC)</dt><dd>@row.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</dd></div><div><dt>Cập nhật (UTC)</dt><dd>@(row.UpdatedAt?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa cập nhật")</dd></div></dl></section>
-<section class="dashboard-panel management-panel"><h2>Tài khoản liên kết</h2>
-@if (row.UserId is null) { <p>Chưa liên kết tài khoản. Hồ sơ chưa có họ tên và email từ Identity.</p> }
-else { <dl class="management-facts"><div><dt>Họ tên</dt><dd>@(summary.Name ?? "Tài khoản không khả dụng")</dd></div><div><dt>Email</dt><dd>@(summary.Email ?? "Chưa có email")</dd></div><div><dt>Trạng thái tài khoản</dt><dd>@(summary.AccountActive ? "Đang hoạt động" : "Không khả dụng / vô hiệu hóa")</dd></div></dl>
-@if(!summary.StudentRole || summary.LinkedProfiles > 1 || !summary.AccountActive) { <div class="alert alert-warning">Cần kiểm tra liên kết: tài khoản có thể bị vô hiệu hóa, thiếu role Student hoặc được dùng bởi nhiều hồ sơ. Module này không tự sửa Identity.</div> } }
-</section>
-<section class="dashboard-panel management-panel"><h2>Đăng ký học · Chỉ đọc</h2><p>@Model.Enrollments.Total bản ghi chưa xóa · @Model.AllEnrollments bản ghi được lưu trong database.</p>
-@if(Model.Enrollments.Rows.Count == 0){<div class="inline-empty">Chưa có đăng ký học phù hợp.</div>}
-else {<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Đăng ký của đúng hồ sơ này; không sửa học vụ tại đây.</caption><thead><tr><th scope="col">Môn học</th><th scope="col">Học kỳ</th><th scope="col">Ngày đăng ký</th><th scope="col">Điểm lưu</th></tr></thead><tbody>
-@foreach(var item in Model.Enrollments.Rows){<tr><td>@item.Course @if(item.RelatedUnavailable){<small class="d-block">Danh mục liên quan không khả dụng</small>}</td><td>@item.Semester</td><td>@DashboardDisplay.Date(item.EnrollmentDate)</td><td>@DashboardDisplay.Score(item.Grade)</td></tr>}</tbody></table></div>}
-<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Enrollments.Number, Model.Enrollments.Pages, page => AcademicLink(page, Model.Results.Number), "Trang đăng ký học"))' />
-</section>
-<section class="dashboard-panel management-panel"><h2>Kết quả học tập · Chỉ đọc</h2><p>GPA/CPA là giá trị đã lưu, chưa tính toán lại. @Model.AllResults bản ghi được bảo toàn.</p>
-@if(Model.Results.Rows.Count == 0){<div class="inline-empty">Chưa có kết quả học tập phù hợp.</div>}
-else {<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Kết quả hiện có; giữ các dòng lịch sử, không chọn một giá trị tổng hợp tùy ý.</caption><thead><tr><th scope="col">Học kỳ</th><th scope="col">GPA lưu</th><th scope="col">CPA lưu</th><th scope="col">Trạng thái lưu</th></tr></thead><tbody>
-@foreach(var item in Model.Results.Rows){<tr><td>@item.Semester @if(item.RelatedUnavailable){<small class="d-block">Học kỳ không khả dụng</small>}</td><td>@DashboardDisplay.Score(item.GPA)</td><td>@DashboardDisplay.Score(item.CPA)</td><td>@item.Status</td></tr>}</tbody></table></div>}
-<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Results.Number, Model.Results.Pages, page => AcademicLink(Model.Enrollments.Number, page), "Trang kết quả học tập"))' />
-</section>
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/admin-students.css" asp-append-version="true" />
+}
+<div class="admin-students">
+    <a href="@back" class="as-back"><span aria-hidden="true">←</span> Danh sách sinh viên</a>
+    <header class="as-heading as-person">
+        <div class="as-person-heading">
+            <span class="as-mark"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /></span>
+            <div>
+                <h1>@(string.IsNullOrWhiteSpace(person.Name) ? row.Code : person.Name)</h1>
+                <p>@row.Code · @person.Department @if (row.IsDeleted) { <span class="as-deleted">Đã xóa</span> }</p>
+            </div>
+        </div>
+        <div class="as-actions">
+            @if (row.IsDeleted)
+            {
+                <a class="btn btn-primary" href="@StudentLinks.Screen(row.Id, "Restore", back)"><partial name="_ActionIcon" model='@("restore")' />Khôi phục</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="@StudentLinks.Screen(row.Id, "Edit", back)"><partial name="_ActionIcon" model='@("pencil")' />Sửa hồ sơ</a>
+                <a class="btn btn-outline-danger" href="@StudentLinks.Screen(row.Id, "Delete", back)"><partial name="_ActionIcon" model='@("trash")' />Xóa</a>
+            }
+        </div>
+    </header>
+    <div class="as-panel as-profile-grid">
+        <section>
+            <h2>Thông tin sinh viên</h2>
+            <dl class="as-facts">
+                <div><dt>Ngày sinh</dt><dd>@DashboardDisplay.Date(row.DateOfBirth)</dd></div>
+                <div><dt>Ngày nhập học</dt><dd>@DashboardDisplay.Date(row.EnrollmentDate)</dd></div>
+                <div><dt>Khoa</dt><dd>@person.Department @(person.DepartmentDeleted ? "(không khả dụng)" : "")</dd></div>
+                <div><dt>Địa chỉ</dt><dd class="as-address">@row.Address</dd></div>
+            </dl>
+            @if (row.CreatedAt != default || row.UpdatedAt.HasValue)
+            {
+                <details class="as-disclosure"><summary>Lịch sử cập nhật hồ sơ</summary>
+                    <dl class="as-facts">
+                        @if (row.CreatedAt != default) { <div><dt>Ngày tạo (UTC)</dt><dd>@row.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd></div> }
+                        @if (row.UpdatedAt.HasValue) { <div><dt>Cập nhật gần nhất (UTC)</dt><dd>@row.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd></div> }
+                    </dl>
+                </details>
+            }
+        </section>
+        <section>
+            <h2>Tài khoản liên kết</h2>
+            @if (row.UserId is null)
+            {
+                <p class="as-help">Hồ sơ chưa có tài khoản đăng nhập.</p>
+                @if (!row.IsDeleted && !person.DepartmentDeleted)
+                {
+                    <a href="/Admin/Accounts/Create?role=Student&amp;profileId=@row.Id" class="btn btn-outline-secondary">Cấp tài khoản</a>
+                }
+            }
+            else
+            {
+                <dl class="as-facts">
+                    <div class="as-wide"><dt>Email</dt><dd>@(person.Email ?? "Chưa có email")</dd></div>
+                    <div class="as-wide"><dt>Trạng thái tài khoản</dt><dd>@(person.AccountActive ? "Đang hoạt động" : "Không khả dụng")</dd></div>
+                </dl>
+                @if (!person.StudentRole || person.LinkedProfiles > 1 || !person.AccountActive)
+                {
+                    <p class="as-warning">Ghi nhận liên kết cần kiểm tra. Hãy xác minh trạng thái tài khoản, quyền sinh viên và hồ sơ được liên kết.</p>
+                }
+            }
+        </section>
+    </div>
+    <section class="as-panel as-history">
+        <div class="as-list-title"><h2>Đăng ký học <span>@enrollmentCount</span></h2></div>
+        @if (Model.Enrollments.Rows.Count == 0)
+        {
+            <p class="as-history-empty">Chưa có đăng ký học hiện hành.</p>
+        }
+        else
+        {
+            <div class="as-scroll" tabindex="0" role="region" aria-label="Đăng ký học của sinh viên">
+                <table class="as-table"><caption class="visually-hidden">Danh sách đăng ký học</caption>
+                    <thead><tr><th scope="col">Môn học</th><th scope="col">Học kỳ</th><th scope="col">Ngày đăng ký</th><th scope="col">Điểm</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Enrollments.Rows)
+                    {
+                        <tr><th scope="row">@item.Course @if (item.RelatedUnavailable) { <small>Danh mục không khả dụng</small> }</th><td>@item.Semester</td><td>@DashboardDisplay.Date(item.EnrollmentDate)</td><td>@DashboardDisplay.Score(item.Grade)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pagination" model='@(new ManagementPagination(Model.Enrollments.Number, Model.Enrollments.Pages, page => AcademicLink(page, Model.Results.Number), "Trang đăng ký học"))' />
+    </section>
+    <section class="as-panel as-history">
+        <div class="as-list-title"><h2>Kết quả học tập <span>@Model.AllResults kết quả</span></h2></div>
+        @if (Model.Results.Rows.Count == 0)
+        {
+            <p class="as-history-empty">Chưa có kết quả học tập.</p>
+        }
+        else
+        {
+            <div class="as-scroll" tabindex="0" role="region" aria-label="Kết quả học tập của sinh viên">
+                <table class="as-table"><caption class="visually-hidden">Điểm trung bình và trạng thái theo học kỳ</caption>
+                    <thead><tr><th scope="col">Học kỳ</th><th scope="col">GPA</th><th scope="col">CPA</th><th scope="col">Trạng thái</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Results.Rows)
+                    {
+                        <tr><th scope="row">@item.Semester @if (item.RelatedUnavailable) { <small>Học kỳ không khả dụng</small> }</th><td>@DashboardDisplay.Score(item.GPA)</td><td>@DashboardDisplay.Score(item.CPA)</td><td>@item.Status</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pagination" model='@(new ManagementPagination(Model.Results.Number, Model.Results.Pages, page => AcademicLink(Model.Enrollments.Number, page), "Trang kết quả học tập"))' />
+    </section>
+</div>
