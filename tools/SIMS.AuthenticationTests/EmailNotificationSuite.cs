@@ -587,6 +587,73 @@ internal static class EmailNotificationSuite
             }))).StatusCode == HttpStatusCode.Forbidden, "Student invoked Admin ResendActivation endpoint!");
         });
 
+        await Check("Overlapping rejection retries submit only one message to the transport", async app =>
+        {
+            var sender = new PausedSender();
+            app.ExtraServices = s => s.AddSingleton<IEmailSender>(sender);
+            var id = Guid.NewGuid();
+            async Task<EmailDispatchResult> Send()
+            {
+                using var scope = app.Services.CreateScope();
+                return await scope.ServiceProvider.GetRequiredService<IAccountNotificationService>()
+                    .SendAccountRejectedEmailAsync(app.Store.User.Id, "Admin", id, "retry@example.invalid",
+                        "Test Recipient", "Student", "S-01", "Fixture reason", "https://portal.sims.test", isManualRetry: true);
+            }
+            var first = Send();
+            try
+            {
+                await sender.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                var other = await Send().WaitAsync(TimeSpan.FromSeconds(5));
+                Expect(sender.Calls == 1 && other.Outcome != EmailDispatchOutcome.Sent, "Second retry reached the transport.");
+            }
+            finally
+            {
+                sender.Resume.TrySetResult();
+                await first;
+            }
+            Expect((await first).Outcome == EmailDispatchOutcome.Sent && (await Send()).Outcome == EmailDispatchOutcome.DuplicateSuppressed,
+                "Accepted delivery was not retained.");
+        });
+
+        await Check("Concurrent activation resend leaves the first email token usable", async app =>
+        {
+            app.RealIdentity = true;
+            app.Store.Roles.Clear();
+            app.Store.Roles.Add("Administrator");
+            var sender = new PausedSender();
+            app.ExtraServices = s => s.AddSingleton<IEmailSender>(sender);
+            string userId;
+            using (var scope = app.Services.CreateScope())
+            {
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+                var user = new AppUser { UserName = "resend@example.invalid", Email = "resend@example.invalid",
+                    FirstName = "Test", LastName = "Recipient", IsActive = true };
+                Expect((await users.CreateAsync(user)).Succeeded && (await users.AddToRoleAsync(user, "Student")).Succeeded, "Fixture creation failed.");
+                userId = user.Id;
+            }
+            async Task<EmailDispatchResult> Resend()
+            {
+                using var scope = app.Services.CreateScope();
+                return await scope.ServiceProvider.GetRequiredService<IAccountNotificationService>()
+                    .ResendActivationEmailAsync(app.Store.User.Id, userId, null, "https://portal.sims.test");
+            }
+            var first = Resend();
+            try
+            {
+                await sender.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                Expect((await Resend()).Outcome == EmailDispatchOutcome.CooldownActive && sender.Calls == 1,
+                    "Concurrent resend was not suppressed.");
+            }
+            finally { sender.Resume.TrySetResult(); await first; }
+            var issued = await first;
+            Expect(issued.Outcome == EmailDispatchOutcome.Sent, "First resend failed.");
+            var encoded = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri("https://portal.sims.test" +
+                issued.FallbackRelativeLink).Fragment[1..])["token"].ToString();
+            using var verify = app.Services.CreateScope();
+            Expect(await verify.ServiceProvider.GetRequiredService<IAccountManagement>().SetFirstPasswordAsync(userId, encoded, app.Store.Password),
+                "The second resend revoked the link already being delivered.");
+        });
+
         await Check("A history write failure after transport acceptance is reported without resending", async app =>
         {
             var database = $"EmailHistoryFailure-{Guid.NewGuid():N}";
@@ -663,6 +730,23 @@ internal static class EmailNotificationSuite
             }, "Production", SecuritySuite.TrustedConnection);
         }
         return await Complete("email-notification-offline");
+    }
+
+    private sealed class PausedSender : IEmailSender
+    {
+        public string ProviderName => "Test";
+        public int Calls;
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource Resume = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public async Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken ct)
+        {
+            if (Interlocked.Increment(ref Calls) == 1)
+            {
+                Started.TrySetResult();
+                await Resume.Task.WaitAsync(ct);
+            }
+            return EmailSendResult.Sent(ProviderName);
+        }
     }
 
     private static TestApplication CreateSmtpApp(int smtpPort) => new()

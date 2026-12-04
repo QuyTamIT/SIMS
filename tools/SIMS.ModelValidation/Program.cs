@@ -17,6 +17,11 @@ var schemaPath = args.Length == 1
     ? Path.GetFullPath(args[0])
     : Path.GetFullPath("database/references/DatabaseScript.sql");
 var sql = File.ReadAllText(schemaPath);
+if (args.Length == 0)
+    sql += Environment.NewLine + File.ReadAllText("database/references/AccountWorkflowUpgrade.sql");
+// EF wraps filtered indexes in dynamic SQL when generating an idempotent script.
+sql = Regex.Replace(sql, @"EXEC\(N'(?<ddl>CREATE (?:UNIQUE )?INDEX (?:[^']|'')+)'\);",
+    match => match.Groups["ddl"].Value.Replace("''", "'") + ";");
 var configuration = new ConfigurationBuilder().AddInMemoryCollection(
     new Dictionary<string, string?>
     {

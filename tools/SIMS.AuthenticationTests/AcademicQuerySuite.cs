@@ -56,13 +56,16 @@ internal static class AcademicQuerySuite
                 var path = faculty ? "/Faculty/Courses" : "/Student/Courses"; var html = await client.GetStringAsync(path); Expect(!html.Contains("OWN-1") && !html.Contains("FOREIGN"), "Ambiguous profile HTML leaked courses.");
                 Expect((await client.GetAsync(path + "?Page=bad")).StatusCode == HttpStatusCode.BadRequest, "Malformed portal query accepted.");
             });
-        await Check("Roster pagination preserves duplicate enrollment records without grades", async app =>
+        await Check("Roster pagination preserves enrollment grades and returns untracked rows", async app =>
         {
             using var client = await AcademicPortalSuite.Portal(app, "Faculty"); using var scope = app.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(); var portal = scope.ServiceProvider.GetRequiredService<IAcademicPortalQueries>(); var id = db.Courses.First(c => c.Code == "OWN-1").Id; var term = db.Semesters.First(s => s.IsActive && !s.IsDeleted).Id;
             for (var i = 0; i < 25; i++) db.Enrollments.Add(new Enrollment { Id = Guid.NewGuid(), StudentId = app.Data.StudentId, CourseId = id, SemesterId = term, Grade = 9 }); db.SaveChanges(); db.ChangeTracker.Clear();
             var first = (await portal.GetRosterAsync(app.Store.User.Id, id, new(PageSize: 10)))!; var second = (await portal.GetRosterAsync(app.Store.User.Id, id, new(Page: 2, PageSize: 10)))!;
             Expect(first.Students.Total == 27 && first.Students.Rows.Count == 10 && !first.Students.Rows.Select(r => r.EnrollmentId).Intersect(second.Students.Rows.Select(r => r.EnrollmentId)).Any(), "Roster deduplicated records or paging unstable.");
-            Expect(typeof(RosterStudent).GetProperty("Grade") == null && db.ChangeTracker.Entries().Count() == 0, "Roster exposed grade or tracked entities.");
+            var expectedGrades = await db.Enrollments.AsNoTracking().Where(e => e.CourseId == id && e.SemesterId == term)
+                .ToDictionaryAsync(e => e.Id, e => e.Grade);
+            Expect(first.Students.Rows.Concat(second.Students.Rows).All(r => expectedGrades.TryGetValue(r.EnrollmentId, out var grade) && grade == r.Grade)
+                && !db.ChangeTracker.Entries().Any(), "Roster grade differs from its scoped enrollment or the query tracked entities.");
         });
         foreach (var faculty in new[] { true, false })
             await Check("Portal unavailable Department and missing profile cannot fall back: " + faculty, async app =>

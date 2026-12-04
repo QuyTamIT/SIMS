@@ -19,7 +19,12 @@ internal static class AcademicPortalSuite
             var html = await Html(client, "/Faculty/Courses"); Expect(html.Contains("OWN-1") && !html.Contains("FOREIGN") && !html.Contains("DELETED"), "Faculty list scope failed.");
             var own = db.Courses.First(c => c.Code == "OWN-1").Id; var other = db.Courses.First(c => c.Code == "FOREIGN").Id; var active = db.Semesters.First(s => s.IsActive && !s.IsDeleted).Id;
             html = await client.GetStringAsync($"/Faculty/Courses/{own}/Students?SemesterId={active}");
-            Expect(html.Contains("SELF-STUDENT") && html.Contains("OTHER-STUDENT") && !html.Contains("Past fixture term") && !html.Contains("7.5"), "Roster omitted authorized students or leaked past grades.");
+            Expect(html.Contains("SELF-STUDENT") && html.Contains("OTHER-STUDENT") && !html.Contains("Past fixture term"), "Roster omitted authorized students or included an inactive semester.");
+            var roster = await scope.ServiceProvider.GetRequiredService<IAcademicPortalQueries>().GetRosterAsync(app.Store.User.Id, own, new(SemesterId: active));
+            Expect(roster != null && roster.Students.Rows.Count == 2 &&
+                roster.Students.Rows.Single(r => r.Code == "SELF-STUDENT").Grade == 7.5 &&
+                roster.Students.Rows.Single(r => r.Code == "OTHER-STUDENT").Grade == 6,
+                "Roster must expose only the assigned course grades for the selected active term.");
             Expect((await client.GetAsync($"/Faculty/Courses/{other}/Students")).StatusCode == HttpStatusCode.NotFound, "Faculty read another teacher's roster.");
             var past = db.Semesters.First(s => !s.IsActive && !s.IsDeleted).Id;
             Expect((await client.GetAsync($"/Faculty/Courses/{own}/Students?SemesterId={past}")).StatusCode == HttpStatusCode.NotFound, "Historical roster access broadened without history schema.");

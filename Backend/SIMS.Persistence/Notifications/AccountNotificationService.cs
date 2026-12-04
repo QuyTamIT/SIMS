@@ -119,6 +119,9 @@ public sealed class AccountNotificationService(
         CancellationToken ct = default)
     {
         var idempotencyKey = $"access-reject:{accessRequestId}";
+        await using var lease = await NotificationDispatchLock.TryAcquireAsync(db, idempotencyKey, ct);
+        if (lease == null)
+            return new(EmailDispatchOutcome.DuplicateSuppressed, "Một lượt gửi thông báo cho yêu cầu này đang được xử lý. Hãy tải lại lịch sử gửi.");
         // Earlier successful manual retries have no idempotency key.
         if (await db.EmailDeliveries.AsNoTracking().AnyAsync(e => !e.IsDeleted &&
                 e.AccessRequestId == accessRequestId && e.NotificationKind == EmailNotificationKind.AccountRequestRejected &&
@@ -278,6 +281,9 @@ public sealed class AccountNotificationService(
         }
 
         var normalizedEmail = (user.NormalizedEmail ?? user.Email.Trim().ToUpperInvariant());
+        await using var lease = await NotificationDispatchLock.TryAcquireAsync(db, $"activation:{user.Id}", ct);
+        if (lease == null)
+            return new(EmailDispatchOutcome.CooldownActive, "Email kích hoạt đang được xử lý. Vui lòng tải lại lịch sử gửi.");
         var throttle = await CheckResendThrottleAsync(
             normalizedEmail,
             user.Id,

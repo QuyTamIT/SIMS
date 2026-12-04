@@ -83,12 +83,16 @@ public sealed class PasswordRecoveryService(
             .Select(u => u.Id)
             .FirstOrDefaultAsync(ct);
 
-        var now = DateTime.UtcNow;
-        var existingPending = await db.PasswordResetRequests
+        // Under Serializable, reserve the row or empty key range before incrementing or inserting.
+        var requests = db.Database.IsSqlServer()
+            ? db.PasswordResetRequests.FromSqlRaw("SELECT * FROM [dbo].[PasswordResetRequests] WITH (UPDLOCK)")
+            : db.PasswordResetRequests.AsQueryable();
+        var existingPending = await requests
             .SingleOrDefaultAsync(r => !r.IsDeleted &&
                                        r.Status == PasswordResetRequestStatus.Pending &&
                                        r.NormalizedEmail == normalizedEmail, ct);
 
+        var now = DateTime.UtcNow;
         if (existingPending != null)
         {
             // Deduplicate silently so anonymous callers cannot enumerate whether a pending request or email exists.

@@ -11,6 +11,7 @@ using SIMS.Application.Notifications;
 using SIMS.Domain.Entities;
 using SIMS.Persistence.Common;
 using SIMS.Persistence.Identity;
+using SIMS.Persistence.Notifications;
 
 namespace SIMS.Persistence.Accounts;
 
@@ -131,7 +132,11 @@ public sealed class AccountAccessRequestService(
 
         await using var tx = await transactions.BeginAsync(ct);
 
-        var duplicatePending = await db.AccountAccessRequests.AsNoTracking().AnyAsync(
+        // Reserve the matching key range before a concurrent submitter can also read it as empty.
+        var requests = db.Database.IsSqlServer()
+            ? db.AccountAccessRequests.FromSqlRaw("SELECT * FROM [dbo].[AccountAccessRequests] WITH (UPDLOCK)")
+            : db.AccountAccessRequests.AsQueryable();
+        var duplicatePending = await requests.AsNoTracking().AnyAsync(
             r => !r.IsDeleted &&
                  r.Status == AccountAccessRequestStatus.Pending &&
                  (r.NormalizedEmail == normalizedEmail ||
@@ -553,6 +558,12 @@ public sealed class AccountAccessRequestService(
                 : $"{verification.MatchedDepartmentCode} · {verification.MatchedDepartmentName}";
 
         EmailDispatchResult? emailResult = null;
+        // A just-approved account is already visible to another Admin. Keep the first issue
+        // and send together so that a resend cannot replace its stamp while SMTP is in flight.
+        await using var activationLease = await NotificationDispatchLock.TryAcquireAsync(db, $"activation:{created.UserId}", ct);
+        if (activationLease == null || await db.EmailDeliveries.AsNoTracking().AnyAsync(e =>
+                !e.IsDeleted && e.TargetUserId == created.UserId && e.NotificationKind == EmailNotificationKind.ActivationResend, ct))
+            return new(AcademicOutcome.Saved, Message: "Đã phê duyệt tài khoản. Vui lòng xem lượt cấp lại liên kết kích hoạt trong lịch sử gửi.", CreatedUserId: created.UserId);
         var createdUser = await users.FindByIdAsync(created.UserId);
         if (createdUser != null)
         {

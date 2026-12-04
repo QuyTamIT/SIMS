@@ -13,8 +13,8 @@ namespace SIMS.Persistence.Notifications;
 
 public sealed class SmtpAndDevelopmentEmailSender(
     IOptions<EmailOptions> optionsAccessor,
-    IHostEnvironment environment,
-    ILogger<SmtpAndDevelopmentEmailSender> logger) : IEmailSender
+    ILogger<SmtpAndDevelopmentEmailSender> logger,
+    IHostEnvironment? environment = null) : IEmailSender
 {
     private readonly EmailOptions _options = optionsAccessor.Value;
 
@@ -44,7 +44,7 @@ public sealed class SmtpAndDevelopmentEmailSender(
                 "Cấu hình Email:Provider không hợp lệ.");
         }
 
-        if ((isMock || isPickup) && !environment.IsDevelopment())
+        if ((isMock || isPickup) && environment?.IsDevelopment() != true)
         {
             return EmailSendResult.Failed(
                 provider,
@@ -93,7 +93,7 @@ public sealed class SmtpAndDevelopmentEmailSender(
         {
             try
             {
-                var pickupDir = ResolvePickupDirectory(_options.PickupDirectory, environment.ContentRootPath);
+                var pickupDir = ResolvePickupDirectory(_options.PickupDirectory, environment!.ContentRootPath);
                 Directory.CreateDirectory(pickupDir);
                 using var pickupClient = new SmtpClient
                 {

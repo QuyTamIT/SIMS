@@ -14,6 +14,8 @@
             id.value = valid ? userId : "";
             token.value = valid ? setupToken : "";
             history.replaceState(null, "", location.pathname);
+            document.querySelector("[data-password-complete]")?.setAttribute("hidden", "");
+            document.querySelector("[data-password-entry]")?.removeAttribute("hidden");
         }
         if (form && missing && id && token) {
             const ready = id.value.length > 0 && token.value.length > 0;

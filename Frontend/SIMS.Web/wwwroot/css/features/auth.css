@@ -1,4 +1,13 @@
 /* Authentication and support pages share one quiet, task-focused frame. */
+@media (max-width: 991.98px) {
+    .auth-layout .public-header-inner { flex-wrap: wrap; gap: .5rem 1rem; }
+    .auth-layout .public-explore { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; }
+    .auth-layout .public-actions { flex-wrap: wrap; gap: .5rem; }
+}
+@media (max-width: 575.98px) {
+    .auth-layout .public-account .account-navigation { flex-wrap: wrap; gap: .5rem; }
+    .auth-layout .public-explore a { padding: .3rem .4rem; font-size: .75rem; }
+}
 .auth-layout { background: var(--sims-bg); min-height: 100dvh; display: flex; flex-direction: column; }
 .auth-main { flex: 1; display: grid; place-items: center; padding: 3rem 1.5rem; }
 .auth-frame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); width: 100%; max-width: 64rem; border: 1px solid var(--sims-border); border-radius: var(--sims-radius); overflow: hidden; background: var(--sims-surface); }

@@ -7,6 +7,8 @@
     font-display: swap;
 }
 
+.adm-acc-surface .table-responsive { position: relative; }
+
 .adm-acc-surface {
     --adm-radius: 12px;
     --adm-card-bg: var(--sims-surface);
@@ -289,6 +291,7 @@
 
 .adm-review-title h1 {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 1.625rem;
     font-weight: 600;
     letter-spacing: -0.025em;
@@ -541,6 +544,8 @@
 
 .adm-audit-head {
     display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     justify-content: space-between;
     gap: 8px;
     font-weight: 600;
