@@ -1,4 +1,4 @@
-@model (string ActiveTab, int PendingCount)
+@model (string ActiveTab, int PendingAccessCount, int PendingResetCount)
 <nav class="adm-tabs-wrap" aria-label="Phân hệ quản lý tài khoản">
     <div class="adm-tabs" role="tablist">
         <a class="adm-tab @(Model.ActiveTab == "accounts" ? "is-active" : null)"
@@ -12,7 +12,14 @@
            aria-current="@(Model.ActiveTab == "requests" ? "page" : null)">
             <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
             <span>Yêu cầu cấp tài khoản</span>
-            <span class="adm-tab-badge @(Model.PendingCount == 0 ? "is-zero" : null)" aria-label="@Model.PendingCount yêu cầu chờ duyệt">@Model.PendingCount</span>
+            <span class="adm-tab-badge @(Model.PendingAccessCount == 0 ? "is-zero" : null)" aria-label="@Model.PendingAccessCount yêu cầu cấp tài khoản chờ duyệt">@Model.PendingAccessCount</span>
+        </a>
+        <a class="adm-tab @(Model.ActiveTab == "password-resets" ? "is-active" : null)"
+           href="/Admin/Accounts/PasswordRequests"
+           aria-current="@(Model.ActiveTab == "password-resets" ? "page" : null)">
+            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("help")' />
+            <span>Khôi phục mật khẩu</span>
+            <span class="adm-tab-badge @(Model.PendingResetCount == 0 ? "is-zero" : null)" aria-label="@Model.PendingResetCount yêu cầu khôi phục mật khẩu chờ duyệt">@Model.PendingResetCount</span>
         </a>
     </div>
 </nav>

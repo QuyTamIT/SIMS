@@ -1,9 +1,14 @@
+@using SIMS.Application.Accounts
+@using SIMS.Web.Models.Accounts
 @using SIMS.Web.Security
+@inject AccountPasswordPolicy PasswordPolicy
 @{
     var shell = (DashboardShell)ViewData["DashboardShell"]!;
     var prefix = shell.Role == DashboardRoutes.Administrator ? "/Admin" : "/" + shell.Role;
+    var settingsReturnUrl = prefix + "/Settings";
+    ViewData["ManagementForm"] = true;
 }
-<section class="dashboard-heading"><div><h1>Cài đặt tài khoản</h1><p>Điều chỉnh giao diện và quản lý phiên đăng nhập của bạn.</p></div></section>
+<section class="dashboard-heading"><div><h1>Cài đặt tài khoản</h1><p>Điều chỉnh giao diện, đổi mật khẩu và quản lý phiên đăng nhập của bạn.</p></div></section>
 <div class="sims-settings">
     <section class="dashboard-panel" aria-labelledby="appearance-settings-title">
         <div class="panel-heading"><h2 id="appearance-settings-title">Giao diện</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("monitor")' /></div>
@@ -13,9 +18,50 @@
         <div class="panel-heading"><h2 id="account-settings-title">Tài khoản của bạn</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /></div>
         <div class="sims-setting-row"><div><h3>@shell.Name</h3><p>@(shell.Email ?? "Chưa có email")</p><small>Liên hệ quản trị viên nếu cần cập nhật thông tin tài khoản.</small></div><a class="btn btn-outline-secondary" href="@prefix/Profile">Xem hồ sơ</a></div>
     </section>
+    <section id="change-password-section" class="dashboard-panel pwd-settings-card" aria-labelledby="change-password-title">
+        <div class="panel-heading"><h2 id="change-password-title">Đổi mật khẩu</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></div>
+        <div class="pwd-settings-body">
+            <p class="pwd-settings-intro">
+                Nhập mật khẩu hiện tại để thiết lập mật khẩu mới (@PasswordPolicy.MinimumLength–@PasswordPolicy.MaximumLength ký tự).
+                @(PasswordPolicy.RequireComplexity ? "Yêu cầu chữ hoa, chữ thường, số và ký tự đặc biệt." : "")
+                Đổi mật khẩu thành công sẽ tự động vô hiệu hóa các phiên đăng nhập cũ trên thiết bị khác.
+            </p>
+            <partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+            <form method="post" action="/Account/ChangePassword" data-ui-form data-change-password-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ReturnUrl" value="@settingsReturnUrl" />
+                <div class="pwd-settings-grid">
+                    <div class="pwd-settings-full">
+                        <label class="form-label" for="ChangeCurrentPassword">Mật khẩu hiện tại</label>
+                        <div class="password-control">
+                            <input id="ChangeCurrentPassword" name="CurrentPassword" type="password" class="form-control" autocomplete="current-password" maxlength="128" required />
+                            <button type="button" class="password-toggle" data-password-toggle aria-controls="ChangeCurrentPassword" aria-pressed="false" aria-label="Hiện mật khẩu hiện tại">Hiện</button>
+                        </div>
+                        <span class="text-danger small">@Html.ValidationMessage("CurrentPassword")</span>
+                    </div>
+                    <div>
+                        <label class="form-label" for="ChangeNewPassword">Mật khẩu mới</label>
+                        <div class="password-control">
+                            <input id="ChangeNewPassword" name="NewPassword" type="password" class="form-control" autocomplete="new-password" minlength="@PasswordPolicy.MinimumLength" maxlength="@PasswordPolicy.MaximumLength" required />
+                            <button type="button" class="password-toggle" data-password-toggle aria-controls="ChangeNewPassword" aria-pressed="false" aria-label="Hiện mật khẩu mới">Hiện</button>
+                        </div>
+                        <span class="text-danger small">@Html.ValidationMessage("NewPassword")</span>
+                    </div>
+                    <div>
+                        <label class="form-label" for="ChangeConfirmPassword">Xác nhận mật khẩu mới</label>
+                        <input id="ChangeConfirmPassword" name="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" minlength="@PasswordPolicy.MinimumLength" maxlength="@PasswordPolicy.MaximumLength" required />
+                        <span class="text-danger small">@Html.ValidationMessage("ConfirmPassword")</span>
+                    </div>
+                </div>
+                <div class="pwd-settings-actions">
+                    <button type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </section>
     <section class="dashboard-panel" aria-labelledby="security-settings-title">
         <div class="panel-heading"><h2 id="security-settings-title">Đăng nhập và bảo mật</h2><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></div>
-        <div class="sims-setting-row"><div><h3>Hỗ trợ mật khẩu</h3><p>Liên hệ quản trị viên khi cần đặt lại mật khẩu.</p></div><a class="btn btn-outline-secondary" href="/Account/ForgotPassword">Xem hướng dẫn</a></div>
+        <div class="sims-setting-row"><div><h3>Hỗ trợ khôi phục mật khẩu</h3><p>Gửi yêu cầu đặt lại mật khẩu tới quản trị viên nếu bạn quên mật khẩu.</p></div><a class="btn btn-outline-secondary" href="/Account/ForgotPassword">Mở biểu mẫu</a></div>
         <div class="sims-setting-row"><div><h3>Đăng xuất</h3><p>Kết thúc phiên đăng nhập trên trình duyệt này.</p></div><form asp-controller="Account" asp-action="Logout" method="post" data-dashboard-submit><button class="btn btn-outline-secondary" type="submit"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("logout")' />Đăng xuất</button></form></div>
     </section>
 </div>

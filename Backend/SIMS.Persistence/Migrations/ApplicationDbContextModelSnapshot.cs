@@ -606,6 +606,130 @@ namespace SIMS.Persistence.Migrations
                     b.ToTable("Departments", (string)null);
                 });
 
+            modelBuilder.Entity("SIMS.Domain.Entities.EmailDeliveryLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("Id");
+
+                    b.Property<Guid?>("AccessRequestId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("AccessRequestId");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("AttemptNumber");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("ExternalMessageId")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("ExternalMessageId");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("FailureCode");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("FailureReason");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasColumnName("IdempotencyKey");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<string>("NormalizedRecipientEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("NormalizedRecipientEmail");
+
+                    b.Property<int>("NotificationKind")
+                        .HasColumnType("int")
+                        .HasColumnName("NotificationKind");
+
+                    b.Property<Guid?>("PasswordResetRequestId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PasswordResetRequestId");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("Provider");
+
+                    b.Property<string>("RecipientEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("RecipientEmail");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("SentAt");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("Status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("Subject");
+
+                    b.Property<string>("TargetUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("TargetUserId");
+
+                    b.Property<string>("TriggeredByDisplay")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("TriggeredByDisplay");
+
+                    b.Property<string>("TriggeredByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("TriggeredByUserId");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("UpdatedAt");
+
+                    b.HasKey("Id")
+                        .HasName("PK_EmailDeliveries");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_EmailDeliveries_IdempotencyKey_Sent")
+                        .HasFilter("[IdempotencyKey] IS NOT NULL AND [Status] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex("AccessRequestId", "CreatedAt")
+                        .HasDatabaseName("IX_EmailDeliveries_AccessRequestId_CreatedAt");
+
+                    b.HasIndex("PasswordResetRequestId", "CreatedAt")
+                        .HasDatabaseName("IX_EmailDeliveries_PasswordResetRequestId_CreatedAt");
+
+                    b.HasIndex("TargetUserId", "CreatedAt")
+                        .HasDatabaseName("IX_EmailDeliveries_TargetUserId_CreatedAt");
+
+                    b.HasIndex("NormalizedRecipientEmail", "NotificationKind", "CreatedAt")
+                        .HasDatabaseName("IX_EmailDeliveries_Recipient_Kind_CreatedAt");
+
+                    b.ToTable("EmailDeliveries", (string)null);
+                });
+
             modelBuilder.Entity("SIMS.Domain.Entities.Enrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -713,6 +837,187 @@ namespace SIMS.Persistence.Migrations
                         .HasDatabaseName("IX_Faculties_UserId");
 
                     b.ToTable("Faculties", (string)null);
+                });
+
+            modelBuilder.Entity("SIMS.Domain.Entities.PasswordResetRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("AcademicCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("AcademicCode");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("Email");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTime>("LastSubmittedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("LastSubmittedAt");
+
+                    b.Property<string>("MatchedUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("MatchedUserId");
+
+                    b.Property<string>("NormalizedAcademicCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("NormalizedAcademicCode");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("NormalizedEmail");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("Note");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("RejectionReason");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ReviewedAt");
+
+                    b.Property<string>("ReviewedByDisplay")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("ReviewedByDisplay");
+
+                    b.Property<string>("ReviewedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("ReviewedByUserId");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("Status");
+
+                    b.Property<int>("SubmissionCount")
+                        .HasColumnType("int")
+                        .HasColumnName("SubmissionCount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("UpdatedAt");
+
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("int")
+                        .HasColumnName("VerificationStatus");
+
+                    b.Property<string>("VerificationSummary")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("VerificationSummary");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("VerifiedAt");
+
+                    b.Property<string>("VerifiedByDisplay")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("VerifiedByDisplay");
+
+                    b.Property<string>("VerifiedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("VerifiedByUserId");
+
+                    b.HasKey("Id")
+                        .HasName("PK_PasswordResetRequests");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PasswordResetRequests_NormalizedEmail_Pending")
+                        .HasFilter("[Status] = 0 AND [IsDeleted] = 0");
+
+                    b.HasIndex("Status", "LastSubmittedAt")
+                        .HasDatabaseName("IX_PasswordResetRequests_Status_LastSubmittedAt");
+
+                    b.ToTable("PasswordResetRequests", (string)null);
+                });
+
+            modelBuilder.Entity("SIMS.Domain.Entities.PasswordResetRequestEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("ActorDisplay")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("ActorDisplay");
+
+                    b.Property<string>("ActorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("ActorUserId");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("Detail");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("EventType");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("OccurredAt");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("RequestId");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("Summary");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("UpdatedAt");
+
+                    b.HasKey("Id")
+                        .HasName("PK_PasswordResetRequestEvents");
+
+                    b.HasIndex("RequestId", "OccurredAt")
+                        .HasDatabaseName("IX_PasswordResetRequestEvents_RequestId_OccurredAt");
+
+                    b.ToTable("PasswordResetRequestEvents", (string)null);
                 });
 
             modelBuilder.Entity("SIMS.Domain.Entities.Semester", b =>
@@ -1091,6 +1396,18 @@ namespace SIMS.Persistence.Migrations
                     b.Navigation("Department");
                 });
 
+            modelBuilder.Entity("SIMS.Domain.Entities.PasswordResetRequestEvent", b =>
+                {
+                    b.HasOne("SIMS.Domain.Entities.PasswordResetRequest", "Request")
+                        .WithMany("Events")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_PasswordResetRequestEvents_PasswordResetRequests_RequestId");
+
+                    b.Navigation("Request");
+                });
+
             modelBuilder.Entity("SIMS.Domain.Entities.Student", b =>
                 {
                     b.HasOne("SIMS.Domain.Entities.Department", "Department")
@@ -1133,6 +1450,11 @@ namespace SIMS.Persistence.Migrations
             modelBuilder.Entity("SIMS.Domain.Entities.Faculty", b =>
                 {
                     b.Navigation("AssignedCourses");
+                });
+
+            modelBuilder.Entity("SIMS.Domain.Entities.PasswordResetRequest", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("SIMS.Domain.Entities.Semester", b =>

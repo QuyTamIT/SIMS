@@ -1,5 +1,6 @@
 using SIMS.Application.Academics;
 using SIMS.Application.Common;
+using SIMS.Application.Notifications;
 using SIMS.Domain.Entities;
 
 namespace SIMS.Application.Accounts;
@@ -55,7 +56,10 @@ public sealed record AccessRequestRow(
     string? RejectionReason,
     string? CreatedUserId,
     Guid? LinkedProfileId,
-    string Version);
+    string Version,
+    EmailDeliveryStatus? LastEmailStatus = null,
+    DateTime? LastEmailAt = null,
+    string? LastEmailFailureReason = null);
 
 public sealed record VerificationCheckItem(
     string Key,
@@ -104,25 +108,31 @@ public sealed record AccessRequestDetails(
     DateTime? VerifiedAt,
     AccessRequestVerification Verification,
     IReadOnlyList<AccessRequestEventRow> Events,
-    IReadOnlyList<AccessRequestAuditRow> AuditHistory);
+    IReadOnlyList<AccessRequestAuditRow> AuditHistory,
+    IReadOnlyList<EmailDeliverySummary>? EmailDeliveries = null,
+    bool TargetAccountHasPassword = false,
+    bool TargetAccountActive = false);
 
 public sealed record ApproveAccessRequestCommand(
     Guid RequestId,
     string ExpectedVersion,
     string AdminPassword,
     string? FirstName = null,
-    string? LastName = null);
+    string? LastName = null,
+    string? PublicOrigin = null);
 
 public sealed record RejectAccessRequestCommand(
     Guid RequestId,
     string ExpectedVersion,
-    string Reason);
+    string Reason,
+    string? PublicOrigin = null);
 
 public sealed record AccessActionResult(
     AcademicOutcome Outcome,
     string? Message = null,
     string? CreatedUserId = null,
-    IReadOnlyDictionary<string, string>? Errors = null);
+    IReadOnlyDictionary<string, string>? Errors = null,
+    EmailDispatchResult? EmailResult = null);
 
 public interface IAccountAccessRequestService
 {
@@ -134,6 +144,7 @@ public interface IAccountAccessRequestService
     Task<AccessActionResult> VerifyAsync(string actor, Guid id, string expectedVersion, CancellationToken ct = default);
     Task<AccessActionResult> ApproveAsync(string actor, ApproveAccessRequestCommand command, CancellationToken ct = default);
     Task<AccessActionResult> RejectAsync(string actor, RejectAccessRequestCommand command, CancellationToken ct = default);
+    Task<EmailDispatchResult> RetryRejectionEmailAsync(string actor, Guid id, string publicOrigin, CancellationToken ct = default);
 }
 
 public static class AccessRequestFormatting

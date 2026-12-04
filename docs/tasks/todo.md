@@ -1,5 +1,12 @@
 # Công việc Bước 1
 
+## 05/12/2026 – Phase 3, email và thông báo tài khoản
+
+- [x] Đối chiếu thay đổi trước khi sửa, báo cáo cũ, 34 ảnh và sáu kết quả runner.
+- [x] Kiểm tra gửi thư, kích hoạt, đặt lại mật khẩu, gửi lại, SMTP 550, bàn giao thủ công và lịch sử gửi.
+- [x] Sửa lỗi và xác minh bản cuối bằng build, 133/133 kiểm tra .NET và 44/44 kiểm tra Chromium.
+- [x] Đối chiếu model với snapshot và SQL migration. Ghi cấu hình SMTP, bằng chứng trình duyệt và giới hạn LocalDB trong [báo cáo bàn giao](../reports/features/account-notifications-phase-3.md).
+
 ## Lượt hiện tại — Tích hợp Hiệu ứng Đèn lồng Spotlight Tương tác vào 3 Mục Header Trang chủ (13/11/2026)
 
 - [x] **Xác định chính xác phạm vi cô lập (Strict Interaction Scope)**:

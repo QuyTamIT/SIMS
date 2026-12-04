@@ -16,7 +16,7 @@
         <a class="btn btn-primary" href="/Admin/Accounts/Create">Tạo tài khoản</a>
     </div>
 
-    <partial name="~/Views/AdminAccounts/_AccountsTabs.cshtml" model='@(("requests", Model.Counts.Pending))' />
+    <partial name="~/Views/AdminAccounts/_AccountsTabs.cshtml" model='@(("requests", Model.Counts.Pending, Model.PendingPasswordResetsCount))' />
 
     <section class="adm-stat-grid" aria-label="Tổng quan trạng thái yêu cầu">
         <a class="adm-stat-card @(q.Status == "pending" ? "is-selected" : null)" href="@Url.Action("Requests", new { Status = "pending", q.Search, q.Role, q.DepartmentId })">
@@ -157,6 +157,14 @@
                                 @if (!string.IsNullOrEmpty(row.ReviewedByDisplay))
                                 {
                                     <div class="adm-sub-text">Duyệt bởi: @row.ReviewedByDisplay</div>
+                                }
+                                @if (row.LastEmailStatus == EmailDeliveryStatus.Sent)
+                                {
+                                    <div class="mt-1"><span class="adm-pill adm-pill-verified"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /> Email đã gửi</span></div>
+                                }
+                                else if (row.LastEmailStatus == EmailDeliveryStatus.Failed)
+                                {
+                                    <div class="mt-1"><span class="adm-pill adm-pill-rejected"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /> Email thất bại</span></div>
                                 }
                             </td>
                             <td class="text-end">

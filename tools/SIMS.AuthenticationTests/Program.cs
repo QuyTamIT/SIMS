@@ -18,6 +18,8 @@ internal static class Program
         if (args.SequenceEqual(new[] { "--ui-foundation-offline" })) return await UiFoundationSuite.Run();
         if (args.SequenceEqual(new[] { "--public-ui-offline" })) return await PublicUiSuite.Run();
         if (args.SequenceEqual(new[] { "--request-workflow-offline" })) return await AccountRequestWorkflowSuite.Run();
+        if (args.SequenceEqual(new[] { "--password-recovery-offline" })) return await PasswordRecoverySuite.Run();
+        if (args.SequenceEqual(new[] { "--email-notification-offline" })) return await EmailNotificationSuite.Run();
         if (args.SequenceEqual(new[] { "--faculty-offline" })) return await FacultyManagementSuite.Run();
         if (args.SequenceEqual(new[] { "--academic-offline" })) return await AcademicManagementSuite.Run();
         if (args.SequenceEqual(new[] { "--phase8-offline" })) return await Phase8Suite.Run();

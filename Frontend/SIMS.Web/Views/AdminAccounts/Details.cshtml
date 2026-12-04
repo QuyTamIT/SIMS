@@ -1,13 +1,220 @@
-﻿@model AccountDetails
-@{ViewData["Title"]="Chi tiết tài khoản";var row=Model.Account;var admin=row.Roles.Contains("Administrator");}
-<h1>@row.Name</h1><p>@row.Email</p><partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml"/>
-<section class="dashboard-panel p-4 mb-4"><dl class="row"><dt class="col-sm-3">Vai trò</dt><dd class="col-sm-9">@string.Join(", ",row.Roles)</dd><dt class="col-sm-3">Hồ sơ</dt><dd class="col-sm-9">@(row.Profiles.Count==0?"Chưa liên kết":string.Join(", ",row.Profiles))</dd><dt class="col-sm-3">Trạng thái</dt><dd class="col-sm-9">@(row.Active?"Hoạt động":"Vô hiệu hóa") · @(row.HasPassword?"Đã có mật khẩu":"Chưa có mật khẩu")</dd></dl>
-@if(!admin){<form data-confirm="Thay đổi trạng thái ảnh hưởng quyền đăng nhập của tài khoản này." data-confirm-title="Xác nhận trạng thái tài khoản" data-confirm-danger="@(row.Active ? "true" : "false")" action="/Admin/Accounts/@row.Id/State" method="post" data-ui-form>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@row.Version"/><input type="hidden" name="active" value="@((!row.Active).ToString())"/><button type="submit" class="btn btn-outline-secondary">@(row.Active?"Vô hiệu hóa tài khoản":"Kích hoạt tài khoản")</button></form>}else{<p>Tài khoản quản trị được bảo vệ tại đây.</p>}</section>
-@if(!admin&&row.Active){
-<section class="dashboard-panel p-4 mb-4"><h2>Gán vai trò và liên kết hồ sơ có sẵn</h2><p>Chỉ liên kết hồ sơ chưa có tài khoản. Không thay thế liên kết hoặc bỏ vai trò hiện có.</p>
-@foreach(var role in new[]{"Student","Faculty"}){<form data-confirm="Hồ sơ được chọn sẽ được liên kết và cấp vai trò cho tài khoản này." data-confirm-title="Xác nhận liên kết hồ sơ" action="/Admin/Accounts/@row.Id/Link" method="post" class="mb-3" data-ui-form>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@row.Version"/><input type="hidden" name="role" value="@role"/><label class="form-label" for="profile-@role">@role</label><select id="profile-@role" name="profileId" class="form-select" required><option value="">Chọn hồ sơ</option>@foreach(var p in role=="Student"?Model.Students:Model.Faculties){<option value="@p.Id">@p.Label</option>}</select><button type="submit" class="btn btn-outline-primary mt-2">Liên kết &amp; cấp role @role</button></form>}</section>
-@if(!row.HasPassword){<section class="dashboard-panel p-4"><h2>Thiết lập mật khẩu lần đầu</h2><p>Liên kết dùng một lần, có hiệu lực 30 phút. Chuyển riêng cho đúng chủ tài khoản qua kênh tin cậy. Không dùng để reset tài khoản đã có mật khẩu.</p><form data-confirm="Liên kết mới có hiệu lực 30 phút và làm liên kết cũ hết hiệu lực. Chỉ chuyển riêng cho đúng chủ tài khoản." data-confirm-title="Cấp liên kết thiết lập mật khẩu?" action="/Admin/Accounts/@row.Id/Setup" method="post" data-ui-form>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@row.Version"/><button type="submit" class="btn btn-primary">Cấp liên kết mới</button></form>
-@if(Model.SetupLink!=null){<label class="form-label mt-3" for="setup-link">Liên kết riêng (chỉ hiển thị lần này)</label><textarea id="setup-link" class="form-control" readonly rows="4" data-setup-link>@Model.SetupLink</textarea><p class="text-secondary">Cấp liên kết mới sẽ làm liên kết cũ hết hiệu lực.</p>}</section>}}
-<a class="btn btn-outline-secondary mt-3" href="/Admin/Accounts">Trở lại danh sách</a>
-@section Scripts{<script src="~/js/features/password-setup.js" asp-append-version="true" defer></script>}
+@model AccountDetails
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+    var row = Model.Account;
+    var admin = row.Roles.Contains("Administrator");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/admin-accounts.css" asp-append-version="true" />
+}
+<div class="adm-acc-surface">
+    <div class="adm-review-header">
+        <div>
+            <div class="adm-review-title">
+                <h1>@row.Name</h1>
+                <span class="adm-pill @(row.Active ? "adm-pill-approved" : "adm-pill-rejected")">
+                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(row.Active ? "check" : "attention")' />
+                    @(row.Active ? "Hoạt động" : "Vô hiệu hóa")
+                </span>
+            </div>
+            <p class="adm-sub-text mb-0">@row.Email</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="/Admin/Accounts">Trở lại danh sách</a>
+    </div>
 
+    <partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
+
+    @if ((TempData["ManagementWarning"] as string ?? ViewData["EmailDeliveryWarning"] as string) is string warningNotice)
+    {
+        <div class="adm-notice-box is-warn mb-4" role="status">
+            <strong>Cảnh báo gửi email thông báo</strong>
+            <p class="mb-0 mt-1">@warningNotice</p>
+        </div>
+        <div class="visually-hidden" data-ui-toast="warning">@warningNotice</div>
+    }
+
+    @if (ViewData["PasswordResetIssued"] is string resetNotice)
+    {
+        <div class="alert alert-success" role="status" data-ui-toast="success">@resetNotice</div>
+    }
+
+    <div class="adm-review-grid">
+        <div class="adm-review-stack">
+            <section class="adm-card" aria-labelledby="acc-overview-heading">
+                <div class="adm-card-head">
+                    <h2 id="acc-overview-heading">Thông tin tài khoản</h2>
+                </div>
+                <dl class="adm-kv-grid mb-3">
+                    <div class="adm-kv-item">
+                        <dt>Vai trò</dt>
+                        <dd>@string.Join(", ", row.Roles)</dd>
+                    </div>
+                    <div class="adm-kv-item">
+                        <dt>Hồ sơ liên kết</dt>
+                        <dd>@(row.Profiles.Count == 0 ? "Chưa liên kết" : string.Join(", ", row.Profiles))</dd>
+                    </div>
+                    <div class="adm-kv-item is-full">
+                        <dt>Trạng thái bảo mật</dt>
+                        <dd>@(row.Active ? "Hoạt động" : "Vô hiệu hóa") · @(row.HasPassword ? "Đã có mật khẩu" : "Chưa có mật khẩu ban đầu")</dd>
+                    </div>
+                </dl>
+
+                @if (!admin)
+                {
+                    <form data-confirm="Thay đổi trạng thái ảnh hưởng quyền đăng nhập của tài khoản này."
+                          data-confirm-title="Xác nhận trạng thái tài khoản"
+                          data-confirm-danger="@(row.Active ? "true" : "false")"
+                          action="/Admin/Accounts/@row.Id/State"
+                          method="post"
+                          data-ui-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="version" value="@row.Version" />
+                        <input type="hidden" name="active" value="@((!row.Active).ToString())" />
+                        <button type="submit" class="btn btn-outline-secondary">@(row.Active ? "Vô hiệu hóa tài khoản" : "Kích hoạt tài khoản")</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="adm-sub-text mb-0">Tài khoản quản trị được bảo vệ tại đây.</p>
+                }
+            </section>
+
+            @if (!admin && row.Active)
+            {
+                <section class="adm-card" aria-labelledby="acc-link-heading">
+                    <div class="adm-card-head">
+                        <h2 id="acc-link-heading">Gán vai trò và liên kết hồ sơ có sẵn</h2>
+                    </div>
+                    <p class="adm-sub-text mb-3">Chỉ liên kết hồ sơ chưa có tài khoản. Không thay thế liên kết hoặc bỏ vai trò hiện có.</p>
+                    @foreach (var role in new[] { "Student", "Faculty" })
+                    {
+                        <form data-confirm="Hồ sơ được chọn sẽ được liên kết và cấp vai trò cho tài khoản này."
+                              data-confirm-title="Xác nhận liên kết hồ sơ"
+                              action="/Admin/Accounts/@row.Id/Link"
+                              method="post"
+                              class="mb-3"
+                              data-ui-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="version" value="@row.Version" />
+                            <input type="hidden" name="role" value="@role" />
+                            <label class="form-label" for="profile-@role">@role</label>
+                            <select id="profile-@role" name="profileId" class="form-select" required>
+                                <option value="">Chọn hồ sơ</option>
+                                @foreach (var p in role == "Student" ? Model.Students : Model.Faculties)
+                                {
+                                    <option value="@p.Id">@p.Label</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary mt-2">Liên kết &amp; cấp role @role</button>
+                        </form>
+                    }
+                </section>
+            }
+        </div>
+
+        <div class="adm-review-stack">
+            @if (!admin && row.Active)
+            {
+                @if (!row.HasPassword)
+                {
+                    <section class="adm-card" aria-labelledby="acc-setup-heading">
+                        <div class="adm-card-head">
+                            <h2 id="acc-setup-heading">Thiết lập mật khẩu lần đầu</h2>
+                        </div>
+                        <p class="adm-sub-text mb-3">
+                            Liên kết dùng một lần, có hiệu lực 30 phút. Khi gửi lại email hoặc cấp liên kết mới, mọi liên kết kích hoạt cũ (hoặc đã hết hạn) sẽ tự động hết hiệu lực. Không dùng để reset tài khoản đã có mật khẩu.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <form data-confirm="Hệ thống sẽ tạo liên kết kích hoạt mới (hiệu lực 30 phút), vô hiệu hóa liên kết cũ và gửi email tới @row.Email."
+                                  data-confirm-title="Gửi / gửi lại email kích hoạt?"
+                                  action="/Admin/Accounts/@row.Id/ResendActivation"
+                                  method="post"
+                                  data-ui-form>
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary">Gửi / gửi lại email kích hoạt</button>
+                            </form>
+
+                            <form data-confirm="Liên kết mới có hiệu lực 30 phút và làm liên kết cũ hết hiệu lực. Chỉ chuyển riêng cho đúng chủ tài khoản."
+                                  data-confirm-title="Cấp liên kết thiết lập mật khẩu?"
+                                  action="/Admin/Accounts/@row.Id/Setup"
+                                  method="post"
+                                  data-ui-form>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="version" value="@row.Version" />
+                                <button type="submit" class="btn btn-outline-secondary">Cấp liên kết mới (thủ công)</button>
+                            </form>
+                        </div>
+
+                        @if (Model.SetupLink != null)
+                        {
+                            <div class="mt-3">
+                                <label class="form-label" for="setup-link">Liên kết riêng (chỉ hiển thị lần này)</label>
+                                <textarea id="setup-link" class="form-control mb-2" readonly rows="4" data-setup-link>@Model.SetupLink</textarea>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-copy-setup-link>Sao chép liên kết</button>
+                                    <span class="adm-sub-text" role="status" data-copy-setup-status>Cấp liên kết mới sẽ làm liên kết cũ hết hiệu lực.</span>
+                                </div>
+                            </div>
+                        }
+                    </section>
+                }
+                else
+                {
+                    <section class="adm-card" aria-labelledby="acc-reset-heading">
+                        <div class="adm-card-head">
+                            <h2 id="acc-reset-heading">Đặt lại mật khẩu (liên kết khôi phục)</h2>
+                        </div>
+                        <p class="adm-sub-text mb-3">
+                            Chỉ dùng cho tài khoản hoạt động đã từng thiết lập mật khẩu. Liên kết dùng một lần (30 phút), gửi email tới chủ tài khoản, vô hiệu hóa mọi phiên cũ và hiển thị bản sao dự phòng bên dưới.
+                        </p>
+                        <form data-confirm="Liên kết đặt lại mật khẩu mới sẽ gửi qua email, vô hiệu hóa liên kết cũ và kết thúc phiên đăng nhập hiện tại của tài khoản này."
+                              data-confirm-title="Cấp liên kết đặt lại mật khẩu?"
+                              action="/Admin/Accounts/@row.Id/ResetPassword"
+                              method="post"
+                              data-ui-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="version" value="@row.Version" />
+                            <div class="mb-3">
+                                <label class="form-label" for="DirectResetAdminPassword">Mật khẩu quản trị viên hiện tại</label>
+                                <input id="DirectResetAdminPassword"
+                                       name="adminPassword"
+                                       type="password"
+                                       class="form-control"
+                                       autocomplete="current-password"
+                                       maxlength="128"
+                                       placeholder="Nhập mật khẩu Admin của bạn"
+                                       required />
+                                <span class="text-danger small">@Html.ValidationMessage("AdminPassword")</span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Cấp &amp; gửi email đặt lại mật khẩu</button>
+                        </form>
+                        @if (Model.ResetLink != null)
+                        {
+                            <div class="mt-3">
+                                <label class="form-label" for="reset-link">Liên kết đặt lại mật khẩu (chỉ hiển thị lần này · dự phòng)</label>
+                                <textarea id="reset-link" class="form-control" readonly rows="4" data-reset-link>@Model.ResetLink</textarea>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-copy-reset-link>Sao chép liên kết</button>
+                                    <span class="adm-sub-text" role="status" data-copy-reset-status>Cấp liên kết mới sẽ làm liên kết cũ hết hiệu lực.</span>
+                                </div>
+                            </div>
+                        }
+                    </section>
+                }
+            }
+
+            <section class="adm-card" aria-labelledby="acc-email-history-heading">
+                <div class="adm-card-head">
+                    <h2 id="acc-email-history-heading">Lịch sử gửi email thông báo</h2>
+                </div>
+                <partial name="~/Views/AdminAccounts/_EmailDeliveriesPanel.cshtml" model="Model.EmailDeliveries" />
+            </section>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/features/admin-accounts.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/password-setup.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/password-reset.js" asp-append-version="true" defer></script>
+}

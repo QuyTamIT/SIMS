@@ -6,12 +6,41 @@ using SIMS.Web.Models.Accounts;
 
 namespace SIMS.Web.Controllers;
 
-// ForgotPassword and Activation stay informational; RequestAccess persists verified-free pending requests for Admin review.
+// Activation stays informational; RequestAccess and ForgotPassword store verified-free pending requests without enumeration.
 [AllowAnonymous, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None), Route("Account")]
-public sealed class AccountHelpController(IAccountAccessRequestService accessRequests) : Controller
+public sealed class AccountHelpController(
+    IAccountAccessRequestService accessRequests,
+    IPasswordRecoveryService recovery) : Controller
 {
     [HttpGet("ForgotPassword")]
-    public IActionResult ForgotPassword() => View("~/Views/Account/ForgotPassword.cshtml");
+    public IActionResult ForgotPassword() => View("~/Views/Account/ForgotPassword.cshtml", new ForgotPasswordForm());
+
+    [HttpPost("ForgotPassword"), ValidateAntiForgeryToken, EnableRateLimiting("forgot-password"), RequestSizeLimit(16_384)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordForm m, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            return View("~/Views/Account/ForgotPassword.cshtml", m);
+        }
+
+        var result = await recovery.SubmitRequestAsync(new(m.Email, m.AcademicCode, m.Note), ct);
+        if (result.Outcome == RecoverySubmitOutcome.InvalidFormat)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            if (result.Errors != null)
+            {
+                foreach (var (field, message) in result.Errors)
+                    ModelState.AddModelError(field, message);
+            }
+            return View("~/Views/Account/ForgotPassword.cshtml", m);
+        }
+
+        // Generic response regardless of whether account exists, is locked, disabled or already pending.
+        ViewData["RecoverySubmitted"] = true;
+        ModelState.Clear();
+        return View("~/Views/Account/ForgotPassword.cshtml", new ForgotPasswordForm());
+    }
 
     [HttpGet("RequestAccess")]
     public async Task<IActionResult> RequestAccess(CancellationToken ct)

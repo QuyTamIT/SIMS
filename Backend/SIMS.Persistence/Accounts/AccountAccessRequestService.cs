@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using SIMS.Application.Academics;
 using SIMS.Application.Accounts;
 using SIMS.Application.Common;
+using SIMS.Application.Notifications;
 using SIMS.Domain.Entities;
 using SIMS.Persistence.Common;
 using SIMS.Persistence.Identity;
@@ -18,7 +19,8 @@ public sealed class AccountAccessRequestService(
     UserManager<AppUser> users,
     RoleManager<IdentityRole> roles,
     IAccountManagement accounts,
-    IAcademicTransactions transactions) : IAccountAccessRequestService
+    IAcademicTransactions transactions,
+    IAccountNotificationService notifications) : IAccountAccessRequestService
 {
     private const string DuplicatePendingMessage =
         "Đã tồn tại yêu cầu đang chờ duyệt cho email hoặc mã học vụ này. Vui lòng chờ quản trị viên xử lý.";
@@ -258,9 +260,43 @@ public sealed class AccountAccessRequestService(
                 r.RejectionReason,
                 r.CreatedUserId,
                 r.LinkedProfileId,
-                (r.UpdatedAt ?? r.CreatedAt).Ticks.ToString(CultureInfo.InvariantCulture)));
+                (r.UpdatedAt ?? r.CreatedAt).Ticks.ToString(CultureInfo.InvariantCulture),
+                null,
+                null,
+                null));
 
-        return await QueryPaging.ReadAsync(ordered, Math.Max(1, query.Page), 15, ct);
+        var page = await QueryPaging.ReadAsync(ordered, Math.Max(1, query.Page), 15, ct);
+        if (page.Rows.Count == 0)
+            return page;
+
+        var requestIds = page.Rows.Select(r => (Guid?)r.Id).ToArray();
+        var userIds = page.Rows.Where(r => !string.IsNullOrEmpty(r.CreatedUserId)).Select(r => r.CreatedUserId!).Distinct().ToArray();
+        var deliveries = await db.EmailDeliveries.AsNoTracking()
+            .Where(e => !e.IsDeleted &&
+                        ((e.AccessRequestId != null && requestIds.Contains(e.AccessRequestId)) ||
+                         (e.TargetUserId != null && userIds.Contains(e.TargetUserId) &&
+                          (e.NotificationKind == EmailNotificationKind.AccountApprovalAndActivation ||
+                           e.NotificationKind == EmailNotificationKind.ActivationResend))))
+            .OrderByDescending(e => e.CreatedAt)
+            .Select(e => new { e.AccessRequestId, e.TargetUserId, e.Status, Timestamp = e.SentAt ?? e.CreatedAt, e.FailureReason })
+            .ToListAsync(ct);
+
+        var enriched = page.Rows.Select(r =>
+        {
+            var latest = deliveries.FirstOrDefault(d =>
+                d.AccessRequestId == r.Id ||
+                (!string.IsNullOrEmpty(r.CreatedUserId) && d.TargetUserId == r.CreatedUserId));
+            return latest == null
+                ? r
+                : r with
+                {
+                    LastEmailStatus = latest.Status,
+                    LastEmailAt = latest.Timestamp,
+                    LastEmailFailureReason = latest.FailureReason
+                };
+        }).ToArray();
+
+        return new PageResult<AccessRequestRow>(enriched, page.Total, page.Number, page.Size);
     }
 
     public async Task<AccessRequestDetails?> DetailsAsync(string actor, Guid id, CancellationToken ct = default)
@@ -291,7 +327,30 @@ public sealed class AccountAccessRequestService(
             .Select(a => new AccessRequestAuditRow(a.Id, a.Action, a.UserId, a.CreatedAt, a.Changes))
             .ToListAsync(ct);
 
-        return new(MapRow(req), req.Note, req.VerifiedByDisplay, req.VerifiedAt, verification, events, audits);
+        var emailDeliveries = await notifications.GetForAccessRequestAsync(id, req.CreatedUserId, ct);
+        var targetHasPassword = false;
+        var targetActive = false;
+        if (!string.IsNullOrEmpty(req.CreatedUserId))
+        {
+            var createdUser = await users.FindByIdAsync(req.CreatedUserId);
+            if (createdUser != null)
+            {
+                targetActive = createdUser.IsActive;
+                targetHasPassword = await users.HasPasswordAsync(createdUser);
+            }
+        }
+
+        return new(
+            MapRow(req),
+            req.Note,
+            req.VerifiedByDisplay,
+            req.VerifiedAt,
+            verification,
+            events,
+            audits,
+            emailDeliveries,
+            targetHasPassword,
+            targetActive);
     }
 
     public async Task<AccessActionResult> VerifyAsync(string actor, Guid id, string expectedVersion, CancellationToken ct = default)
@@ -480,15 +539,58 @@ public sealed class AccountAccessRequestService(
         {
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
-            return new(
-                AcademicOutcome.Saved,
-                Message: "Đã phê duyệt yêu cầu, tạo tài khoản và liên kết hồ sơ thành công.",
-                CreatedUserId: created.UserId);
         }
         catch (DbUpdateConcurrencyException)
         {
             return new(AcademicOutcome.Conflict, Message: "Phát hiện thao tác phê duyệt đồng thời. Thao tác đã được hủy an toàn.");
         }
+
+        // Send approval + activation email strictly AFTER committing the approved account, so failed email never rolls back the account.
+        var deptDisplay = req.Department != null
+            ? $"{req.Department.Code} · {req.Department.Name}"
+            : string.IsNullOrEmpty(verification.MatchedDepartmentCode)
+                ? null
+                : $"{verification.MatchedDepartmentCode} · {verification.MatchedDepartmentName}";
+
+        EmailDispatchResult? emailResult = null;
+        var createdUser = await users.FindByIdAsync(created.UserId);
+        if (createdUser != null)
+        {
+            var setup = await accounts.IssueSetupAsync(admin.Id, createdUser.Id, createdUser.ConcurrencyStamp ?? "", ct);
+            if (setup != null && command.PublicOrigin is not null)
+            {
+                var displayName = $"{createdUser.FirstName} {createdUser.LastName}".Trim();
+                if (string.IsNullOrEmpty(displayName))
+                    displayName = req.FullName;
+
+                emailResult = await notifications.SendApprovalActivationEmailAsync(
+                    admin.Id,
+                    actorDisplay,
+                    req.Id,
+                    setup.UserId,
+                    setup.Token,
+                    req.Email,
+                    displayName,
+                    req.RequestedRole,
+                    req.AcademicCode,
+                    deptDisplay,
+                    command.PublicOrigin,
+                    ct);
+            }
+        }
+
+        var outcomeMessage = emailResult?.Outcome switch
+        {
+            EmailDispatchOutcome.Sent => $"Đã phê duyệt yêu cầu, tạo tài khoản và gửi email kích hoạt tới {req.Email}.",
+            EmailDispatchOutcome.Failed => emailResult.Message,
+            _ => "Đã phê duyệt yêu cầu, tạo tài khoản và liên kết hồ sơ thành công."
+        };
+
+        return new(
+            AcademicOutcome.Saved,
+            Message: outcomeMessage,
+            CreatedUserId: created.UserId,
+            EmailResult: emailResult);
     }
 
     public async Task<AccessActionResult> RejectAsync(string actor, RejectAccessRequestCommand command, CancellationToken ct = default)
@@ -560,12 +662,59 @@ public sealed class AccountAccessRequestService(
         {
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
-            return new(AcademicOutcome.Saved, Message: "Đã từ chối yêu cầu cấp tài khoản.");
         }
         catch (DbUpdateConcurrencyException)
         {
             return new(AcademicOutcome.Conflict, Message: "Yêu cầu đã được cập nhật đồng thời. Vui lòng tải lại.");
         }
+
+        EmailDispatchResult? emailResult = null;
+        if (command.PublicOrigin is not null)
+        {
+            emailResult = await notifications.SendAccountRejectedEmailAsync(
+                admin.Id,
+                actorDisplay,
+                req.Id,
+                req.Email,
+                req.FullName,
+                req.RequestedRole,
+                req.AcademicCode,
+                reason,
+                command.PublicOrigin,
+                isManualRetry: false,
+                ct);
+        }
+
+        var rejectMessage = emailResult?.Outcome switch
+        {
+            EmailDispatchOutcome.Sent => $"Đã từ chối yêu cầu và gửi email thông báo tới {req.Email}.",
+            EmailDispatchOutcome.Failed => emailResult.Message,
+            _ => "Đã từ chối yêu cầu cấp tài khoản."
+        };
+
+        return new(AcademicOutcome.Saved, Message: rejectMessage, EmailResult: emailResult);
+    }
+
+    public async Task<EmailDispatchResult> RetryRejectionEmailAsync(string actor, Guid id, string publicOrigin, CancellationToken ct = default)
+    {
+        var admin = await RequireAdminUserAsync(actor, ct);
+        var req = await db.AccountAccessRequests.AsNoTracking()
+            .SingleOrDefaultAsync(r => r.Id == id && !r.IsDeleted, ct);
+        if (req == null || req.Status != AccountAccessRequestStatus.Rejected || string.IsNullOrWhiteSpace(req.RejectionReason))
+            return new(EmailDispatchOutcome.InvalidState, "Chỉ gửi lại thông báo từ chối cho yêu cầu ở trạng thái Đã từ chối.");
+
+        return await notifications.SendAccountRejectedEmailAsync(
+            admin.Id,
+            FormatActor(admin),
+            req.Id,
+            req.Email,
+            req.FullName,
+            req.RequestedRole,
+            req.AcademicCode,
+            req.RejectionReason,
+            publicOrigin,
+            isManualRetry: true,
+            ct);
     }
 
     private async Task<AccessRequestVerification> EvaluateVerificationAsync(

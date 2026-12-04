@@ -16,7 +16,9 @@ using Microsoft.Extensions.Hosting;
 using SIMS.Persistence;
 using SIMS.Persistence.Identity;
 using SIMS.Web.Controllers;
+using SIMS.Application.Academics;
 using SIMS.Application.Dashboards;
+using SIMS.Application.Notifications;
 using SIMS.DatabaseConnectionTest;
 using SIMS.Application.Students;
 using SIMS.Persistence.Faculties;
@@ -34,11 +36,14 @@ internal sealed class TestApplication(string environment = "Development", string
     internal bool StudentFixtures { get; set; }
     internal bool RealIdentity { get; set; }
     internal bool FailStudentStore { get; set; }
+    internal bool UseRealEmailSender { get; set; }
+    internal RecordingTestEmailSender EmailInbox { get; } = new();
     internal FacultyTestControl FacultyTransactions { get; } = new();
     private readonly string _databaseName = Guid.NewGuid().ToString();
     private int _sensitiveLogCount;
     internal bool SensitiveLogDetected => Volatile.Read(ref _sensitiveLogCount) != 0;
     internal System.Collections.Concurrent.ConcurrentBag<string> AdditionalSecrets { get; } = new();
+    internal Action<IServiceCollection>? ExtraServices { get; set; }
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment).UseContentRoot(Path.GetFullPath("Frontend/SIMS.Web"));
@@ -80,6 +85,12 @@ internal sealed class TestApplication(string environment = "Development", string
             services.AddDbContext<ApplicationDbContext>(options => options
                 .UseInMemoryDatabase(_databaseName)
                 .AddInterceptors(ConnectionGuard));
+            if (!UseRealEmailSender)
+            {
+                services.RemoveAll<IEmailSender>();
+                services.AddSingleton<IEmailSender>(EmailInbox);
+            }
+            ExtraServices?.Invoke(services);
         });
     }
     protected override IHost CreateHost(IHostBuilder builder)
@@ -159,5 +170,32 @@ internal sealed class LogProbe(Action<string> inspect) : ILoggerProvider
         public bool IsEnabled(LogLevel logLevel) => true;
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
             Func<TState, Exception?, string> formatter) => inspect(formatter(state, exception));
+    }
+}
+
+internal sealed class RecordingTestEmailSender : IEmailSender
+{
+    private readonly List<EmailMessage> _messages = new();
+    private readonly object _gate = new();
+
+    public string ProviderName => "Mock";
+    internal bool FailAll { get; set; }
+    internal string FailureCode { get; set; } = "TEST_EMAIL_FAILURE";
+    internal string FailureReason { get; set; } = "Mô phỏng lỗi gửi SMTP trong kiểm thử.";
+
+    internal IReadOnlyList<EmailMessage> Messages
+    {
+        get { lock (_gate) return _messages.ToArray(); }
+    }
+
+    public Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken ct = default)
+    {
+        if (FailAll)
+            return Task.FromResult(EmailSendResult.Failed(ProviderName, FailureCode, FailureReason));
+
+        lock (_gate)
+            _messages.Add(message);
+
+        return Task.FromResult(EmailSendResult.Sent(ProviderName, $"<mock-{Guid.NewGuid():N}@sims.test>"));
     }
 }

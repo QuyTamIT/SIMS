@@ -18,8 +18,8 @@ internal static class PublicUiSuite
                 html.Contains("public-footer") && html.Contains("/Account/RequestAccess"), "Public page landmarks/navigation missing.");
             Expect(!html.Contains(app.Store.User.Email!) && !html.Contains("SELF-STUDENT") && !html.Contains("SIMS.Web"), "Public page leaked records/scaffold copy.");
         });
-        foreach (var path in new[] { "/Account/ForgotPassword", "/Account/Activation" })
         {
+            const string path = "/Account/Activation";
             await Check("Account support GET is truthful and anonymous: " + path, async app =>
             {
                 using var client = app.Client();
@@ -31,6 +31,26 @@ internal static class PublicUiSuite
                 Expect((await client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode == HttpStatusCode.MethodNotAllowed, "Informational page accepted writes.");
             });
         }
+        await Check("Public ForgotPassword and ResetPassword enforce anti-forgery, no-store and no secret leaks", async app =>
+        {
+            using var client = app.Client();
+            var forgotRes = await client.GetAsync("/Account/ForgotPassword");
+            var forgotHtml = WebUtility.HtmlDecode(await forgotRes.Content.ReadAsStringAsync());
+            Expect(forgotRes.StatusCode == HttpStatusCode.OK && forgotRes.Headers.CacheControl?.NoStore == true, "ForgotPassword not available.");
+            Expect(forgotHtml.Contains("data-forgot-password-form") && Token(forgotHtml).Length > 0 &&
+                forgotHtml.Contains("name=\"Email\"") && !forgotHtml.Contains("style=\""), "ForgotPassword form invalid.");
+            Expect((await client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode == HttpStatusCode.BadRequest,
+                "ForgotPassword accepted POST without CSRF.");
+
+            var resetRes = await client.GetAsync("/Account/ResetPassword");
+            var resetHtml = WebUtility.HtmlDecode(await resetRes.Content.ReadAsStringAsync());
+            Expect(resetRes.StatusCode == HttpStatusCode.OK && resetRes.Headers.CacheControl?.NoStore == true, "ResetPassword not available.");
+            Expect(resetHtml.Contains("data-reset-missing") && resetHtml.Contains("data-reset-password-form") &&
+                resetHtml.Contains("password-reset.js") && Token(resetHtml).Length > 0 &&
+                resetHtml.Contains("autocomplete=\"new-password\"") && !resetHtml.Contains("style=\""), "ResetPassword form contract invalid.");
+            Expect((await client.PostAsync("/Account/ResetPassword", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode == HttpStatusCode.BadRequest,
+                "ResetPassword accepted POST without CSRF.");
+        });
         await Check("Public RequestAccess renders verified-free online request form and validates CSRF", async app =>
         {
             using var client = app.Client();

@@ -580,9 +580,135 @@
     }
 }
 
+/* Email delivery status & expandable diagnostics (adapted from Lucian UX/UI #072 collapse reveal, 12px radius, 8px spacing) */
+.adm-email-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.adm-email-item {
+    padding: 14px 16px;
+    border-radius: var(--adm-radius);
+    border: 1px solid var(--adm-border);
+    background: var(--adm-muted-bg);
+}
+
+.adm-email-item.is-sent {
+    border-color: color-mix(in srgb, var(--adm-primary) 26%, var(--adm-border));
+}
+
+.adm-email-item.is-failed {
+    border-color: color-mix(in srgb, var(--adm-err-fg) 32%, var(--adm-border));
+    background: color-mix(in srgb, var(--adm-err-bg) 42%, var(--adm-card-bg));
+}
+
+.adm-email-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.adm-email-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-email-kind {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sims-text);
+}
+
+.adm-email-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    overflow-wrap: anywhere;
+}
+
+.adm-email-fail-wrap {
+    margin-top: 8px;
+}
+
+.adm-email-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--adm-err-fg);
+    cursor: pointer;
+}
+
+.adm-email-toggle .dashboard-icon {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s var(--adm-ease);
+}
+
+.adm-email-toggle[aria-expanded="true"] .dashboard-icon {
+    transform: rotate(90deg);
+}
+
+.adm-email-diag {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s var(--adm-ease);
+}
+
+.adm-email-diag.is-open {
+    grid-template-rows: 1fr;
+}
+
+.adm-email-diag > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.adm-email-diag-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--adm-border);
+    background: var(--adm-card-bg);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--sims-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-email-code {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--adm-err-bg);
+    color: var(--adm-err-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .adm-tab,
-    .adm-stat-card {
+    .adm-stat-card,
+    .adm-email-toggle .dashboard-icon,
+    .adm-email-diag {
         transition-duration: 0.001ms !important;
     }
 }

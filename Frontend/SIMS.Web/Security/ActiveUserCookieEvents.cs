@@ -17,9 +17,18 @@ internal sealed class ActiveUserCookieEvents(UserManager<AppUser> userManager, I
             var user = await userManager.GetUserAsync(context.Principal);
             if (user is not null && user.IsActive)
             {
-                var claimedRoles = context.Principal.FindAll(userManager.Options.ClaimsIdentity.RoleClaimType)
-                    .Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal);
-                if (claimedRoles.SetEquals(await userManager.GetRolesAsync(user))) return;
+                var stampClaim = context.Principal.FindFirst(userManager.Options.ClaimsIdentity.SecurityStampClaimType)?.Value;
+                var currentStamp = userManager.SupportsUserSecurityStamp
+                    ? await userManager.GetSecurityStampAsync(user)
+                    : null;
+                var stampValid = !userManager.SupportsUserSecurityStamp ||
+                                 (!string.IsNullOrEmpty(stampClaim) && string.Equals(stampClaim, currentStamp, StringComparison.Ordinal));
+                if (stampValid)
+                {
+                    var claimedRoles = context.Principal.FindAll(userManager.Options.ClaimsIdentity.RoleClaimType)
+                        .Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal);
+                    if (claimedRoles.SetEquals(await userManager.GetRolesAsync(user))) return;
+                }
             }
         }
         catch (Exception error) when (error is not OperationCanceledException)

@@ -33,8 +33,8 @@ public sealed class FacultyGradesController(IAcademicWorkflowService workflows, 
         var data = await workflows.ListAsync(Actor, effectiveQuery, ct);
 
         // Calculate actual totals for graded and ungraded within current filter scope
-        var gradedResult = await workflows.ListAsync(Actor, effectiveQuery with { Graded = "yes", Page = 1, PageSize = 1 }, ct);
-        var ungradedResult = await workflows.ListAsync(Actor, effectiveQuery with { Graded = "no", Page = 1, PageSize = 1 }, ct);
+        var gradedResult = await workflows.ListAsync(Actor, effectiveQuery with { Graded = "yes", Page = 1, PageSize = 10 }, ct);
+        var ungradedResult = await workflows.ListAsync(Actor, effectiveQuery with { Graded = "no", Page = 1, PageSize = 10 }, ct);
         var gradedCount = (long)gradedResult.Page.Total;
         var ungradedCount = (long)ungradedResult.Page.Total;
         var totalCount = gradedCount + ungradedCount;

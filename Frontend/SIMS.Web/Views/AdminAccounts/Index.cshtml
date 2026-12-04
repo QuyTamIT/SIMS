@@ -3,7 +3,7 @@
 @section Styles{<link rel="stylesheet" href="~/css/features/admin-accounts.css" asp-append-version="true"/>}
 <div class="adm-acc-surface">
 <div class="dashboard-heading"><div><p class="text-secondary">QUẢN TRỊ</p><h1>Tài khoản &amp; liên kết hồ sơ</h1><p>Tạo riêng từng tài khoản, xét duyệt yêu cầu trực tuyến và bảo vệ tài khoản quản trị.</p></div><a class="btn btn-primary" href="/Admin/Accounts/Create">Tạo tài khoản</a></div>
-<partial name="~/Views/AdminAccounts/_AccountsTabs.cshtml" model='@(("accounts", Model.PendingRequestsCount))'/>
+<partial name="~/Views/AdminAccounts/_AccountsTabs.cshtml" model='@(("accounts", Model.PendingRequestsCount, Model.PendingPasswordResetsCount))'/>
 <form method="get" class="row g-3 mb-4">
 <div class="col-md-4"><label class="form-label" for="Search">Họ tên / Email</label><input id="Search" name="Search" value="@Model.Query.Search" maxlength="128" class="form-control" /></div>
 <div class="col-md-2"><label for="Role" class="form-label">Vai trò</label><select id="Role" name="Role" class="form-select">@foreach(var value in new[]{"all","Administrator","Student","Faculty"}){<option value="@value" selected="@(Model.Query.Role==value)">@value</option>}</select></div>

@@ -1,5 +1,9 @@
 # SIMS - Bước 1: Khởi tạo nền tảng
 
+## 05/12/2026 – Bàn giao Phase 3, email và thông báo tài khoản
+
+Đã đối chiếu phần triển khai của Antigravity trên `feature/account-management-workflow`, khôi phục lần xác minh còn dang dở và sửa các lỗi ở URL bàn giao, gửi trùng thư từ chối, ghi nhật ký, thời hạn hiển thị và truy vấn sổ điểm Faculty. Build solution và runner đạt với 0 cảnh báo, 0 lỗi. Sáu bộ .NET đạt 133/133, Chromium đạt 44/44 với dữ liệu Development và SMTP loopback. EF xác nhận snapshot và ba script migration khớp. Lượt này không mở được LocalDB và không áp migration. [Báo cáo, log và ảnh Phase 3](../reports/features/account-notifications-phase-3.md)
+
 ## Lượt hiện tại — Tích hợp Hiệu ứng Đèn lồng Spotlight Tương tác vào 3 Mục Header Trang chủ (13/11/2026)
 
 - [x] **Xác định chính xác phạm vi cô lập (Strict Interaction Scope)**:

@@ -34,6 +34,16 @@ internal static class AccountSecurity
                 {
                     PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
                 }));
+            options.AddPolicy("forgot-password", context => RateLimitPartition.GetFixedWindowLimiter(
+                "forgot-password:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
+            options.AddPolicy("password-mutation", context => RateLimitPartition.GetFixedWindowLimiter(
+                "password-mutation:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
             options.OnRejected = async (context, cancellationToken) =>
             {
                 if (string.IsNullOrEmpty(context.HttpContext.Response.ContentType))

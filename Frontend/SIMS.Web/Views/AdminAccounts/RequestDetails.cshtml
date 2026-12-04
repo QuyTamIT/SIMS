@@ -41,6 +41,30 @@
 
     <partial name="~/Views/Shared/Forms/_ManagementErrors.cshtml" />
 
+    @if ((TempData["ManagementWarning"] as string ?? ViewData["EmailDeliveryWarning"] as string) is string warningBanner)
+    {
+        <div class="adm-notice-box is-warn mb-4" role="status">
+            <strong>Cảnh báo gửi email thông báo</strong>
+            <p class="mb-0 mt-1">@warningBanner</p>
+        </div>
+        <div class="visually-hidden" data-ui-toast="warning">@warningBanner</div>
+    }
+
+    @if (ViewData["ManualFallbackSetupLink"] is string fallbackLink)
+    {
+        <div class="adm-card mb-4" role="status" aria-live="polite">
+            <div class="adm-card-head">
+                <h2>Liên kết kích hoạt dự phòng (chỉ hiển thị lần này)</h2>
+            </div>
+            <label class="form-label" for="setup-link">Sao chép và bàn giao riêng cho chủ tài khoản</label>
+            <textarea id="setup-link" class="form-control mb-2" readonly rows="3" data-setup-link>@fallbackLink</textarea>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-copy-setup-link>Sao chép liên kết</button>
+                <span class="adm-sub-text" role="status" data-copy-setup-status>Liên kết dùng một lần, có hiệu lực 30 phút.</span>
+            </div>
+        </div>
+    }
+
     <div class="adm-review-grid">
         <div class="adm-review-stack">
             <section class="adm-card" aria-labelledby="req-info-heading">
@@ -97,10 +121,50 @@
                 {
                     <div class="adm-notice-box is-ok mt-3 mb-0">
                         <strong>Đã tạo và liên kết tài khoản thành công</strong>
-                        <p class="mb-2 mt-1">Tài khoản chưa có mật khẩu đã được gán vai trò <strong>@req.RequestedRole</strong> và liên kết với hồ sơ <strong>@req.AcademicCode</strong>.</p>
-                        <a class="btn btn-sm btn-primary" href="/Admin/Accounts/@req.CreatedUserId/Details">Cấp liên kết thiết lập mật khẩu tại Chi tiết tài khoản</a>
+                        <p class="mb-2 mt-1">
+                            Tài khoản đã được gán vai trò <strong>@req.RequestedRole</strong> và liên kết với hồ sơ <strong>@req.AcademicCode</strong>.
+                            @(Model.Details.TargetAccountHasPassword
+                                ? "Chủ tài khoản đã kích hoạt và thiết lập mật khẩu."
+                                : Model.Details.TargetAccountActive
+                                    ? "Tài khoản chưa thiết lập mật khẩu ban đầu; nếu liên kết kích hoạt đã hết hạn hoặc gửi email lỗi, bạn có thể gửi lại email kích hoạt."
+                                    : "Tài khoản hiện đang ở trạng thái vô hiệu hóa.")
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" href="/Admin/Accounts/@req.CreatedUserId/Details">Mở chi tiết &amp; cấp liên kết thủ công</a>
+                            @if (!Model.Details.TargetAccountHasPassword && Model.Details.TargetAccountActive)
+                            {
+                                <form method="post"
+                                      action="/Admin/Accounts/Requests/@req.Id/ResendActivation"
+                                      data-ui-form
+                                      data-confirm="Hệ thống sẽ tạo liên kết kích hoạt mới (hiệu lực 30 phút), vô hiệu hóa liên kết cũ và gửi lại email tới @req.Email."
+                                      data-confirm-title="Gửi lại email kích hoạt tài khoản?">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Gửi lại email kích hoạt</button>
+                                </form>
+                            }
+                        </div>
                     </div>
                 }
+                else if (req.Status == AccountAccessRequestStatus.Rejected)
+                {
+                    var latestRejectionMail = Model.Details.EmailDeliveries?.FirstOrDefault(e => e.NotificationKind == EmailNotificationKind.AccountRequestRejected);
+                    if (latestRejectionMail == null || latestRejectionMail.Status == EmailDeliveryStatus.Failed)
+                    {
+                        <div class="mt-3">
+                            <form method="post" action="/Admin/Accounts/Requests/@req.Id/ResendRejection" data-ui-form>
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Gửi lại email thông báo từ chối</button>
+                            </form>
+                        </div>
+                    }
+                }
+            </section>
+
+            <section class="adm-card" aria-labelledby="req-email-heading">
+                <div class="adm-card-head">
+                    <h2 id="req-email-heading">Trạng thái gửi email thông báo</h2>
+                </div>
+                <partial name="~/Views/AdminAccounts/_EmailDeliveriesPanel.cshtml" model="Model.Details.EmailDeliveries" />
             </section>
 
             <section class="adm-card" aria-labelledby="req-verify-heading">
@@ -316,4 +380,5 @@
 @section Scripts {
     <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" />
     <script src="~/js/features/admin-accounts.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/password-setup.js" asp-append-version="true" defer></script>
 }
