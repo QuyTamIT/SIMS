@@ -1,0 +1,69 @@
+@using SIMS.Application.Notifications
+@using SIMS.Domain.Entities
+@model IReadOnlyList<EmailDeliverySummary>
+@if (Model == null || Model.Count == 0)
+{
+    <p class="adm-sub-text mb-0">Chưa có lượt gửi email thông báo nào cho mục này.</p>
+}
+else
+{
+    <ul class="adm-email-list" aria-label="Nhật ký gửi email thông báo">
+        @foreach (var mail in Model)
+        {
+            var isSent = mail.Status == EmailDeliveryStatus.Sent;
+            var kindLabel = mail.NotificationKind switch
+            {
+                EmailNotificationKind.AccountApprovalAndActivation => "Email phê duyệt & kích hoạt tài khoản",
+                EmailNotificationKind.ActivationResend => "Gửi lại liên kết kích hoạt",
+                EmailNotificationKind.AccountRequestRejected => "Email thông báo từ chối yêu cầu",
+                EmailNotificationKind.PasswordResetLink => "Email đặt lại mật khẩu",
+                _ => "Email thông báo"
+            };
+            var detailId = $"email-fail-detail-{mail.Id:N}";
+            <li class="adm-email-item @(isSent ? "is-sent" : "is-failed")">
+                <div class="adm-email-top">
+                    <div class="adm-email-title-row">
+                        <span class="adm-pill @(isSent ? "adm-pill-verified" : "adm-pill-rejected")">
+                            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(isSent ? "check" : "attention")' />
+                            @(isSent ? "Đã gửi email" : "Gửi thất bại")
+                        </span>
+                        <strong class="adm-email-kind">@kindLabel</strong>
+                    </div>
+                    <span class="adm-timeline-time">Lần @mail.AttemptNumber · @((mail.SentAt ?? mail.CreatedAt).ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss"))</span>
+                </div>
+                <div class="adm-email-meta">
+                    <span>Người nhận: <strong>@mail.RecipientEmail</strong></span>
+                    <span>Kênh: <strong>@mail.Provider</strong></span>
+                    @if (!string.IsNullOrEmpty(mail.TriggeredByDisplay))
+                    {
+                        <span>Thực hiện: @mail.TriggeredByDisplay</span>
+                    }
+                </div>
+                @if (!isSent && (!string.IsNullOrEmpty(mail.FailureReason) || !string.IsNullOrEmpty(mail.FailureCode)))
+                {
+                    <div class="adm-email-fail-wrap">
+                        <button type="button"
+                                class="adm-email-toggle"
+                                data-email-log-toggle
+                                aria-expanded="false"
+                                aria-controls="@detailId">
+                            <span>Chi tiết lỗi gửi email</span>
+                            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("chevron-right")' />
+                        </button>
+                        <div id="@detailId" class="adm-email-diag">
+                            <div>
+                                <div class="adm-email-diag-box">
+                                    @if (!string.IsNullOrEmpty(mail.FailureCode))
+                                    {
+                                        <span class="adm-email-code">@mail.FailureCode</span>
+                                    }
+                                    <span>@(mail.FailureReason ?? "Không thể kết nối máy chủ gửi email.")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}

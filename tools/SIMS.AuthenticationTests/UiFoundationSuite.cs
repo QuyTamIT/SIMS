@@ -41,7 +41,7 @@ internal static class UiFoundationSuite
             using var client = await StudentManagementSuite.Administrator(app);
             var html = await client.GetStringAsync("/Admin/Students/Create");
             Expect(html.Contains("foundation.css") && html.Contains("jquery.validate.unobtrusive") && html.Contains("data-val-required") &&
-                html.Contains("/Admin/Dashboard") && Token(html).Length > 0 && html.Contains("student-form-grid"), "Management form contract changed.");
+                html.Contains("/Admin/Dashboard") && Token(html).Length > 0 && html.Contains("data-student-form"), "Management form contract changed.");
         });
         await Check("SIMS role chooser and Logout preserve available destinations", async app =>
         {

@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SIMS.Application.Accounts;
 using SIMS.Application.Academics;
 using SIMS.Application.Common;
 using SIMS.Application.Courses;
+using SIMS.Domain.Entities;
 using SIMS.Persistence.Common;
 using SIMS.Persistence.Identity;
 
@@ -75,6 +77,17 @@ public sealed partial class AccountManagement(ApplicationDbContext db, UserManag
         // Any later failure must unwind the outer transaction, including the already-created Identity row.
         if (!(await users.AddToRoleAsync(user, input.Role)).Succeeded) throw new InvalidOperationException("Identity role assignment failed.");
         if (input.ProfileId.HasValue) await Attach(user.Id, input.Role, input.ProfileId.Value, ct);
+        db.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            UserId = actor,
+            Action = "CreateAccount",
+            EntityName = "AppUser",
+            EntityId = user.Id,
+            CreatedAt = DateTime.UtcNow,
+            Changes = JsonSerializer.Serialize(new { Email = email, input.Role, input.ProfileId, HasInitialPassword = false })
+        });
+        await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct); return new(new(AcademicOutcome.Saved), user.Id);
     }
     public async Task<AcademicResult> LinkAsync(string actor, string id, AccountLink input, CancellationToken ct = default)
@@ -86,6 +99,17 @@ public sealed partial class AccountManagement(ApplicationDbContext db, UserManag
         if (!await users.IsInRoleAsync(user, input.Role) && !(await users.AddToRoleAsync(user, input.Role)).Succeeded) throw new InvalidOperationException("Identity role assignment failed.");
         await Attach(id, input.Role, input.ProfileId, ct);
         if (!(await users.UpdateSecurityStampAsync(user)).Succeeded) throw new InvalidOperationException("Identity stamp update failed.");
+        db.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            UserId = actor,
+            Action = "LinkAccountProfile",
+            EntityName = "AppUser",
+            EntityId = id,
+            CreatedAt = DateTime.UtcNow,
+            Changes = JsonSerializer.Serialize(new { input.Role, input.ProfileId })
+        });
+        await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct); return new(AcademicOutcome.Saved);
     }
     public async Task<AcademicResult> SetActiveAsync(string actor, string id, bool active, string version, CancellationToken ct = default)
@@ -95,6 +119,17 @@ public sealed partial class AccountManagement(ApplicationDbContext db, UserManag
         if (id == actor || await users.IsInRoleAsync(user, "Administrator")) return Invalid("Tài khoản quản trị được bảo vệ; không thay đổi trạng thái ở chức năng này.");
         if (user.IsActive == active) return new(AcademicOutcome.Unchanged); user.IsActive = active;
         if (!(await users.UpdateSecurityStampAsync(user)).Succeeded) throw new InvalidOperationException("Identity status update failed.");
+        db.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            UserId = actor,
+            Action = "SetAccountActive",
+            EntityName = "AppUser",
+            EntityId = id,
+            CreatedAt = DateTime.UtcNow,
+            Changes = JsonSerializer.Serialize(new { PreviousActive = !active, IsActive = active })
+        });
+        await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct); return new(AcademicOutcome.Saved);
     }
 }

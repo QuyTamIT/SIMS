@@ -19,6 +19,9 @@ using SIMS.Application.Portals;
 using SIMS.Persistence.Portals;
 using SIMS.Application.Workflows;
 using SIMS.Persistence.Workflows;
+using SIMS.Application.Accounts;
+using SIMS.Application.Notifications;
+using SIMS.Persistence.Notifications;
 
 namespace SIMS.Persistence;
 
@@ -59,9 +62,16 @@ public static class DependencyInjection
         services.AddScoped<IWorkflowReports,WorkflowReports>();
         services.AddScoped<IWorkQueueQueries,WorkQueueQueries>();
         services.AddScoped<SIMS.Application.Accounts.IAccountManagement,SIMS.Persistence.Accounts.AccountManagement>();
+        services.AddScoped<SIMS.Application.Accounts.IAccountAccessRequestService,SIMS.Persistence.Accounts.AccountAccessRequestService>();
+        services.AddScoped<SIMS.Application.Accounts.IPasswordRecoveryService,SIMS.Persistence.Accounts.PasswordRecoveryService>();
         services.AddScoped<SIMS.Application.Accounts.IProfileProvisioning,SIMS.Application.Accounts.ProfileProvisioning>();
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.AddScoped<IAccountEmailTemplateRenderer, VietnameseEmailTemplateRenderer>();
+        services.AddScoped<IEmailSender, SmtpAndDevelopmentEmailSender>();
+        services.AddScoped<IAccountNotificationService, AccountNotificationService>();
         services.AddScoped<SIMS.Application.Transfers.IAcademicTransfers,SIMS.Persistence.Transfers.AcademicTransfers>();
         services.Configure<DataProtectionTokenProviderOptions>(options=>options.TokenLifespan=TimeSpan.FromMinutes(30));
+        services.Configure<PasswordRecoveryTokenProviderOptions>(options=>options.TokenLifespan=TimeSpan.FromMinutes(30));
 
         // Callers must explicitly opt into Development; omitted environment always keeps strong rules.
         var passwordPolicy = isDevelopment
@@ -84,6 +94,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddSignInManager<ActiveSignInManager>()
             .AddDefaultTokenProviders()
+            .AddTokenProvider<PasswordRecoveryTokenProvider>(PasswordRecoveryTokenProvider.ProviderName)
             .AddPasswordValidator<MaximumPasswordLengthValidator>();
 
         return services;

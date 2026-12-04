@@ -29,8 +29,27 @@ internal static class AccountSecurity
                 {
                     PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
                 }));
+            options.AddPolicy("request-access", context => RateLimitPartition.GetFixedWindowLimiter(
+                "request-access:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
+            options.AddPolicy("forgot-password", context => RateLimitPartition.GetFixedWindowLimiter(
+                "forgot-password:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
+            options.AddPolicy("password-mutation", context => RateLimitPartition.GetFixedWindowLimiter(
+                "password-mutation:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
             options.OnRejected = async (context, cancellationToken) =>
+            {
+                if (string.IsNullOrEmpty(context.HttpContext.Response.ContentType))
+                    context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
                 await context.HttpContext.Response.WriteAsync("Quá nhiều lần thử. Vui lòng thử lại sau.", cancellationToken);
+            };
         });
         services.AddAntiforgery(options =>
         {

@@ -1,5 +1,25 @@
 # Công việc Bước 1
 
+## 05/12/2026 – Nghiệm thu SQL Server thật
+
+- [x] Xác minh backup, kiểm tra rollback sau lỗi 1934, áp ba migration còn thiếu và so sánh số dòng cả 16 bảng cũ.
+- [x] Sửa hai lỗi 1205, chạy lại các ca đồng thời, lỗi gửi thư và toàn bộ vòng đời trên Chromium với SIMSDb.
+- [x] Đối chiếu SQL cuối, ghi nhận ảnh, giới hạn và kết luận sẵn sàng merge quản lý tài khoản. [Báo cáo nghiệm thu](../reports/features/account-management-acceptance.md)
+
+## 05/12/2026 – Xác minh cuối quản lý tài khoản
+
+- [x] Kiểm tra từ yêu cầu đến đăng nhập, khôi phục, đổi mật khẩu và gửi lại với Identity, SQLite và SMTP loopback.
+- [x] Sửa gửi trùng đồng thời, mở lại liên kết trong cùng tab và tràn ngang trang Admin. Xác nhận 135/135 .NET theo phạm vi Phase 3, 44/44 + 13/13 Chromium E2E, 35/35 public UI và 39/39 tổ hợp hiển thị.
+- [x] Đối chiếu migration, sinh script quay lui ngoại tuyến, ghi quy trình backup/restore và chuyển phiên bản. Hai bộ UI toàn hệ thống còn giới hạn đã ghi riêng.
+- [ ] Trên SQL Server staging, chạy script hai lần, xác minh khóa đa instance và diễn tập phục hồi. Phiên QA hiện tại không mở được kết nối để tạo database cô lập. [Chi tiết và log](../reports/features/account-management-final-verification.md)
+
+## 05/12/2026 – Phase 3, email và thông báo tài khoản
+
+- [x] Đối chiếu thay đổi trước khi sửa, báo cáo cũ, 34 ảnh và sáu kết quả runner.
+- [x] Kiểm tra gửi thư, kích hoạt, đặt lại mật khẩu, gửi lại, SMTP 550, bàn giao thủ công và lịch sử gửi.
+- [x] Sửa lỗi và xác minh bản cuối bằng build, 133/133 kiểm tra .NET và 44/44 kiểm tra Chromium.
+- [x] Đối chiếu model với snapshot và SQL migration. Ghi cấu hình SMTP, bằng chứng trình duyệt và giới hạn LocalDB trong [báo cáo bàn giao](../reports/features/account-notifications-phase-3.md).
+
 ## Lượt hiện tại — Tích hợp Hiệu ứng Đèn lồng Spotlight Tương tác vào 3 Mục Header Trang chủ (13/11/2026)
 
 - [x] **Xác định chính xác phạm vi cô lập (Strict Interaction Scope)**:

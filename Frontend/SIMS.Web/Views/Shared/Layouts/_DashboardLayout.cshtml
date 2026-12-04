@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="~/css/layouts/dashboard.css" asp-append-version="true" />
     @if (managing) { <link rel="stylesheet" href="~/css/features/management.css" asp-append-version="true" /> }
     @if (student) { <link rel="stylesheet" href="~/css/features/student.css" asp-append-version="true" /> }
+    @if (shell.Section == ManagementSection.Settings) { <link rel="stylesheet" href="~/css/features/password-settings.css" asp-append-version="true" /> }
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="dashboard-body @(student ? "student-area" : null)" data-dashboard-role="@shell.Role">

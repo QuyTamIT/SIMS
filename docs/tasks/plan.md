@@ -1,5 +1,17 @@
 # SIMS - Bước 1: Khởi tạo nền tảng
 
+## 05/12/2026 – Nghiệm thu quản lý tài khoản trên SIMSDb
+
+Đã sao lưu và xác minh backup, áp ba migration đã duyệt, đối chiếu số dòng của 16 bảng cũ và chạy Chromium với SQL Server thật. Bản sửa hai deadlock đạt 22/22 ca vòng đời và 135/135 kiểm tra .NET. Ca gửi lại đồng thời và truy vấn chỉ đọc xác nhận đúng một thư được gửi sau lỗi. Đủ điều kiện merge phần quản lý tài khoản. [Biên nhận, ảnh và giới hạn](../reports/features/account-management-acceptance.md)
+
+## 05/12/2026 – Kiểm thử tích hợp cuối luồng tài khoản
+
+Đã chạy lại sáu bộ .NET của Phase 3, bổ sung hai ca gửi đồng thời và đạt 135/135. Hai luồng Chromium trên SQLite đạt 44/44 cho Student và 13/13 cho Faculty. SQL Server staging còn phải xác minh migration, khóa giữa các instance và restore. [Báo cáo cuối, bằng chứng và hướng dẫn vận hành](../reports/features/account-management-final-verification.md)
+
+## 05/12/2026 – Bàn giao Phase 3, email và thông báo tài khoản
+
+Đã đối chiếu phần triển khai của Antigravity trên `feature/account-management-workflow`, khôi phục lần xác minh còn dang dở và sửa các lỗi ở URL bàn giao, gửi trùng thư từ chối, ghi nhật ký, thời hạn hiển thị và truy vấn sổ điểm Faculty. Build solution và runner đạt với 0 cảnh báo, 0 lỗi. Sáu bộ .NET đạt 133/133, Chromium đạt 44/44 với dữ liệu Development và SMTP loopback. EF xác nhận snapshot và ba script migration khớp. Lượt này không mở được LocalDB và không áp migration. [Báo cáo, log và ảnh Phase 3](../reports/features/account-notifications-phase-3.md)
+
 ## Lượt hiện tại — Tích hợp Hiệu ứng Đèn lồng Spotlight Tương tác vào 3 Mục Header Trang chủ (13/11/2026)
 
 - [x] **Xác định chính xác phạm vi cô lập (Strict Interaction Scope)**:

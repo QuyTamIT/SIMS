@@ -1,0 +1,370 @@
+/* Public account request surface: Inter typography, 12px radius, 8px grid, SIMS Forest & Light/Dark/System tokens. */
+@font-face {
+    font-family: "Inter";
+    src: url("/fonts/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+.req-surface {
+    --ux-page: var(--sims-bg);
+    --ux-surface: var(--sims-surface);
+    --ux-surface-2: var(--sims-hover);
+    --ux-ink: var(--sims-text);
+    --ux-ink-2: var(--sims-muted);
+    --ux-line: var(--sims-border);
+    --ux-accent: var(--sims-primary);
+    --ux-accent-soft: var(--sims-tint);
+    --ux-mint: var(--sims-primary);
+    --ux-warn: #b45309;
+    --ux-danger: var(--sims-danger);
+    --ux-ease: cubic-bezier(.2, .8, .2, 1);
+    --ux-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: "Inter", var(--sims-font);
+    letter-spacing: -0.01em;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .req-surface {
+        --ux-warn: #f59e0b;
+    }
+}
+
+:root[data-theme="dark"] .req-surface {
+    --ux-warn: #f59e0b;
+}
+
+.req-frame {
+    max-width: 68rem;
+}
+
+.req-header-block {
+    margin-bottom: 24px;
+}
+
+.req-header-block h1 {
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+}
+
+.req-header-block p {
+    color: var(--ux-ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Segmented role selector (adapted from Lucian UX/UI #295 semantics) */
+.req-role-field {
+    margin-bottom: 16px;
+}
+
+.req-role-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--ux-surface-2);
+    border: 1px solid var(--ux-line);
+    gap: 4px;
+}
+
+.req-role-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 6px);
+    border-radius: 9px;
+    background: var(--ux-surface);
+    border: 1px solid var(--ux-line);
+    box-shadow: 0 1px 3px rgba(17, 72, 54, 0.08);
+    transform: translateX(0);
+    transition: transform 0.35s var(--ux-spring);
+    pointer-events: none;
+}
+
+.req-role-switch[data-active-index="1"] .req-role-thumb,
+.req-role-switch:has(input[value="Faculty"]:checked) .req-role-thumb {
+    transform: translateX(calc(100% + 4px));
+}
+
+.req-role-option {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ux-ink-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.25s var(--ux-ease);
+}
+
+.req-role-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.req-role-option:has(.req-role-radio:focus-visible) {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 2px;
+}
+
+.req-role-option[data-checked="true"],
+.req-role-option:has(.req-role-radio:checked) {
+    color: var(--ux-ink);
+    font-weight: 600;
+}
+
+.req-role-option .dashboard-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--ux-accent);
+}
+
+.req-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.req-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.req-field-full {
+    grid-column: 1 / -1;
+}
+
+.req-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.req-label-row .form-label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ux-ink);
+}
+
+.req-required-mark {
+    color: var(--ux-danger);
+    margin-left: 2px;
+}
+
+.req-counter {
+    font-size: 0.75rem;
+    color: var(--ux-ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.req-surface .form-control,
+.req-surface .form-select {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--ux-line);
+    background-color: var(--ux-surface);
+    color: var(--ux-ink);
+    font-size: 0.9375rem;
+    padding: 8px 12px;
+    transition: border-color 0.2s var(--ux-ease), box-shadow 0.2s var(--ux-ease);
+}
+
+.req-surface textarea.form-control {
+    min-height: 92px;
+    resize: vertical;
+}
+
+.req-surface .form-control:focus,
+.req-surface .form-select:focus {
+    border-color: var(--ux-accent);
+    box-shadow: 0 0 0 3px var(--ux-accent-soft);
+}
+
+.req-surface .field-error:empty {
+    display: none;
+}
+
+.req-surface .field-error {
+    font-size: 0.8125rem;
+    color: var(--ux-danger);
+    line-height: 1.4;
+}
+
+.req-policy-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--ux-surface-2);
+    border: 1px solid var(--ux-line);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--ux-ink-2);
+}
+
+.req-policy-notice .dashboard-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--ux-accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.req-submit-btn {
+    border-radius: 12px;
+    min-height: 48px;
+    font-weight: 600;
+}
+
+/* Submitted confirmation state */
+.req-confirm-card {
+    border: 1px solid var(--ux-line);
+    border-radius: 12px;
+    background: var(--ux-surface-2);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.req-confirm-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--ux-accent-soft);
+    color: var(--ux-ink);
+    margin-bottom: 16px;
+}
+
+.req-confirm-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--ux-accent);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .req-confirm-badge {
+        background: #065f46;
+        color: #ecfdf5;
+    }
+}
+
+:root[data-theme="dark"] .req-confirm-badge {
+    background: #065f46;
+    color: #ecfdf5;
+}
+
+.req-confirm-badge .dashboard-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.req-confirm-banner strong {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.req-confirm-banner span {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--ux-ink-2);
+    margin-top: 2px;
+}
+
+.req-summary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0;
+}
+
+.req-summary-item dt {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ux-ink-2);
+    margin-bottom: 2px;
+}
+
+.req-summary-item dd {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ux-ink);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.req-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(180, 83, 9, 0.12);
+    color: var(--ux-warn);
+}
+
+.req-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.req-confirm-actions .btn {
+    border-radius: 12px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .req-grid,
+    .req-summary-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .req-role-thumb,
+    .req-role-option,
+    .req-surface .form-control,
+    .req-surface .form-select {
+        transition-duration: 0.001ms !important;
+    }
+}

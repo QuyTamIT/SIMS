@@ -64,7 +64,7 @@ class Cdp {
         cdp = new Cdp(targets.webSocketDebuggerUrl);
         for (const method of ['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable']) await cdp.call(method);
         cdp.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push({ type: 'javascript', text: e.exception?.description || e.text }));
-        cdp.on('Log.entryAdded', ({ entry: e }) => { if (e.level === 'error') errors.push({ type: e.source, text: e.text }); });
+        cdp.on('Log.entryAdded', ({ entry: e }) => { if (e.level === 'error') errors.push({ type: e.source, path: e.url ? new URL(e.url, base).pathname : null, text: e.text }); });
         cdp.on('Network.responseReceived', ({ response: r }) => { if (r.status >= 400) errors.push({ type: 'http', path: new URL(r.url).pathname, status: r.status }); });
         cdp.on('Fetch.requestPaused', e => {
             const allowed = new URL(e.request.url).origin === base;
@@ -111,7 +111,7 @@ class Cdp {
             check(role + ': outside click closes account', await cdp.read(`!document.querySelector('#account-menu').matches(':popover-open')`));
             await click('label[for="account-settings-theme-system"]');
             await cdp.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-            check(role + ': System follows OS', await cdp.read(`document.documentElement.dataset.appearance==='system' && document.documentElement.dataset.theme==='dark'`));
+            check(role + ': System follows OS', await until(() => cdp.read(`document.documentElement.dataset.appearance==='system' && document.documentElement.dataset.theme==='dark'`)).then(() => true, () => false));
             await cdp.call('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 700, y: 450, deltaX: 0, deltaY: 650 }); await sleep(100);
             const scrolling = await cdp.read(`({y:scrollY,height:document.documentElement.scrollHeight,viewport:innerHeight,bodyOverflow:getComputedStyle(document.body).overflow})`);
             check(role + ': main content scrolls', scrolling.height <= scrolling.viewport || scrolling.y > 0, scrolling);
@@ -137,10 +137,11 @@ class Cdp {
             check(route + ': search/filter submits GET', requests.slice(count).some(r => r.method === 'GET' && /[?&]search=OWN/i.test(r.query)));
         }
         await navigate('/Faculty/Grades/Batch');
-        await click('#confirm');
+        await click('form[data-management-form] input[name="Confirm"]');
         const start = errors.length;
-        await click('.management-form-actions button'); await sleep(150);
-        check('Implicit submit button works without JS error', errors.length === start && requests.some(r => r.method === 'POST' && r.path === '/Faculty/Grades/Batch'));
+        await click('form[data-management-form] button[type="submit"]');
+        await click('dialog[open] [data-confirm-accept]'); await sleep(150);
+        check('Confirmed grade form submits without JS error', errors.length === start && requests.some(r => r.method === 'POST' && r.path === '/Faculty/Grades/Batch'));
         await navigate('/Admin/Transfers');
         const documentNode = await cdp.call('DOM.getDocument');
         const input = await cdp.call('DOM.querySelector', { nodeId: documentNode.root.nodeId, selector: 'input[type="file"]' });
