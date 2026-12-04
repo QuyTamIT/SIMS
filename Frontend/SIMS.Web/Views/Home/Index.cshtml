@@ -1,121 +1,84 @@
 @{
+    Layout = null;
     ViewData["Title"] = "Hệ thống Quản lý Thông tin Sinh viên";
-    ViewData["Description"] = "SIMS kết nối quản lý, giảng dạy và học tập: hồ sơ, môn học, đăng ký và kết quả trong một hệ thống theo vai trò.";
+    ViewData["Description"] = "SIMS kết nối quản trị đào tạo, giảng dạy và học tập: hồ sơ, phân công, đăng ký học phần và kết quả trong một cổng học vụ thống nhất.";
     var authenticated = User.Identity?.IsAuthenticated == true;
 }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <partial name="~/Views/Shared/Layouts/_UiHead.cshtml" />
+    <link rel="preload" href="~/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/features/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/features/home.css" asp-append-version="true" />
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description" />
+    }
+</head>
+<body class="public-layout home-layout">
+<a class="dashboard-skip" href="#main-content">Đến nội dung chính</a>
+<partial name="~/Views/Shared/Public/_PublicHeader.cshtml" />
 
-<div class="home-page">
-    <!-- Hero Section -->
-    <section id="hero" class="home-hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-            <div class="hero-badge-pill">
-                <span class="hero-badge-dot"></span>
-                <span>Hệ thống Quản lý Học vụ Đại học</span>
+<main id="main-content" class="public-main home-main" tabindex="-1">
+    <div class="home-page">
+        <!-- 1. Interactive Hero -->
+        <section id="hero" class="home-hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <h1 id="hero-title">
+                    Quản lý học vụ tập trung,<br />
+                    <span class="hero-title-accent">liền mạch cho ba vai trò.</span>
+                </h1>
+                <p class="hero-lead">
+                    Một cổng thông tin thống nhất giúp quản trị viên điều phối đào tạo, giảng viên cập nhật sổ điểm và sinh viên theo dõi lộ trình học tập.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary hero-btn-main" href="@(authenticated ? "/Dashboard" : "/Account/Login")">
+                        <span>@(authenticated ? "Mở không gian làm việc" : "Đăng nhập cổng học vụ")</span>
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                    </a>
+                    <a class="btn btn-outline-secondary hero-btn-sub" href="#roles">
+                        <span>Khám phá theo vai trò</span>
+                    </a>
+                </div>
+
+                <ul id="platform-facts" class="hero-pillars" aria-label="Giá trị vận hành cốt lõi">
+                    <li>
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
+                        <span>Phân quyền theo vai trò</span>
+                    </li>
+                    <li>
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                        <span>Kiểm tra môn tiên quyết</span>
+                    </li>
+                    <li>
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
+                        <span>Hồ sơ &amp; điểm số chính thức</span>
+                    </li>
+                </ul>
             </div>
-            <h1 id="hero-title">
-                Nền tảng học vụ hiện đại.<br />
-                <span class="hero-title-accent">Gắn kết toàn diện ba vai trò.</span>
-            </h1>
-            <p class="hero-lead">
-                SIMS chuẩn hóa quy trình đào tạo trên nền tảng Clean Architecture: quản lý hồ sơ, phân công giảng dạy, đăng ký môn học và công nhận kết quả học tập trong một không gian bảo mật, tin cậy.
-            </p>
-            <div class="hero-actions">
-                <a class="btn btn-primary hero-btn-main" href="@(authenticated ? "/Dashboard" : "/Account/Login")">
-                    <span>@(authenticated ? "Mở không gian làm việc" : "Đăng nhập không gian làm việc")</span>
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
-                </a>
-                <a class="btn btn-outline-secondary hero-btn-sub" href="#roles">
-                    <span>Khám phá 3 phân hệ</span>
-                </a>
+
+            <div class="hero-visual-wrapper">
+                <partial name="_HomeWorkspace" />
             </div>
+        </section>
 
-            <div class="hero-trust-strip">
-                <div class="trust-item">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
-                    <span>Phân quyền Identity</span>
-                </div>
-                <div class="trust-item">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' />
-                    <span>Dữ liệu thực từ SQL Server</span>
-                </div>
-                <div class="trust-item">
-                    <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
-                    <span>Audit Trail minh bạch</span>
-                </div>
-            </div>
-        </div>
+        <!-- 2. Role-Based Bento Grid -->
+        <partial name="_HomeRoles" />
 
-        <!-- Hero Visual Showcase -->
-        <div class="hero-visual-wrapper">
-            <partial name="_HomeWorkspace" />
-        </div>
-    </section>
+        <!-- 3. Connected Workspace -->
+        <partial name="_HomeFeatures" />
 
-    <!-- Platform Capabilities Ribbon -->
-    <section id="platform-facts" class="platform-facts" aria-label="Các năng lực cốt lõi của SIMS">
-        <div class="platform-facts-label">
-            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("overview")' />
-            <span>Năng lực cốt lõi</span>
-        </div>
-        <ul class="platform-capabilities">
-            <li>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
-                <span>Hồ sơ học vụ liên kết</span>
-            </li>
-            <li>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
-                <span>Phân công &amp; Đăng ký môn</span>
-            </li>
-            <li>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("records")' />
-                <span>Sổ điểm tương tác trực quan</span>
-            </li>
-            <li>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("results")' />
-                <span>Đánh giá GPA / CPA chính thức</span>
-            </li>
-            <li>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("building")' />
-                <span>Xuất nhập Excel &amp; CSV an toàn</span>
-            </li>
-        </ul>
-    </section>
+        <!-- 4. Quick Access -->
+        <partial name="_HomeGettingStarted" />
+    </div>
+</main>
 
-    <!-- 3 Roles Section -->
-    <partial name="_HomeRoles" />
+<!-- 5. Compact Footer -->
+<partial name="_HomeFooter" />
 
-    <!-- Features Bento Grid Section -->
-    <partial name="_HomeFeatures" />
-
-    <!-- Getting Started Section -->
-    <partial name="_HomeGettingStarted" />
-
-    <!-- Support & Account Access Card -->
-    <section id="account-support" class="home-support" aria-labelledby="support-title">
-        <div class="home-support-copy">
-            <span class="support-icon-tile">
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("help")' />
-            </span>
-            <div>
-                <h2 id="support-title">Cần trợ giúp để bắt đầu?</h2>
-                <p>Chưa được cấp tài khoản, quên mật khẩu hoặc cần hướng dẫn kích hoạt — chọn đúng hướng dẫn để được xử lý nhanh chóng.</p>
-            </div>
-        </div>
-        <div class="support-actions">
-            <a class="support-action-link" href="/Account/RequestAccess">
-                <div>
-                    <strong>Yêu cầu cấp tài khoản</strong>
-                    <small>Dành cho sinh viên, giảng viên mới</small>
-                </div>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
-            </a>
-            <a class="support-action-link" href="/Account/ForgotPassword">
-                <div>
-                    <strong>Quên mật khẩu</strong>
-                    <small>Hướng dẫn liên hệ quản trị viên</small>
-                </div>
-                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
-            </a>
-        </div>
-    </section>
-</div>
+<partial name="~/Views/Shared/Layouts/_UiScripts.cshtml" />
+<script src="~/js/header-lantern.js" asp-append-version="true" defer></script>
+<script src="~/js/features/home.js" asp-append-version="true" defer></script>
+</body>
+</html>

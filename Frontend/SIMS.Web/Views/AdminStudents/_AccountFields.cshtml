@@ -1,0 +1,52 @@
+@model StudentFormFields
+@{
+    var linkError = ViewData.ModelState[nameof(Model.UserId)]?.Errors.Count > 0;
+    var showLookup = linkError || !string.IsNullOrEmpty(Model.UserId);
+}
+<fieldset class="as-group">
+    <legend>Tài khoản liên kết</legend>
+    @if (Model.HasLinkedAccount)
+    {
+        <p class="as-linked"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("profile")' /><strong>@Model.LinkedAccount</strong></p>
+        <input asp-for="UserId" type="hidden" />
+    }
+    else
+    {
+        <p class="as-help">Có thể lưu hồ sơ trước và liên kết tài khoản sau. Sinh viên dùng tài khoản liên kết để xem hồ sơ của mình.</p>
+        <details class="as-disclosure" data-existing-account open="@showLookup">
+            <summary>Liên kết tài khoản có sẵn</summary>
+            <div class="as-disclosure-body">
+                <label for="account-search">Tìm theo tên hoặc email</label>
+                <div class="as-lookup"><input id="account-search" class="form-control" type="search" maxlength="128" placeholder="Nhập ít nhất 3 ký tự" /><button id="account-find" data-account-endpoint="/Admin/Students/Accounts" type="button" class="btn btn-outline-secondary">Tìm tài khoản</button></div>
+                <p class="as-help" id="account-status" role="status">Chỉ hiển thị tài khoản sinh viên có thể liên kết.</p>
+                <div id="account-results"></div>
+                <label asp-for="UserId">Mã tài khoản liên kết</label>
+                <input asp-for="UserId" class="form-control" maxlength="450" aria-describedby="user-help user-error" />
+                <small id="user-help">Chọn từ kết quả để điền mã, hoặc nhập mã tài khoản đã biết.</small>
+            </div>
+        </details>
+    }
+    <span id="user-error" asp-validation-for="UserId" class="text-danger"></span>
+    @if (Model is CreateStudentViewModel create)
+    {
+        <div class="as-provision" data-account-provision>
+            <label class="as-toggle" for="Account_Enabled">
+                <input id="Account_Enabled" name="Account.Enabled" type="checkbox" class="form-check-input" value="true" checked="@create.Account.Enabled" data-provision-toggle />
+                Cấp tài khoản mới khi lưu hồ sơ
+            </label>
+            <div class="as-grid" data-provision-fields>
+                <p class="as-wide as-help">Dùng email đã xác minh và để trống mã tài khoản có sẵn. Sau khi lưu, cấp liên kết đặt mật khẩu cho sinh viên.</p>
+                @foreach (var (field, label, limit) in new[] { ("LastName", "Họ", 128), ("FirstName", "Tên", 128), ("Email", "Email đăng nhập", 254) })
+                {
+                    var key = "Account." + field;
+                    var id = "Account_" + field;
+                    <div class="@(field == "Email" ? "as-wide" : null)">
+                        <label for="@id">@label</label>
+                        @Html.TextBox(key, null, new { id, type = field == "Email" ? "email" : "text", @class = "form-control", maxlength = limit, aria_describedby = id + "-error" })
+                        <span id="@(id)-error">@Html.ValidationMessage(key, null, new { @class = "text-danger" })</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</fieldset>

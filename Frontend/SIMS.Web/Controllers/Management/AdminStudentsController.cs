@@ -47,7 +47,7 @@ public sealed partial class AdminStudentsController(IStudentManagementService st
     {
         var data = await students.GetDetailsAsync(id, cancellationToken: cancellationToken);
         if (data is null) return Missing();
-        if (data.Profile.IsDeleted) return Notice(409, "Hồ sơ đã xóa mềm", "Hãy khôi phục hồ sơ trước khi chỉnh sửa.");
+        if (data.Profile.IsDeleted) return Notice(409, "Hồ sơ đã xóa", "Hãy khôi phục hồ sơ trước khi chỉnh sửa.");
         var row = data.Profile;
         var model = new EditStudentViewModel
         {

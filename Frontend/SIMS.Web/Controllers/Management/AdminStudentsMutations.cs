@@ -22,16 +22,16 @@ public sealed partial class AdminStudentsController
                     var provisioned = await provisioning.StudentAsync(CurrentUserId, new(model.Code, WriteData(model)), new(model.Account.Email!, model.Account.FirstName!, model.Account.LastName!, "Student", null), cancellationToken);
                     if (provisioned.Result.Outcome == AcademicOutcome.Saved)
                     {
-                        TempData["ManagementSuccess"] = "Đã tạo hồ sơ và tài khoản Student trong cùng giao dịch. Cấp liên kết mật khẩu riêng để hoàn tất kích hoạt.";
+                        TempData["ManagementSuccess"] = "Đã tạo hồ sơ và tài khoản sinh viên. Hãy cấp liên kết đặt mật khẩu để hoàn tất kích hoạt.";
                         return Redirect("/Admin/Accounts/" + Uri.EscapeDataString(provisioned.AccountId!) + "/Details");
                     }
-                    if (provisioned.Result.Errors != null) foreach (var (key, message) in provisioned.Result.Errors) ModelState.AddModelError(key, message);
-                    else ModelState.AddModelError("", "Không thể cấp tài khoản; hồ sơ chưa được tạo.");
+                    if (provisioned.Result.Errors != null) foreach (var (key, message) in provisioned.Result.Errors) ModelState.AddModelError(key, StudentMessage(message));
+                    else ModelState.AddModelError("", "Chưa thể cấp tài khoản. Vui lòng kiểm tra thông tin và thử lại.");
                 }
                 catch (ProfileProvisionException error)
                 {
-                    if (error.Result.Errors != null) foreach (var (key, message) in error.Result.Errors) ModelState.AddModelError(key, message);
-                    else ModelState.AddModelError("", "Không thể cấp tài khoản; hồ sơ chưa được tạo.");
+                    if (error.Result.Errors != null) foreach (var (key, message) in error.Result.Errors) ModelState.AddModelError(key, StudentMessage(message));
+                    else ModelState.AddModelError("", "Chưa thể cấp tài khoản. Vui lòng kiểm tra thông tin và thử lại.");
                 }
                 await Options(model, null, cancellationToken); return View(model);
             }
@@ -85,7 +85,7 @@ public sealed partial class AdminStudentsController
         if (result.Outcome == StudentOutcome.Conflict) return ConflictNotice();
         if (result.Outcome is StudentOutcome.Saved or StudentOutcome.Unchanged)
         {
-            TempData["ManagementSuccess"] = result.Outcome == StudentOutcome.Unchanged ? "Trạng thái hồ sơ đã phù hợp; không có thay đổi mới." : deleted ? "Đã xóa mềm hồ sơ. Dữ liệu học tập được giữ nguyên." : "Đã khôi phục hồ sơ.";
+            TempData["ManagementSuccess"] = result.Outcome == StudentOutcome.Unchanged ? "Trạng thái hồ sơ đã phù hợp; không có thay đổi mới." : deleted ? "Đã xóa hồ sơ. Dữ liệu học tập được giữ nguyên." : "Đã khôi phục hồ sơ.";
             return deleted ? LocalRedirect(Back(request.ReturnUrl)) : Redirect(StudentLinks.Screen(id, "", Back(request.ReturnUrl)));
         }
         AddErrors(result);
@@ -103,8 +103,20 @@ public sealed partial class AdminStudentsController
     private IActionResult ConflictNotice() => Notice(409, "Hồ sơ đã thay đổi", "Hồ sơ đã bị sửa hoặc xóa ở phiên khác. Vui lòng tải lại dữ liệu trước khi tiếp tục; thay đổi chưa được ghi đè.");
     private void AddErrors(StudentMutationResult result)
     {
-        if (result.Errors is not null) foreach (var (field, message) in result.Errors) ModelState.AddModelError(field, message);
+        if (result.Errors is not null) foreach (var (field, message) in result.Errors) ModelState.AddModelError(field, StudentMessage(message));
     }
+    // Translate messages at the MVC boundary. The application still owns validation.
+    private static string StudentMessage(string message) => message switch
+    {
+        "Mã sinh viên đã được sử dụng, kể cả hồ sơ đã xóa mềm." =>
+            "Mã sinh viên đã được sử dụng. Vui lòng chọn mã khác.",
+        "Tài khoản phải hoạt động, có role Student và chưa liên kết hồ sơ khác (kể cả đã xóa)." =>
+            "Chọn tài khoản sinh viên đang hoạt động và chưa liên kết với hồ sơ khác.",
+        "Mã sinh viên đang xung đột với hồ sơ khác. Cần xử lý dữ liệu ngoài module này." =>
+            "Mã sinh viên trùng với hồ sơ khác. Hãy kiểm tra hai hồ sơ trước khi tiếp tục.",
+        _ => message
+    };
+
     private DateTime? ParseVersion(string? value)
     {
         if (string.IsNullOrEmpty(value)) return null;

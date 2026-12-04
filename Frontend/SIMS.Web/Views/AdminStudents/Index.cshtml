@@ -1,33 +1,123 @@
 @model StudentListViewModel
-@{ ViewData["Title"] = "Quản lý sinh viên"; var back = StudentLinks.List(Model.Query); }
-<section class="dashboard-heading"><div><h1>Quản lý sinh viên</h1><p>@Model.Page.Total hồ sơ phù hợp · Quản lý hồ sơ, giữ nguyên lịch sử học tập.</p></div>
-    <a class="btn btn-primary" href="@("/Admin/Students/Create" + QueryString.Create("ReturnUrl", back))">Thêm sinh viên</a></section>
-<section class="dashboard-panel management-list"><h2 class="visually-hidden">Danh sách sinh viên</h2>
-<form method="get" action="/Admin/Students" class="management-filters">
-    <div class="filter-search"><label class="form-label" for="Search">Tìm kiếm</label><input id="Search" name="Search" type="search" class="form-control" maxlength="128" value="@Model.Query.Search" placeholder="Mã, họ tên hoặc email liên kết" /></div>
-    <div><label class="form-label" for="DepartmentId">Khoa</label><select id="DepartmentId" name="DepartmentId" class="form-select"><option value="">Tất cả khoa</option>
-        @foreach (var department in Model.Departments) { <option value="@department.Id" selected="@(Model.Query.DepartmentId == department.Id)">@department.Name @(department.IsDeleted ? "(đã xóa)" : "")</option> }</select></div>
-    <div><label class="form-label" for="Status">Hồ sơ</label><select id="Status" name="Status" class="form-select">
-        <option value="active" selected="@(Model.Query.Status == "active")">Chưa xóa</option><option value="deleted" selected="@(Model.Query.Status == "deleted")">Đã xóa mềm</option><option value="all" selected="@(Model.Query.Status == "all")">Tất cả</option></select></div>
-    <div><label class="form-label" for="PageSize">Số dòng</label><select id="PageSize" name="PageSize" class="form-select">@foreach (var size in new[] { 10, 20, 50 }) { <option value="@size" selected="@(size == Model.Query.PageSize)">@size</option> }</select></div>
-    <input type="hidden" name="Sort" value="@Model.Query.Sort" /><input type="hidden" name="Descending" value="@Model.Query.Descending" />
-    <div class="filter-actions"><button class="btn btn-primary" type="submit">Lọc danh sách</button><a class="btn btn-outline-secondary" href="/Admin/Students">Xóa bộ lọc</a></div>
-</form>
-@if (Model.Page.Rows.Count == 0) { <div class="inline-empty"><h3>Chưa có hồ sơ phù hợp</h3><p>Thử thay đổi bộ lọc hoặc thêm hồ sơ sinh viên mới.</p></div> }
-else
-{
-<div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu; cuộn ngang để xem thêm"><table class="table dashboard-table"><caption>Hồ sơ sinh viên · Trạng thái tài khoản và hồ sơ được quản lý riêng.</caption>
-<thead><tr>@foreach (var (key, label) in new[] { ("code", "Mã sinh viên"), ("name", "Họ tên"), ("email", "Email"), ("department", "Khoa"), ("enrollment", "Ngày nhập học") })
-{ <th scope="col" aria-sort="@(Model.Query.Sort == key ? (Model.Query.Descending ? "descending" : "ascending") : "none")"><a href="@StudentLinks.List(Model.Query with { Sort = key, Descending = Model.Query.Sort == key && !Model.Query.Descending, Page = 1 })">@label @if (Model.Query.Sort == key) { <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(Model.Query.Descending ? "arrow-down" : "arrow-up")' /> }</a></th> }
-<th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody>
-@foreach (var row in Model.Page.Rows)
-{ <tr><th scope="row" class="code-cell"><a href="@StudentLinks.Screen(row.Id, "", back)">@row.Code</a></th><td>@(string.IsNullOrWhiteSpace(row.Name) ? "Chưa có họ tên" : row.Name)</td><td class="management-email">@(row.Email ?? "Chưa liên kết tài khoản")</td>
-<td>@row.Department @if(row.DepartmentDeleted){<small class="d-block text-danger">Khoa không khả dụng</small>}</td><td>@DashboardDisplay.Date(row.EnrollmentDate)</td>
-<td><span class="management-status @(row.IsDeleted ? "status-deleted" : "")">@(row.IsDeleted ? "Đã xóa mềm" : "Chưa xóa")</span>@if(row.UserId != null && (!row.AccountActive || !row.StudentRole || row.LinkedProfiles > 1)){<small class="d-block">Cần kiểm tra liên kết</small>}</td>
-<td><div class="management-actions"><a class="btn btn-sm btn-outline-secondary" href="@StudentLinks.Screen(row.Id, "", back)" aria-label="@("Xem " + row.Code)">Xem</a>
-@if (row.IsDeleted) { <a class="btn btn-sm btn-outline-primary" href="@StudentLinks.Screen(row.Id, "Restore", back)">Khôi phục</a> }
-else { <a class="btn btn-sm btn-outline-primary" href="@StudentLinks.Screen(row.Id, "Edit", back)">Sửa</a><a class="btn btn-sm btn-outline-danger" href="@StudentLinks.Screen(row.Id, "Delete", back)">Xóa mềm</a> }</div></td></tr> }
-</tbody></table></div>
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+    var query = Model.Query;
+    var back = StudentLinks.List(query);
+    var createUrl = "/Admin/Students/Create" + QueryString.Create("ReturnUrl", back);
+    var filtered = !string.IsNullOrWhiteSpace(query.Search) || query.DepartmentId.HasValue || query.Status != "active";
+    var first = (Model.Page.Number - 1) * query.PageSize + 1;
+    var columns = new[] { ("code", "Mã sinh viên"), ("name", "Họ tên"), ("email", "Email"), ("department", "Khoa"), ("enrollment", "Nhập học") };
 }
-<partial name="~/Views/Shared/Forms/_ManagementPagination.cshtml" model='@(new ManagementPagination(Model.Page.Number, Model.Page.Pages, page => StudentLinks.List(Model.Query with { Page = page }), "Trang danh sách sinh viên"))' />
-</section>
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/admin-students.css" asp-append-version="true" />
+}
+<div class="admin-students">
+    <header class="as-heading">
+        <h1>Quản lý sinh viên</h1>
+        <a class="btn btn-primary" href="@createUrl"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("plus")' />Thêm sinh viên</a>
+    </header>
+    <section class="as-panel" aria-labelledby="list-title">
+        <form method="get" action="/Admin/Students" class="as-filters">
+            <div class="as-search"><label for="Search">Tìm sinh viên</label>
+                <div class="as-search-box"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("search")' />
+                    <input id="Search" name="Search" type="search" class="form-control" maxlength="128" value="@query.Search" placeholder="Mã, họ tên hoặc email" />
+                </div>
+            </div>
+            <div><label for="DepartmentId">Khoa</label>
+                <select id="DepartmentId" name="DepartmentId" class="form-select">
+                    <option value="">Tất cả khoa</option>
+                    @foreach (var department in Model.Departments)
+                    {
+                        <option value="@department.Id" selected="@(query.DepartmentId == department.Id)">@department.Name @(department.IsDeleted ? "(đã xóa)" : "")</option>
+                    }
+                </select>
+            </div>
+            <div><label for="Status">Phạm vi hồ sơ</label>
+                <select id="Status" name="Status" class="form-select">
+                    <option value="active" selected="@(query.Status == "active")">Hiện hành</option>
+                    <option value="deleted" selected="@(query.Status == "deleted")">Đã xóa</option>
+                    <option value="all" selected="@(query.Status == "all")">Tất cả hồ sơ</option>
+                </select>
+            </div>
+            <div class="as-size"><label for="PageSize">Số dòng</label>
+                <select id="PageSize" name="PageSize" class="form-select">
+                    @foreach (var size in new[] { 10, 20, 50 })
+                    {
+                        <option value="@size" selected="@(size == query.PageSize)">@size</option>
+                    }
+                </select>
+            </div>
+            <input type="hidden" name="Sort" value="@query.Sort" />
+            <input type="hidden" name="Descending" value="@query.Descending.ToString()" />
+            <button class="btn btn-outline-secondary" type="submit">Áp dụng</button>
+        </form>
+        <div class="as-list-title">
+            <h2 id="list-title">Danh sách sinh viên <span>@Model.Page.Total hồ sơ</span></h2>
+            @if (filtered) { <a href="/Admin/Students">Xóa bộ lọc</a> }
+        </div>
+        @if (Model.Page.Rows.Count == 0)
+        {
+            <div class="as-empty">
+                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(filtered ? "search" : "people")' />
+                <h3>@(filtered ? "Chưa có hồ sơ phù hợp" : "Chưa có hồ sơ sinh viên")</h3>
+                <p>@(filtered ? "Thử mã hoặc tên khác, hoặc mở rộng phạm vi lọc." : "Tạo hồ sơ đầu tiên để bắt đầu quản lý sinh viên.")</p>
+                <a class="btn btn-outline-secondary" href="@(filtered ? "/Admin/Students" : createUrl)">@(filtered ? "Xem danh sách hiện hành" : "Thêm sinh viên")</a>
+            </div>
+        }
+        else
+        {
+            <div class="as-scroll" tabindex="0" role="region" aria-label="Danh sách sinh viên, có thể cuộn ngang">
+                <table class="as-table as-directory">
+                    <caption class="visually-hidden">Sinh viên phù hợp với bộ lọc</caption>
+                    <thead><tr>
+                        @foreach (var (key, label) in columns)
+                        {
+                            var current = query.Sort == key;
+                            <th scope="col" aria-sort="@(current ? (query.Descending ? "descending" : "ascending") : null)">
+                                <a href="@StudentLinks.List(query with { Sort = key, Descending = current && !query.Descending, Page = 1 })">@label
+                                    @if (current) { <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@(query.Descending ? "arrow-down" : "arrow-up")' /> }
+                                </a>
+                            </th>
+                        }
+                        <th scope="col" class="as-action-col">Thao tác</th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Page.Rows)
+                    {
+                        <tr>
+                            <th scope="row" class="as-code"><a href="@StudentLinks.Screen(row.Id, "", back)">@row.Code</a>
+                                @if (row.IsDeleted) { <small>Đã xóa</small> }
+                            </th>
+                            <td class="as-name">@(string.IsNullOrWhiteSpace(row.Name) ? "Chưa có họ tên" : row.Name)</td>
+                            <td class="as-email">@(row.Email ?? "Chưa liên kết tài khoản")
+                                @if (row.UserId != null && (!row.AccountActive || !row.StudentRole || row.LinkedProfiles > 1)) { <small>Cần kiểm tra liên kết</small> }
+                            </td>
+                            <td class="as-dept">@row.Department @if (row.DepartmentDeleted) { <small>Khoa không khả dụng</small> }</td>
+                            <td class="as-date">@DashboardDisplay.Date(row.EnrollmentDate)</td>
+                            <td class="as-tools"><div class="as-row-actions">
+                                <a href="@StudentLinks.Screen(row.Id, "", back)" aria-label="Xem @row.Code" title="Xem hồ sơ"><partial name="_ActionIcon" model='@("eye")' /></a>
+                                @if (row.IsDeleted)
+                                {
+                                    <a href="@StudentLinks.Screen(row.Id, "Restore", back)" aria-label="Khôi phục @row.Code" title="Khôi phục hồ sơ"><partial name="_ActionIcon" model='@("restore")' /></a>
+                                }
+                                else
+                                {
+                                    <a href="@StudentLinks.Screen(row.Id, "Edit", back)" aria-label="Sửa @row.Code" title="Sửa hồ sơ"><partial name="_ActionIcon" model='@("pencil")' /></a>
+                                    <a class="as-delete" href="@StudentLinks.Screen(row.Id, "Delete", back)" aria-label="Xóa @row.Code" title="Xóa hồ sơ"><partial name="_ActionIcon" model='@("trash")' /></a>
+                                }
+                            </div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <footer class="as-list-foot">
+                <span>Hiển thị @first–@(first + Model.Page.Rows.Count - 1) trong @Model.Page.Total hồ sơ</span>
+                <partial name="_Pagination" model='@(new ManagementPagination(Model.Page.Number, Model.Page.Pages, page => StudentLinks.List(query with { Page = page }), "Trang danh sách sinh viên"))' />
+            </footer>
+        }
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/features/admin-students.js" asp-append-version="true" defer></script>
+}

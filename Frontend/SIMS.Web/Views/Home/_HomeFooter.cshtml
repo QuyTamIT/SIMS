@@ -1,0 +1,44 @@
+<footer class="public-footer home-footer">
+    <div class="home-footer-inner">
+        <div class="home-footer-top">
+            <div class="home-footer-brand">
+                <a class="brand-link" href="/" aria-label="SIMS · Trang chủ">
+                    <partial name="~/Views/Shared/Components/_Brand.cshtml" />
+                </a>
+                <p class="home-footer-tagline">
+                    Cổng thông tin quản lý học vụ dành cho quản trị viên, giảng viên và sinh viên.
+                </p>
+            </div>
+
+            <div class="home-footer-links">
+                <nav class="home-footer-group" aria-label="Điều hướng trang chủ">
+                    <h2>Khám phá</h2>
+                    <ul>
+                        <li><a href="/#roles">Ba phân hệ</a></li>
+                        <li><a href="/#features">Quy trình kết nối</a></li>
+                        <li><a href="/#how-it-works">Truy cập nhanh</a></li>
+                        <li><a href="/Dashboard">Không gian làm việc</a></li>
+                    </ul>
+                </nav>
+
+                <nav class="home-footer-group" aria-label="Hỗ trợ tài khoản">
+                    <h2>Tài khoản &amp; Hỗ trợ</h2>
+                    <ul>
+                        <li><a href="/Account/Login">Đăng nhập</a></li>
+                        <li><a href="/Account/Activation">Kích hoạt tài khoản</a></li>
+                        <li><a href="/Account/ForgotPassword">Quên mật khẩu</a></li>
+                        <li><a href="/Account/RequestAccess">Yêu cầu tài khoản</a></li>
+                        <li><a href="/Home/Privacy">Quyền truy cập &amp; Hồ sơ</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="home-footer-bottom">
+            <span class="home-footer-copy">© @DateTime.Now.Year SIMS — Hệ thống Quản lý Thông tin Sinh viên</span>
+            <div class="home-footer-theme">
+                <partial name="~/Views/Shared/Account/_Appearance.cshtml" model='@("public-footer")' />
+            </div>
+        </div>
+    </div>
+</footer>
