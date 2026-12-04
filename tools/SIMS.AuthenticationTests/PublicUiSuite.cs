@@ -18,7 +18,7 @@ internal static class PublicUiSuite
                 html.Contains("public-footer") && html.Contains("/Account/RequestAccess"), "Public page landmarks/navigation missing.");
             Expect(!html.Contains(app.Store.User.Email!) && !html.Contains("SELF-STUDENT") && !html.Contains("SIMS.Web"), "Public page leaked records/scaffold copy.");
         });
-        foreach (var path in new[] { "/Account/ForgotPassword", "/Account/RequestAccess", "/Account/Activation" })
+        foreach (var path in new[] { "/Account/ForgotPassword", "/Account/Activation" })
         {
             await Check("Account support GET is truthful and anonymous: " + path, async app =>
             {
@@ -31,6 +31,20 @@ internal static class PublicUiSuite
                 Expect((await client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode == HttpStatusCode.MethodNotAllowed, "Informational page accepted writes.");
             });
         }
+        await Check("Public RequestAccess renders verified-free online request form and validates CSRF", async app =>
+        {
+            using var client = app.Client();
+            var response = await client.GetAsync("/Account/RequestAccess");
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Expect(response.StatusCode == HttpStatusCode.OK && response.Headers.CacheControl?.NoStore == true, "RequestAccess not available/no-store.");
+            Expect(html.Contains("request-access.css") && html.Contains("data-request-access-form") && Token(html).Length > 0 &&
+                html.Contains("name=\"FullName\"") && html.Contains("name=\"Email\"") && html.Contains("name=\"AcademicCode\"") &&
+                html.Contains("name=\"RequestedRole\"") && html.Contains("name=\"DepartmentId\"") && !html.Contains("style=\"") &&
+                !html.Contains("/Account/Register") && !html.Contains(app.Store.User.Email!) && !html.Contains("SELF-STUDENT"),
+                "RequestAccess form contract invalid or leaked data.");
+            Expect((await client.PostAsync("/Account/RequestAccess", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode == HttpStatusCode.BadRequest,
+                "RequestAccess accepted POST without anti-forgery token.");
+        });
         await Check("Support pages do not enumerate or echo user/role query input", async app =>
         {
             using var client = app.Client();

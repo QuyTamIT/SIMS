@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/css/features/public.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/features/auth.css" asp-append-version="true" />
     @if (loginPage) { <link rel="stylesheet" href="~/css/features/login.css" asp-append-version="true" /> }
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="auth-layout @(loginPage ? "login-layout" : null)">
 <a class="dashboard-skip" href="#main-content">Đến nội dung tài khoản</a>

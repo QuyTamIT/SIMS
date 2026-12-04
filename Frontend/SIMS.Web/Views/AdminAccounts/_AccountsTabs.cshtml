@@ -1,0 +1,18 @@
+@model (string ActiveTab, int PendingCount)
+<nav class="adm-tabs-wrap" aria-label="Phân hệ quản lý tài khoản">
+    <div class="adm-tabs" role="tablist">
+        <a class="adm-tab @(Model.ActiveTab == "accounts" ? "is-active" : null)"
+           href="/Admin/Accounts"
+           aria-current="@(Model.ActiveTab == "accounts" ? "page" : null)">
+            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
+            <span>Tài khoản hệ thống</span>
+        </a>
+        <a class="adm-tab @(Model.ActiveTab == "requests" ? "is-active" : null)"
+           href="/Admin/Accounts/Requests"
+           aria-current="@(Model.ActiveTab == "requests" ? "page" : null)">
+            <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
+            <span>Yêu cầu cấp tài khoản</span>
+            <span class="adm-tab-badge @(Model.PendingCount == 0 ? "is-zero" : null)" aria-label="@Model.PendingCount yêu cầu chờ duyệt">@Model.PendingCount</span>
+        </a>
+    </div>
+</nav>

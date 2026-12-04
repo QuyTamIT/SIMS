@@ -1,0 +1,188 @@
+@using SIMS.Domain.Entities
+@model AccountAccessRequestList
+@{
+    ViewData["Title"] = "Yêu cầu cấp tài khoản";
+    var q = Model.Query;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/admin-accounts.css" asp-append-version="true" />
+}
+<div class="adm-acc-surface">
+    <div class="dashboard-heading">
+        <div>
+            <h1>Tài khoản &amp; yêu cầu cấp tài khoản</h1>
+            <p>Đối chiếu hồ sơ học vụ, xác thực quản trị viên khi phê duyệt và theo dõi lịch sử xử lý.</p>
+        </div>
+        <a class="btn btn-primary" href="/Admin/Accounts/Create">Tạo tài khoản</a>
+    </div>
+
+    <partial name="~/Views/AdminAccounts/_AccountsTabs.cshtml" model='@(("requests", Model.Counts.Pending))' />
+
+    <section class="adm-stat-grid" aria-label="Tổng quan trạng thái yêu cầu">
+        <a class="adm-stat-card @(q.Status == "pending" ? "is-selected" : null)" href="@Url.Action("Requests", new { Status = "pending", q.Search, q.Role, q.DepartmentId })">
+            <div>
+                <span class="adm-stat-label">Đang chờ duyệt</span>
+                <span class="adm-stat-value">@Model.Counts.Pending</span>
+            </div>
+            <span class="adm-stat-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /></span>
+        </a>
+        <a class="adm-stat-card @(q.Status == "approved" ? "is-selected" : null)" href="@Url.Action("Requests", new { Status = "approved", q.Search, q.Role, q.DepartmentId })">
+            <div>
+                <span class="adm-stat-label">Đã phê duyệt</span>
+                <span class="adm-stat-value">@Model.Counts.Approved</span>
+            </div>
+            <span class="adm-stat-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /></span>
+        </a>
+        <a class="adm-stat-card @(q.Status == "rejected" ? "is-selected" : null)" href="@Url.Action("Requests", new { Status = "rejected", q.Search, q.Role, q.DepartmentId })">
+            <div>
+                <span class="adm-stat-label">Đã từ chối</span>
+                <span class="adm-stat-value">@Model.Counts.Rejected</span>
+            </div>
+            <span class="adm-stat-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' /></span>
+        </a>
+        <a class="adm-stat-card @(q.Status == "all" ? "is-selected" : null)" href="@Url.Action("Requests", new { Status = "all", q.Search, q.Role, q.DepartmentId })">
+            <div>
+                <span class="adm-stat-label">Tổng yêu cầu</span>
+                <span class="adm-stat-value">@Model.Counts.Total</span>
+            </div>
+            <span class="adm-stat-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
+        </a>
+    </section>
+
+    <form method="get" action="/Admin/Accounts/Requests" class="adm-filter-panel">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label" for="ReqSearch">Tìm kiếm</label>
+                <input id="ReqSearch" name="Search" value="@q.Search" maxlength="128" class="form-control" placeholder="Họ tên, email, mã số hoặc người duyệt" />
+            </div>
+            <div class="col-lg-2 col-md-3 col-6">
+                <label class="form-label" for="ReqStatus">Trạng thái</label>
+                <select id="ReqStatus" name="Status" class="form-select">
+                    <option value="pending" selected="@(q.Status == "pending")">Chờ duyệt</option>
+                    <option value="approved" selected="@(q.Status == "approved")">Đã phê duyệt</option>
+                    <option value="rejected" selected="@(q.Status == "rejected")">Đã từ chối</option>
+                    <option value="all" selected="@(q.Status == "all")">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-3 col-6">
+                <label class="form-label" for="ReqRole">Vai trò</label>
+                <select id="ReqRole" name="Role" class="form-select">
+                    <option value="all" selected="@(q.Role == "all")">Tất cả</option>
+                    <option value="Student" selected="@(q.Role == "Student")">Student</option>
+                    <option value="Faculty" selected="@(q.Role == "Faculty")">Faculty</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label" for="ReqDept">Khoa</label>
+                <select id="ReqDept" name="DepartmentId" class="form-select">
+                    <option value="">Tất cả khoa</option>
+                    @foreach (var dept in Model.Departments)
+                    {
+                        <option value="@dept.Id" selected="@(q.DepartmentId == dept.Id)">@dept.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Lọc</button>
+                <a class="btn btn-outline-secondary" href="/Admin/Accounts/Requests">Đặt lại</a>
+            </div>
+        </div>
+    </form>
+
+    <section class="dashboard-panel">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Danh sách yêu cầu cấp tài khoản; cuộn ngang để xem thêm">
+            <table class="table align-middle">
+                <caption>@Model.Page.Total yêu cầu phù hợp · Trang @Model.Page.Number/@Model.Page.Pages</caption>
+                <thead>
+                    <tr>
+                        <th>Người yêu cầu</th>
+                        <th>Vai trò &amp; mã học vụ</th>
+                        <th>Khoa</th>
+                        <th>Xác minh hồ sơ</th>
+                        <th>Trạng thái &amp; xử lý</th>
+                        <th><span class="visually-hidden">Thao tác</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Rows)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@row.FullName</strong><br />
+                                <span class="adm-sub-text">@row.Email</span>
+                            </td>
+                            <td>
+                                <span class="adm-role-chip">@row.RequestedRole</span>
+                                <div class="adm-code-text mt-1">@row.AcademicCode</div>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(row.DepartmentCode))
+                                {
+                                    <span>@row.DepartmentCode</span><br />
+                                    <span class="adm-sub-text">@row.DepartmentName</span>
+                                }
+                                else
+                                {
+                                    <span class="adm-sub-text">Không chỉ định</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.VerificationStatus == AccountAccessVerificationStatus.Verified)
+                                {
+                                    <span class="adm-pill adm-pill-verified"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /> Hợp lệ</span>
+                                }
+                                else if (row.VerificationStatus == AccountAccessVerificationStatus.NeedsAttention)
+                                {
+                                    <span class="adm-pill adm-pill-rejected"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /> Cần kiểm tra</span>
+                                }
+                                else
+                                {
+                                    <span class="adm-pill adm-pill-neutral"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("help")' /> Chưa xác minh</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.Status == AccountAccessRequestStatus.Pending)
+                                {
+                                    <span class="adm-pill adm-pill-pending"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /> Chờ duyệt</span>
+                                }
+                                else if (row.Status == AccountAccessRequestStatus.Approved)
+                                {
+                                    <span class="adm-pill adm-pill-approved"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /> Đã phê duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="adm-pill adm-pill-rejected"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("attention")' /> Đã từ chối</span>
+                                }
+                                <div class="adm-sub-text mt-1">Gửi: @row.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                @if (!string.IsNullOrEmpty(row.ReviewedByDisplay))
+                                {
+                                    <div class="adm-sub-text">Duyệt bởi: @row.ReviewedByDisplay</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" href="/Admin/Accounts/Requests/@row.Id">Xem &amp; xử lý</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Page.Total == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-secondary">Không có yêu cầu cấp tài khoản phù hợp với bộ lọc hiện tại.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <nav aria-label="Phân trang yêu cầu cấp tài khoản" class="d-flex gap-3 mt-3">
+        @if (Model.Page.Number > 1)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Requests", new { q.Search, q.Status, q.Role, q.DepartmentId, Page = Model.Page.Number - 1 })">Trang trước</a>
+        }
+        @if (Model.Page.Number < Model.Page.Pages)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Requests", new { q.Search, q.Status, q.Role, q.DepartmentId, Page = Model.Page.Number + 1 })">Trang sau</a>
+        }
+    </nav>
+</div>

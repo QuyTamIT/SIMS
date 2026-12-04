@@ -1,0 +1,588 @@
+/* Admin Accounts & Access Requests workspace styling: Inter, 12px radius, 8px spacing, Light/Dark/System tokens. */
+@font-face {
+    font-family: "Inter";
+    src: url("/fonts/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+.adm-acc-surface {
+    --adm-radius: 12px;
+    --adm-card-bg: var(--sims-surface);
+    --adm-muted-bg: var(--sims-hover);
+    --adm-border: var(--sims-border);
+    --adm-primary: var(--sims-primary);
+    --adm-tint: var(--sims-tint);
+    --adm-warn-bg: rgba(180, 83, 9, 0.12);
+    --adm-warn-fg: #b45309;
+    --adm-ok-bg: rgba(16, 185, 129, 0.14);
+    --adm-ok-fg: #047857;
+    --adm-err-bg: rgba(220, 38, 38, 0.12);
+    --adm-err-fg: #b91c1c;
+    --adm-ease: cubic-bezier(.2, .8, .2, 1);
+    font-family: "Inter", var(--sims-font);
+    letter-spacing: -0.01em;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .adm-acc-surface {
+        --adm-warn-bg: rgba(245, 158, 11, 0.16);
+        --adm-warn-fg: #fbbf24;
+        --adm-ok-bg: rgba(52, 211, 153, 0.16);
+        --adm-ok-fg: #34d399;
+        --adm-err-bg: rgba(248, 113, 113, 0.16);
+        --adm-err-fg: #f87171;
+    }
+}
+
+:root[data-theme="dark"] .adm-acc-surface {
+    --adm-warn-bg: rgba(245, 158, 11, 0.16);
+    --adm-warn-fg: #fbbf24;
+    --adm-ok-bg: rgba(52, 211, 153, 0.16);
+    --adm-ok-fg: #34d399;
+    --adm-err-bg: rgba(248, 113, 113, 0.16);
+    --adm-err-fg: #f87171;
+}
+
+/* Segmented Navigation Tabs (coaxial single-container bar) */
+.adm-tabs-wrap {
+    margin-bottom: 24px;
+}
+
+.adm-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--adm-radius);
+    background: var(--adm-muted-bg);
+    border: 1px solid var(--adm-border);
+    max-width: 100%;
+}
+
+.adm-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sims-muted);
+    text-decoration: none;
+    transition: background-color 0.2s var(--adm-ease), color 0.2s var(--adm-ease);
+}
+
+.adm-tab:hover {
+    color: var(--sims-text);
+    background: rgba(255, 255, 255, 0.35);
+}
+
+:root[data-theme="dark"] .adm-tab:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.adm-tab.is-active {
+    background: var(--adm-card-bg);
+    color: var(--sims-text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--adm-border);
+}
+
+.adm-tab .dashboard-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--adm-primary);
+}
+
+.adm-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--adm-warn-bg);
+    color: var(--adm-warn-fg);
+}
+
+.adm-tab-badge.is-zero {
+    background: var(--adm-muted-bg);
+    color: var(--sims-muted);
+    border: 1px solid var(--adm-border);
+}
+
+/* Metric filter tiles */
+.adm-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.adm-stat-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--adm-radius);
+    background: var(--adm-card-bg);
+    border: 1px solid var(--adm-border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s var(--adm-ease), transform 0.2s var(--adm-ease);
+}
+
+.adm-stat-card:hover {
+    border-color: var(--adm-primary);
+    transform: translateY(-1px);
+}
+
+.adm-stat-card.is-selected {
+    border-color: var(--adm-primary);
+    background: var(--adm-tint);
+}
+
+.adm-stat-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--sims-muted);
+    margin-bottom: 4px;
+}
+
+.adm-stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.adm-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--adm-muted-bg);
+    color: var(--adm-primary);
+    flex-shrink: 0;
+}
+
+.adm-stat-icon .dashboard-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Filter card & table */
+.adm-filter-panel {
+    background: var(--adm-card-bg);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.adm-acc-surface .form-control,
+.adm-acc-surface .form-select,
+.adm-acc-surface .btn {
+    border-radius: var(--adm-radius);
+}
+
+.adm-acc-surface .dashboard-panel {
+    border-radius: var(--adm-radius);
+}
+
+/* Status & role badges (icon + text, never color alone) */
+.adm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.adm-pill .dashboard-icon {
+    width: 13px;
+    height: 13px;
+}
+
+.adm-pill-pending {
+    background: var(--adm-warn-bg);
+    color: var(--adm-warn-fg);
+}
+
+.adm-pill-approved,
+.adm-pill-verified {
+    background: var(--adm-ok-bg);
+    color: var(--adm-ok-fg);
+}
+
+.adm-pill-rejected,
+.adm-pill-danger {
+    background: var(--adm-err-bg);
+    color: var(--adm-err-fg);
+}
+
+.adm-pill-neutral {
+    background: var(--adm-muted-bg);
+    color: var(--sims-muted);
+    border: 1px solid var(--adm-border);
+}
+
+.adm-role-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--adm-tint);
+    color: var(--adm-primary);
+}
+
+.adm-code-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sims-text);
+}
+
+.adm-sub-text {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Request Details 2-column grid */
+.adm-review-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.adm-review-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.adm-review-title h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.adm-review-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.adm-review-stack {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.adm-card {
+    background: var(--adm-card-bg);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    padding: 24px;
+    min-width: 0;
+}
+
+.adm-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.adm-card-head h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.adm-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.adm-kv-item.is-full {
+    grid-column: 1 / -1;
+}
+
+.adm-kv-item dt {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sims-muted);
+    margin-bottom: 4px;
+}
+
+.adm-kv-item dd {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sims-text);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Verification checklist */
+.adm-check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    display: grid;
+    gap: 8px;
+}
+
+.adm-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--adm-radius);
+    background: var(--adm-muted-bg);
+    border: 1px solid var(--adm-border);
+}
+
+.adm-check-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.adm-check-icon.is-pass {
+    background: var(--adm-ok-bg);
+    color: var(--adm-ok-fg);
+}
+
+.adm-check-icon.is-fail {
+    background: var(--adm-err-bg);
+    color: var(--adm-err-fg);
+}
+
+.adm-check-icon .dashboard-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.adm-check-body strong {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sims-text);
+}
+
+.adm-check-body span {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin-top: 2px;
+    line-height: 1.45;
+}
+
+.adm-notice-box {
+    padding: 12px 16px;
+    border-radius: var(--adm-radius);
+    border: 1px solid var(--adm-border);
+    background: var(--adm-muted-bg);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.adm-notice-box.is-warn {
+    background: var(--adm-warn-bg);
+    color: var(--adm-warn-fg);
+}
+
+.adm-notice-box.is-ok {
+    background: var(--adm-ok-bg);
+    color: var(--adm-ok-fg);
+}
+
+.adm-notice-box.is-err {
+    background: var(--adm-err-bg);
+    color: var(--adm-err-fg);
+}
+
+.adm-reason-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.adm-preset-btn {
+    border: 1px solid var(--adm-border);
+    background: var(--adm-muted-bg);
+    color: var(--sims-text);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    min-height: 30px;
+}
+
+.adm-preset-btn:hover {
+    border-color: var(--adm-primary);
+    color: var(--adm-primary);
+}
+
+/* Processing timeline & safe AuditLog list */
+.adm-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.adm-timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--adm-radius);
+    border: 1px solid var(--adm-border);
+    background: var(--adm-muted-bg);
+}
+
+.adm-timeline-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--adm-primary);
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.adm-timeline-dot.is-rejected {
+    background: var(--adm-err-fg);
+}
+
+.adm-timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.adm-timeline-meta strong {
+    font-size: 0.875rem;
+    color: var(--sims-text);
+}
+
+.adm-timeline-time {
+    font-size: 0.75rem;
+    color: var(--sims-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-timeline-detail {
+    font-size: 0.8125rem;
+    color: var(--sims-muted);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.adm-audit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.adm-audit-row {
+    padding: 10px 12px;
+    border-radius: var(--adm-radius);
+    border: 1px solid var(--adm-border);
+    font-size: 0.8125rem;
+}
+
+.adm-audit-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.adm-audit-json {
+    color: var(--sims-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 991.98px) {
+    .adm-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-review-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .adm-stat-grid,
+    .adm-kv-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .adm-card {
+        padding: 16px;
+    }
+
+    .adm-tabs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-tab,
+    .adm-stat-card {
+        transition-duration: 0.001ms !important;
+    }
+}

@@ -1,10 +1,172 @@
-@{Layout = "~/Views/Shared/Layouts/_AuthLayout.cshtml"; ViewData["Title"] = "Yêu cầu cấp tài khoản";}
-<div class="auth-frame"><partial name="~/Views/Shared/Account/_AuthIntroduction.cshtml" /><section class="auth-form-panel" aria-labelledby="access-title"><div class="auth-form-content">
-    <span class="auth-page-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
-    <h1 id="access-title">Bắt đầu với SIMS</h1>
-    <p class="auth-form-lead">Tài khoản được đơn vị quản lý cấp và liên kết với hồ sơ của bạn.</p>
-    <ol class="auth-steps"><li><strong>Liên hệ quản trị viên hoặc đơn vị đào tạo.</strong> Chuẩn bị thông tin định danh và mã hồ sơ nếu có.</li><li><strong>Xác minh nhu cầu truy cập.</strong> Đơn vị quản lý kiểm tra hồ sơ và cấp vai trò phù hợp.</li><li><strong>Nhận thông tin tài khoản riêng.</strong> Mở liên kết thiết lập mật khẩu do quản trị viên cấp để bắt đầu.</li></ol>
-    <div class="auth-note"><strong>Cấp quyền có xác minh</strong><p>Trang này hướng dẫn cách yêu cầu tài khoản; không gửi yêu cầu tự động hoặc tự cấp quyền truy cập.</p></div>
-    <a class="btn btn-primary login-submit" href="/Account/Activation">Đã nhận tài khoản? <span>Xem cách kích hoạt <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></span></a>
-    <p class="auth-secondary-help">Đã sẵn sàng? <a href="/Account/Login">Đăng nhập SIMS</a>.</p>
-</div><partial name="~/Views/Shared/Account/_AuthLinks.cshtml" /></section></div>
+@model SIMS.Web.Models.Accounts.RequestAccessForm
+@{
+    Layout = "~/Views/Shared/Layouts/_AuthLayout.cshtml";
+    ViewData["Title"] = "Yêu cầu cấp tài khoản";
+    var submitted = ViewData["RequestSubmitted"] is true;
+    var selectedRole = Model.RequestedRole == "Faculty" ? "Faculty" : "Student";
+    var roleCodeLabel = selectedRole == "Faculty" ? "Mã giảng viên" : "Mã sinh viên";
+    var roleCodePlaceholder = selectedRole == "Faculty" ? "VD: GV001" : "VD: SV2026001";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/features/request-access.css" asp-append-version="true" />
+}
+<div class="auth-frame req-frame req-surface">
+    <partial name="~/Views/Shared/Account/_AuthIntroduction.cshtml" />
+    <section class="auth-form-panel" aria-labelledby="access-title">
+        <div class="auth-form-content">
+            <span class="auth-page-icon"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' /></span>
+
+            <div class="req-header-block">
+                <h1 id="access-title">Yêu cầu cấp tài khoản SIMS</h1>
+                <p>Gửi thông tin để quản trị viên đối chiếu hồ sơ học vụ và phê duyệt thủ công. Hệ thống không tự động tạo tài khoản hay mật khẩu mặc định.</p>
+            </div>
+
+            @if (submitted)
+            {
+                <div class="req-confirm-card" role="status" aria-live="polite" data-request-submitted="true">
+                    <div class="req-confirm-banner">
+                        <span class="req-confirm-badge"><partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("check")' /></span>
+                        <div>
+                            <strong>Đã tiếp nhận yêu cầu cấp tài khoản</strong>
+                            <span>Yêu cầu đã được lưu vào hàng đợi quản trị để xác minh hồ sơ.</span>
+                        </div>
+                    </div>
+
+                    <dl class="req-summary-list">
+                        <div class="req-summary-item">
+                            <dt>Họ và tên</dt>
+                            <dd>@Model.FullName</dd>
+                        </div>
+                        <div class="req-summary-item">
+                            <dt>Email nhận tài khoản</dt>
+                            <dd>@Model.Email</dd>
+                        </div>
+                        <div class="req-summary-item">
+                            <dt>Vai trò yêu cầu</dt>
+                            <dd>@(selectedRole == "Faculty" ? "Giảng viên (Faculty)" : "Sinh viên (Student)")</dd>
+                        </div>
+                        <div class="req-summary-item">
+                            <dt>@roleCodeLabel</dt>
+                            <dd>@Model.AcademicCode</dd>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.SubmittedDepartmentLabel))
+                        {
+                            <div class="req-summary-item">
+                                <dt>Khoa / đơn vị</dt>
+                                <dd>@Model.SubmittedDepartmentLabel</dd>
+                            </div>
+                        }
+                        <div class="req-summary-item">
+                            <dt>Trạng thái xử lý</dt>
+                            <dd><span class="req-status-pill">Đang chờ duyệt</span></dd>
+                        </div>
+                    </dl>
+
+                    <div class="req-policy-notice mt-3 mb-0">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
+                        <span>Sau khi quản trị viên xác minh hồ sơ và phê duyệt, liên kết thiết lập mật khẩu dùng một lần (hiệu lực 30 phút) sẽ được cấp riêng qua kênh nội bộ để bạn tự đặt mật khẩu tại SIMS.</span>
+                    </div>
+
+                    <div class="req-confirm-actions">
+                        <a class="btn btn-primary" href="/Account/Activation">Xem hướng dẫn kích hoạt <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' /></a>
+                        <a class="btn btn-outline-secondary" href="/Account/Login">Quay lại đăng nhập</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <form method="post" action="/Account/RequestAccess" data-ui-form data-request-access-form>
+                    @Html.AntiForgeryToken()
+                    <partial name="~/Views/Shared/Account/_AuthValidationSummary.cshtml" />
+
+                    <div class="req-role-field">
+                        <div class="req-label-row mb-2">
+                            <span class="form-label">Vai trò yêu cầu<span class="req-required-mark" aria-hidden="true">*</span></span>
+                        </div>
+                        <div class="req-role-switch" role="radiogroup" aria-label="Vai trò yêu cầu" data-role-switch data-active-index="@(selectedRole == "Faculty" ? "1" : "0")">
+                            <span class="req-role-thumb" aria-hidden="true"></span>
+                            <label class="req-role-option" data-checked="@(selectedRole == "Student" ? "true" : "false")">
+                                <input class="req-role-radio" type="radio" name="RequestedRole" value="Student" checked="@(selectedRole == "Student")" />
+                                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("people")' />
+                                <span>Sinh viên (Student)</span>
+                            </label>
+                            <label class="req-role-option" data-checked="@(selectedRole == "Faculty" ? "true" : "false")">
+                                <input class="req-role-radio" type="radio" name="RequestedRole" value="Faculty" checked="@(selectedRole == "Faculty")" />
+                                <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("courses")' />
+                                <span>Giảng viên (Faculty)</span>
+                            </label>
+                        </div>
+                        <span asp-validation-for="RequestedRole" class="field-error"></span>
+                    </div>
+
+                    <div class="req-grid">
+                        <div class="req-field">
+                            <div class="req-label-row">
+                                <label asp-for="FullName" class="form-label">Họ và tên<span class="req-required-mark" aria-hidden="true">*</span></label>
+                            </div>
+                            <input asp-for="FullName" class="form-control" autocomplete="name" maxlength="128" placeholder="VD: Nguyễn Văn An" required aria-describedby="req-fullname-error" />
+                            <span id="req-fullname-error" asp-validation-for="FullName" class="field-error"></span>
+                        </div>
+
+                        <div class="req-field">
+                            <div class="req-label-row">
+                                <label asp-for="Email" class="form-label">Email<span class="req-required-mark" aria-hidden="true">*</span></label>
+                            </div>
+                            <input asp-for="Email" class="form-control" type="email" autocomplete="email" maxlength="254" placeholder="name@sims.edu.vn" required aria-describedby="req-email-error" />
+                            <span id="req-email-error" asp-validation-for="Email" class="field-error"></span>
+                        </div>
+
+                        <div class="req-field">
+                            <div class="req-label-row">
+                                <label asp-for="AcademicCode" class="form-label"><span data-academic-code-label>@roleCodeLabel</span><span class="req-required-mark" aria-hidden="true">*</span></label>
+                            </div>
+                            <input asp-for="AcademicCode" class="form-control" autocomplete="off" minlength="2" maxlength="64" placeholder="@roleCodePlaceholder" required aria-describedby="req-code-error" />
+                            <span id="req-code-error" asp-validation-for="AcademicCode" class="field-error"></span>
+                        </div>
+
+                        <div class="req-field">
+                            <div class="req-label-row">
+                                <label asp-for="DepartmentId" class="form-label">Khoa / đơn vị @if (Model.DepartmentRequired) {<span class="req-required-mark" aria-hidden="true">*</span>}</label>
+                            </div>
+                            <select asp-for="DepartmentId" class="form-select" required="@Model.DepartmentRequired" aria-describedby="req-dept-error">
+                                <option value="">@(Model.Departments.Count == 0 ? "Chưa có dữ liệu khoa" : "Chọn khoa / đơn vị")</option>
+                                @foreach (var dept in Model.Departments)
+                                {
+                                    <option value="@dept.Id">@dept.Name</option>
+                                }
+                            </select>
+                            <span id="req-dept-error" asp-validation-for="DepartmentId" class="field-error"></span>
+                        </div>
+
+                        <div class="req-field req-field-full">
+                            <div class="req-label-row">
+                                <label asp-for="Note" class="form-label">Ghi chú cho quản trị viên (tùy chọn)</label>
+                                <span class="req-counter" data-note-counter>0 / 500</span>
+                            </div>
+                            <textarea asp-for="Note" class="form-control" maxlength="500" rows="3" placeholder="VD: Thông tin lớp, bộ môn hoặc ghi chú đối chiếu hồ sơ..."></textarea>
+                            <span asp-validation-for="Note" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="req-policy-notice">
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("shield")' />
+                        <span>Yêu cầu chỉ được phê duyệt khi mã số và email khớp hồ sơ học vụ chưa liên kết. Liên kết thiết lập mật khẩu sẽ do quản trị viên bàn giao riêng.</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary login-submit req-submit-btn">
+                        <span>Gửi yêu cầu cấp tài khoản</span>
+                        <partial name="~/Views/Shared/Components/_Icon.cshtml" model='@("arrow-right")' />
+                    </button>
+                    <p class="form-submit-status" role="status" hidden>Đang gửi yêu cầu…</p>
+                </form>
+
+                <p class="auth-secondary-help">Đã có liên kết thiết lập mật khẩu? <a href="/Account/Activation">Xem hướng dẫn kích hoạt</a> hoặc <a href="/Account/Login">Đăng nhập SIMS</a>.</p>
+            }
+        </div>
+        <partial name="~/Views/Shared/Account/_AuthLinks.cshtml" />
+    </section>
+</div>
+@section Scripts {
+    <partial name="~/Views/Shared/Forms/_ValidationScriptsPartial.cshtml" />
+    <script src="~/js/features/request-access.js" asp-append-version="true" defer></script>
+}

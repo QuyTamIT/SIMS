@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IWorkflowReports,WorkflowReports>();
         services.AddScoped<IWorkQueueQueries,WorkQueueQueries>();
         services.AddScoped<SIMS.Application.Accounts.IAccountManagement,SIMS.Persistence.Accounts.AccountManagement>();
+        services.AddScoped<SIMS.Application.Accounts.IAccountAccessRequestService,SIMS.Persistence.Accounts.AccountAccessRequestService>();
         services.AddScoped<SIMS.Application.Accounts.IProfileProvisioning,SIMS.Application.Accounts.ProfileProvisioning>();
         services.AddScoped<SIMS.Application.Transfers.IAcademicTransfers,SIMS.Persistence.Transfers.AcademicTransfers>();
         services.Configure<DataProtectionTokenProviderOptions>(options=>options.TokenLifespan=TimeSpan.FromMinutes(30));
