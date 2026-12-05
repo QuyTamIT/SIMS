@@ -1,5 +1,11 @@
 # Công việc Bước 1
 
+## 05/12/2026 – Graphify cho hai agent
+
+- [x] Kiểm tra CLI và hai bản skill 0.9.110, lọc dữ liệu trước khi trích xuất, loại graph/cache khỏi Git.
+- [x] Dựng graph từ 318 tệp, kiểm chứng truy vấn quản lý tài khoản và thử cập nhật code-only trên dữ liệu giả lập. Xem [kết quả và giới hạn](../GRAPHIFY.md).
+- [x] Restore từ cache NuGet cục bộ, build đủ 5 project với 0 cảnh báo và 0 lỗi. Không chạy ứng dụng, migration, seed hoặc thao tác database.
+
 ## 05/12/2026 – Nghiệm thu SQL Server thật
 
 - [x] Xác minh backup, kiểm tra rollback sau lỗi 1934, áp ba migration còn thiếu và so sánh số dòng cả 16 bảng cũ.

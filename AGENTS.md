@@ -39,6 +39,14 @@ Mọi đường dẫn dưới đây tính từ root SIMS. Stack: C#, .NET 8, ASP
 
 ## Lệnh và kiểm chứng
 
+### Dùng Graphify trước khi sửa mã
+
+- Codex và Antigravity dùng chung `graphify-out/graph.json` tại root SIMS. Trước khi tìm kiếm diện rộng, chạy `graphify query "<symbol>"`. Nếu chưa có graph, agent đang giữ quyền ghi tạo bằng `graphify extract . --code-only`. Agent chỉ đọc có thể truy vấn graph hiện có.
+- Trước khi sửa mã, xác định phụ thuộc và nơi chịu ảnh hưởng bằng `graphify explain "<symbol>"`, `graphify affected "<symbol>"` hoặc `graphify path "<A>" "<B>"`. Mở tệp thật để xác minh khai báo, nơi gọi, đăng ký DI và test liên quan. Nếu graph thiếu kết quả, tìm theo tên trong phạm vi liên quan rồi mới mở rộng. Không suy ra rằng mã không được dùng chỉ vì graph thiếu cạnh.
+- Sau khi thêm, sửa, đổi tên hoặc xóa mã, agent đang ghi chạy `graphify update .` một lần trước bàn giao, rồi truy vấn lại symbol liên quan. Lệnh này dùng cấu hình `code_only` của lần trích xuất đầu. Chỉ dùng graph cục bộ được tạo theo [hướng dẫn Graphify](docs/GRAPHIFY.md). Không bật trích xuất cloud, Git hook hoặc watch mode.
+
+### Kiểm chứng solution
+
 Chạy từ root SIMS:
 
 ```powershell

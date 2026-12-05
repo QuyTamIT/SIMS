@@ -21,3 +21,8 @@
 # Shared agent rules/skills are versioned; keep only project Codex configuration.
 .codex/*
 !.codex/config.toml
+
+# Local Graphify graph, reports, sidecars and extraction caches
+graphify-out/
+.graphify/
+.graphify-cache/

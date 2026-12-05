@@ -1,5 +1,9 @@
 # SIMS - Bước 1: Khởi tạo nền tảng
 
+## 05/12/2026 – Tích hợp Graphify cục bộ
+
+Đã cấu hình graph code-only dùng chung cho Codex và Antigravity trên `chore/graphify-integration`. Hai agent truy vấn trước khi tìm rộng, phân tích phụ thuộc và đối chiếu mã thật trước khi sửa, cập nhật graph sau thay đổi mã. [Hướng dẫn và số liệu kiểm chứng](../GRAPHIFY.md) ghi phạm vi nguồn, các ngoại lệ và truy vấn của module tài khoản. Không thêm hook, watch mode hoặc trích xuất cloud.
+
 ## 05/12/2026 – Nghiệm thu quản lý tài khoản trên SIMSDb
 
 Đã sao lưu và xác minh backup, áp ba migration đã duyệt, đối chiếu số dòng của 16 bảng cũ và chạy Chromium với SQL Server thật. Bản sửa hai deadlock đạt 22/22 ca vòng đời và 135/135 kiểm tra .NET. Ca gửi lại đồng thời và truy vấn chỉ đọc xác nhận đúng một thư được gửi sau lỗi. Đủ điều kiện merge phần quản lý tài khoản. [Biên nhận, ảnh và giới hạn](../reports/features/account-management-acceptance.md)
