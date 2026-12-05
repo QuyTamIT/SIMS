@@ -1,5 +1,9 @@
 # SIMS - Bước 1: Khởi tạo nền tảng
 
+## 05/12/2026 – Hoàn tất nhận diện thương hiệu SIMS · Lối học
+
+Đã tiếp quản bàn giao từ Codex trên nhánh `feature/sims-brand-identity`, giữ nguyên thiết kế `Lối học` đã duyệt. Xác định nguyên nhân gốc khiến Student Sidebar và ứng dụng đang chạy còn hiện logo mũ tốt nghiệp cũ là bản build mặc định `Frontend/SIMS.Web/bin/Debug/net8.0/SIMS.Web.dll` còn lưu từ `01:47:48 AM` (cùng cache `*.dswa.cache.json` trùng key `f:\`/`F:\` trong `obj/` chặn rebuild mặc định) và bổ sung `?v=` cache-busting qua `IFileVersionProvider` cho `_Brand.cshtml`, `_BrandSymbol.cshtml`. Cài đặt cục bộ `logo-design-skill` tại `.agents/skills/logo-design/`, sửa metadata `fill` gốc trên 12 biến thể SVG `-dark`/`-black`/`-white` đạt `99–100/100` qua `svg_audit.py` (`0 FAIL, 0 WARN`), kiểm chứng lại 16 cặp SVG/PNG, 4 khung ICO, preview/shelf test và hoàn thiện [hướng dẫn thương hiệu Lối học](../design/loi-hoc.md). Build sạch output mặc định và bản cô lập đạt `0 warning, 0 error`; `84/84` kiểm tra .NET hồi quy (`public-ui`, `ui-foundation`, `offline`, `request-workflow`, `password-recovery`), `562/562` kiểm tra Chromium trực tiếp trên `http://localhost:5134` (trang public, auth, 3 role Sidebars ở 1440/375/320 px, Light/Dark/System và favicon) và cập nhật `graphify update .` (`2.368` nút, `7.024` cạnh).
+
 ## 05/12/2026 – Tích hợp Graphify cục bộ
 
 Đã cấu hình graph code-only dùng chung cho Codex và Antigravity trên `chore/graphify-integration`. Hai agent truy vấn trước khi tìm rộng, phân tích phụ thuộc và đối chiếu mã thật trước khi sửa, cập nhật graph sau thay đổi mã. [Hướng dẫn và số liệu kiểm chứng](../GRAPHIFY.md) ghi phạm vi nguồn, các ngoại lệ và truy vấn của module tài khoản. Không thêm hook, watch mode hoặc trích xuất cloud.
