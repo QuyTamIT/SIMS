@@ -13,6 +13,7 @@
 ## Thiết kế
 
 - [Design system SIMS](design/DESIGN.md)
+- [Nhận diện thương hiệu SIMS · Lối học](design/loi-hoc.md)
 - [Tham khảo Aljazeera](design/references/aljazeera/DESIGN.md)
 
 ## Yêu cầu và đặc tả

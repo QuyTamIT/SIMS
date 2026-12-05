@@ -1,5 +1,15 @@
 # Công việc Bước 1
 
+## 05/12/2026 – Hoàn tất nhận diện thương hiệu SIMS · Lối học
+
+- [x] Tiếp nhận bàn giao khóa bảo trì từ Codex trên `feature/sims-brand-identity`, dừng phiên `SIMS.Web` bản build cũ (`01:47:48 AM`) và lưu snapshot đối chiếu tại `.artifacts/loi-hoc-antigravity-20261205/before/`.
+- [x] Cài đặt cục bộ `kaankiziltug/logo-design-skill` tại `.agents/skills/logo-design/` (một bản dùng chung theo `AGENTS.md`).
+- [x] Sửa `fill` gốc trên 12 biến thể `-dark`/`-black`/`-white`, kiểm chứng `svg_audit.py` (`99–100/100`, `0 FAIL`, `0 WARN`), `verify_art.py` (16 cặp SVG/PNG, 4 khung ICO, 16–512 px) và `preview_sheet.py` (scale, 16/32 px, one-colour, reversed, shelf test).
+- [x] Bổ sung `IFileVersionProvider` (`?v=`) vào `_Brand.cshtml` và `_BrandSymbol.cshtml`; hoàn thiện [loi-hoc.md](../design/loi-hoc.md) và liên kết từ [DESIGN.md](../design/DESIGN.md), [mục lục tài liệu](../README.md).
+- [x] Cô lập cache `.dswa.cache.json` trùng đường dẫn trong `obj/`, rebuild output mặc định `Project_SIMS.sln` (`0 warning, 0 error`) và khởi chạy `SIMS.Web.exe` mới trên `http://localhost:5134`, `https://localhost:7042`.
+- [x] Chạy `SIMS.AuthenticationTests` (`8/8` public-ui, `7/7` ui-foundation, `57/57` offline, `5/5` request-workflow, `7/7` password-recovery = `84/84` PASS) và kiểm tra trình duyệt Chromium trực tiếp trên ứng dụng đang chạy (`562/562` PASS: toàn bộ public/auth, 3 role Sidebars ở 1440/375/320 px, Light/Dark/System, favicon; `0` lỗi JS/HTTP/logo; ghi nhận `203` cảnh báo CSP `style-src 'self'` có sẵn từ inline `style` ngoài phạm vi branding).
+- [x] Chạy `graphify update .` (`2.368` nút, `7.024` cạnh, `227` cụm), xác minh lại truy vấn và giải phóng khóa bảo trì.
+
 ## 05/12/2026 – Graphify cho hai agent
 
 - [x] Kiểm tra CLI và hai bản skill 0.9.110, lọc dữ liệu trước khi trích xuất, loại graph/cache khỏi Git.

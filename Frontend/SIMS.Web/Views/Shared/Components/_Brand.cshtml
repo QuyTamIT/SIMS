@@ -1,7 +1,16 @@
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersionProvider
+@{
+    var wordmark = FileVersionProvider.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/images/branding/wordmark.svg"));
+}
 <span class="sims-brand">
-    <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor" />
-        <path d="m8 14 10-5 10 5-10 5-10-5Zm4 3v7c4 3 8 3 12 0v-7M28 15v9" stroke="var(--brand-mark-ink, white)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
-    </svg>
-    <span class="brand-copy"><strong>SIMS</strong><small>Quản lý thông tin sinh viên</small></span>
+    <partial name="~/Views/Shared/Components/_BrandSymbol.cshtml" model='@("brand-mark")' />
+    <span class="brand-copy">
+        <strong>
+            <span class="visually-hidden">SIMS</span>
+            <svg class="brand-wordmark" viewBox="0 0 182 54" aria-hidden="true" focusable="false">
+                <use href="@(wordmark + "#wordmark")" />
+            </svg>
+        </strong>
+        <small>Quản lý thông tin sinh viên</small>
+    </span>
 </span>

@@ -1,2 +1,6 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none"><rect x="1" y="1" width="34" height="34" rx="10" fill="#155A37"/><path d="m8 14 10-5 10 5-10 5-10-5Zm4 3v7c4 3 8 3 12 0v-7M28 15v9" stroke="white" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#012B1D" role="img" aria-labelledby="title">
+  <title id="title">SIMS · Lối học · favicon</title>
+    <path fill="#012B1D" d="M3 0 H13 Q16 0 16 3 V13 Q16 16 13 16 H3 Q0 16 0 13 V3 Q0 0 3 0 Z"/>
+    <path fill="#FFFFFF" d="M1 13 V5 C1 2.79 2.79 1 5 1 H12 V4 H10 V6 H7 V8 H5 V10 H3 V13 Z"/>
+    <path fill="#01B36C" d="M15.0 3.0V11.0C15.0 13.21 13.21 15.0 11.0 15.0H4.0V12.0H6.0V10.0H9.0V8.0H11.0V6.0H13.0V3.0H15.0Z"/>
+</svg>

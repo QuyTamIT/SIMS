@@ -931,7 +931,6 @@
     width: 100%;
     height: 100%;
     display: block;
-    --brand-mark-ink: var(--sims-action-text);
 }
 
 .workspace-hub strong {

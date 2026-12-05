@@ -10,7 +10,7 @@ primary: "#155a37"
 
 # SIMS Design System (Premium UI/UX Overhaul)
 
-Quy chuẩn áp dụng đồng bộ toàn bộ hệ thống SIMS: Homepage, Login/auth, Student, Faculty và Administrator. Đây là nguồn quyết định trực quan duy nhất; loại bỏ mọi nhận diện phân mảnh. Triển khai hoàn toàn bằng Razor, Bootstrap 5, CSS Tokens và Vanilla JavaScript hiện có, không thêm React hoặc external CDN.
+Quy chuẩn áp dụng đồng bộ toàn bộ hệ thống SIMS: Homepage, Login/auth, Student, Faculty và Administrator. Đây là nguồn quyết định trực quan duy nhất; loại bỏ mọi nhận diện phân mảnh. Triển khai hoàn toàn bằng Razor, Bootstrap 5, CSS Tokens và Vanilla JavaScript hiện có, không thêm React hoặc external CDN. Xem quy chuẩn nhận diện logo và bảng màu thương hiệu tại [SIMS · Lối học](loi-hoc.md).
 
 ## 1. Mục tiêu và Phân cấp Trực quan
 
