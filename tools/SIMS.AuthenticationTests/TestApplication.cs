@@ -46,7 +46,7 @@ internal sealed class TestApplication(string environment = "Development", string
     internal Action<IServiceCollection>? ExtraServices { get; set; }
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment(environment).UseContentRoot(Path.GetFullPath("Frontend/SIMS.Web"));
+        builder.UseEnvironment(environment).UseContentRoot(FindWebContentRoot());
         builder.UseSetting("hostBuilder:reloadConfigOnChange", "false");
         if (connection is not null)
         {
@@ -93,6 +93,23 @@ internal sealed class TestApplication(string environment = "Development", string
             ExtraServices?.Invoke(services);
         });
     }
+    private static string FindWebContentRoot()
+    {
+        // Visual Studio testhost starts in the output folder, not the solution directory.
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+        {
+            var candidate = Path.Combine(folder.FullName, "Frontend", "SIMS.Web");
+            if (File.Exists(Path.Combine(candidate, "SIMS.Web.csproj")))
+                return candidate;
+        }
+
+        var fromWorkingDirectory = Path.GetFullPath("Frontend/SIMS.Web");
+        if (File.Exists(Path.Combine(fromWorkingDirectory, "SIMS.Web.csproj")))
+            return fromWorkingDirectory;
+
+        throw new DirectoryNotFoundException("SIMS.Web source directory was not found for the test host.");
+    }
+
     protected override IHost CreateHost(IHostBuilder builder)
     {
         var host = base.CreateHost(builder);

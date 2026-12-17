@@ -104,6 +104,9 @@ internal static class AuthenticationSuite
 
     internal static async Task<int> Complete(string mode)
     {
+        if (CollectedChecks.Value is not null)
+            return 0;
+
         Directory.CreateDirectory("tools/SIMS.AuthenticationTests/obj");
         await File.WriteAllTextAsync($"tools/SIMS.AuthenticationTests/obj/latest-{mode}-result.json", JsonSerializer.Serialize(
             new { Mode = mode, Passed = Results.Count - _failures, Failed = _failures, Checks = Results },
@@ -115,12 +118,15 @@ internal static class AuthenticationSuite
     internal static async Task Check(string name, Func<TestApplication, Task> test,
         string environment = "Development", string? connection = null)
     {
-        await using var app = new TestApplication(environment, connection);
+        var check = new OfflineCheck(name, test, environment, connection);
+        if (CollectedChecks.Value is { } collected)
+        {
+            collected.Add(check);
+            return;
+        }
         try
         {
-            await test(app);
-            Expect(app.ConnectionGuard.Attempts == 0, "Offline test attempted a database connection.");
-            Expect(!app.SensitiveLogDetected, "Sensitive data was found in captured logs.");
+            await RunOfflineCheckAsync(check);
             Console.WriteLine("PASS: " + name);
             Results.Add(new { Name = name, Status = "PASS" });
         }
@@ -131,6 +137,36 @@ internal static class AuthenticationSuite
             Console.WriteLine($"FAIL: {name} ({detail}).");
             Results.Add(new { Name = name, Status = "FAIL", Detail = detail });
         }
+    }
+
+    internal sealed record OfflineCheck(
+        string Name, Func<TestApplication, Task> Test, string Environment, string? Connection);
+
+    // Discovery records the same checks as the CLI, without creating a host or running assertions.
+    private static readonly AsyncLocal<List<OfflineCheck>?> CollectedChecks = new();
+
+    internal static async Task<IReadOnlyList<OfflineCheck>> CollectPhase8ChecksAsync()
+    {
+        var previous = CollectedChecks.Value;
+        var checks = new List<OfflineCheck>();
+        CollectedChecks.Value = checks;
+        try
+        {
+            await Phase8Suite.Run();
+            return checks.AsReadOnly();
+        }
+        finally
+        {
+            CollectedChecks.Value = previous;
+        }
+    }
+
+    internal static async Task RunOfflineCheckAsync(OfflineCheck check)
+    {
+        await using var app = new TestApplication(check.Environment, check.Connection);
+        await check.Test(app);
+        Expect(app.ConnectionGuard.Attempts == 0, "Offline test attempted a database connection.");
+        Expect(!app.SensitiveLogDetected, "Sensitive data was found in captured logs.");
     }
 
     internal static async Task<HttpResponseMessage> Login(HttpClient client, string email, string password, string? returnUrl = null)
