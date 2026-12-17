@@ -10,6 +10,8 @@ using SIMS.Persistence.Students;
 using SIMS.Application.Faculties;
 using SIMS.Persistence.Faculties;
 using SIMS.Application.Departments;
+using SIMS.Application.Semesters;
+using SIMS.Persistence.Semesters;
 using SIMS.Persistence.Departments;
 using SIMS.Application.Academics;
 using SIMS.Persistence.Common;
@@ -47,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IFacultyManagementService, FacultyManagementService>();
         services.AddScoped<IFacultyTransactionFactory, FacultyTransactionFactory>();
         services.AddScoped<IDepartmentStore, DepartmentStore>();
+        services.AddScoped<ISemesterNamingStore, SemesterNamingStore>();
         services.AddScoped<IDepartmentManagementService, DepartmentManagementService>();
         services.AddScoped<IAcademicTransactions, AcademicTransactions>();
         services.AddScoped<ICourseStore, CourseStore>();

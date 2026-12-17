@@ -19,7 +19,7 @@ public static class DashboardDisplay
     {
         "Dashboard" => "Tổng quan", "Students" => "Sinh viên", "Faculties" => "Giảng viên",
         "Departments" => "Khoa", "Courses" => role == DashboardRoutes.Student ? "Môn học của tôi" : "Môn học",
-        "Enrollments" => "Đăng ký học", "Grade Management" => "Quản lý điểm",
+        "Enrollments" => "Đăng ký học", "Grade Management" => "Quản lý điểm", "Semesters" => "Học kỳ",
         "User Management" => "Tài khoản", "Import / Export" => "Nhập / xuất dữ liệu",
         "My Courses" => "Môn phụ trách", "Course Registration" => "Đăng ký môn học",
         "My Enrollments" => "Đăng ký của tôi", "Academic Results" => "Kết quả học tập",
@@ -48,6 +48,7 @@ public static class DashboardDisplay
             items.Add(new("Faculties", "/Admin/Faculties", "people", section == ManagementSection.Faculties));
             items.Add(new("Departments", "/Admin/Departments", "building", section == ManagementSection.Departments));
             items.Add(new("Courses", "/Admin/Courses", "courses", section == ManagementSection.Courses));
+            items.Add(new("Semesters", "/Admin/Semesters", "records", section == ManagementSection.Semesters));
             items.Add(new("Enrollments", "/Admin/Enrollments", "records", section == ManagementSection.Enrollments));
             items.Add(new("Grade Management", "/Admin/Grades", "records", section == ManagementSection.Grades));
             items.Add(new("User Management", "/Admin/Accounts", "people", section == ManagementSection.Accounts));

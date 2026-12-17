@@ -23,6 +23,7 @@ internal static class Program
         if (args.SequenceEqual(new[] { "--faculty-offline" })) return await FacultyManagementSuite.Run();
         if (args.SequenceEqual(new[] { "--academic-offline" })) return await AcademicManagementSuite.Run();
         if (args.SequenceEqual(new[] { "--phase8-offline" })) return await Phase8Suite.Run();
+        if (args.SequenceEqual(new[] { "--semester-naming-offline" })) return await SemesterNamingSuite.Run();
         if (args.SequenceEqual(new[] { "--phase8-database-read" })) return await Phase8DatabaseRead.Run();
         if (args.SequenceEqual(new[] { "--academic-database-read" })) return await AcademicDatabaseRead.Run();
         if (args.SequenceEqual(new[] { "--academic-assignment" })) { await TeachingAssignmentSuite.Run(); return await AuthenticationSuite.Complete("academic-assignment"); }

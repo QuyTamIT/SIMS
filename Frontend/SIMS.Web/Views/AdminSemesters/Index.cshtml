@@ -1,0 +1,63 @@
+@using SIMS.Application.Semesters
+@model IReadOnlyList<SemesterNamingRow>
+@{
+    ViewData["Title"] = "Học kỳ";
+}
+<div class="dashboard-heading">
+    <div>
+        <p class="text-secondary">DỮ LIỆU HỌC VỤ</p>
+        <h1>Học kỳ</h1>
+        <p>Đặt tên theo mùa và năm, ví dụ Fall 2026. Tên này dùng chung cho Admin, Giảng viên và Sinh viên.</p>
+    </div>
+</div>
+@if (TempData["SemesterNamingSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+<section class="dashboard-panel p-4">
+    <p>Đổi tên không thay đổi thời gian học, trạng thái, đăng ký môn hoặc điểm đã lưu.</p>
+    @if (Model.Count == 0)
+    {
+        <p>Chưa có học kỳ.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">Tên hiện tại</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Tên mới</th></tr></thead>
+                <tbody>
+                @foreach (var term in Model)
+                {
+                    var year = term.StartDate.Year is >= 1900 and <= 9999 ? term.StartDate.Year : DateTime.UtcNow.Year;
+                    <tr>
+                        <th scope="row">@term.Name</th>
+                        <td>@DashboardDisplay.Date(term.StartDate) đến @DashboardDisplay.Date(term.EndDate)</td>
+                        <td>@(term.IsActive ? "Đang hoạt động" : "Không hoạt động")</td>
+                        <td>
+                            <form method="post" action="/Admin/Semesters/@term.Id/Rename" class="d-flex flex-wrap gap-2 align-items-end">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="expectedName" value="@term.Name" />
+                                <div>
+                                    <label for="season-@term.Id" class="form-label">Mùa</label>
+                                    <select id="season-@term.Id" class="form-select" name="season" required>
+                                        <option value="">Chọn mùa</option>
+                                        @foreach (var season in SemesterNaming.Seasons)
+                                        {
+                                            <option value="@season">@season</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="year-@term.Id" class="form-label">Năm</label>
+                                    <input id="year-@term.Id" type="number" class="form-control" name="year" min="1900" max="9999" value="@year" required />
+                                </div>
+                                <button type="submit" class="btn btn-primary">Lưu tên</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

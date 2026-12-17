@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SIMS.Web.Models;
 
-public enum ManagementSection { None, Students, Faculties, Departments, Courses, FacultyCourses, StudentCourses, Enrollments,Grades,StudentEnrollments,StudentGrades,FacultyGrades,Registration,Accounts,Imports,WorkQueue,Profile,Settings }
+public enum ManagementSection { None, Students, Faculties, Departments, Courses, FacultyCourses, StudentCourses, Enrollments,Grades,StudentEnrollments,StudentGrades,FacultyGrades,Registration,Accounts,Imports,WorkQueue,Profile,Settings,Semesters }
 public static class ManagementNavigation
 {
     public static string Path(ManagementSection section, string role = "Student") => section switch
@@ -12,6 +12,7 @@ public static class ManagementNavigation
         ManagementSection.Faculties => "/Admin/Faculties",
         ManagementSection.Departments => "/Admin/Departments",
         ManagementSection.Courses => "/Admin/Courses",
+        ManagementSection.Semesters => "/Admin/Semesters",
         ManagementSection.FacultyCourses => "/Faculty/Courses",
         ManagementSection.StudentCourses => "/Student/Courses",
         ManagementSection.Profile => (role == "Administrator" ? "/Admin" : role == "Faculty" ? "/Faculty" : "/Student") + "/Profile",
@@ -25,6 +26,7 @@ public static class ManagementNavigation
         ManagementSection.Faculties => "Giảng viên",
         ManagementSection.Departments => "Khoa",
         ManagementSection.Courses => "Môn học",
+        ManagementSection.Semesters => "Học kỳ",
         ManagementSection.FacultyCourses => "Môn phụ trách",
         ManagementSection.StudentCourses => "Môn của tôi",
         ManagementSection.Profile => "Hồ sơ của tôi",
