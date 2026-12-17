@@ -16,11 +16,20 @@ input, textarea { caret-color: var(--sims-primary); }
 .brand-link { display: inline-flex; text-decoration: none; color: var(--sims-action); min-width: 0; }
 .brand-link:hover { color: var(--sims-action); }
 .sims-brand { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
-.brand-mark { width: 2.5rem; height: 2.5rem; flex-shrink: 0; }
+.brand-mark { width: 2.5rem; height: 2.5rem; flex-shrink: 0; position: relative; z-index: 1; }
+.brand-mark-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brand-mark-wrap::before { content: ""; position: absolute; inset: -38%; border-radius: 50%; background: var(--sims-brand-ambient); pointer-events: none; z-index: 0; }
 .brand-wordmark { display: block; width: 3.25rem; height: 1.5rem; }
-.brand-mark, .brand-wordmark, .hub-mark { fill: #012B1D; }
-:root[data-theme="dark"] :is(.brand-mark, .brand-wordmark, .hub-mark) { fill: #fff; }
-:root[data-theme="dark"] .brand-step { fill: #01B36C; }
+.brand-mark, .brand-wordmark, .hub-mark { fill: var(--sims-brand-upper); }
+.brand-mark .brand-step { fill: var(--sims-brand-lower); }
+.brand-mark .brand-rim { fill: var(--sims-brand-rim); }
+.brand-mark .brand-rim-upper { fill: var(--sims-brand-rim-upper); }
+:root[data-theme="dark"] .hub-mark .brand-step { fill: var(--sims-brand-lower); }
+.brand-mark--flat .brand-rim, .brand-mark--flat .brand-rim-upper { display: none; }
+.brand-mark--flat .brand-step { fill: inherit; }
+@media (forced-colors: active) {
+    .brand-mark-wrap::before, .brand-mark .brand-rim, .brand-mark .brand-rim-upper { display: none; }
+}
 .brand-copy { display: flex; flex-direction: column; min-width: 0; }
 .brand-copy strong { font-size: 1.25rem; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; color: var(--sims-text); }
 .brand-copy small { font-size: .75rem; color: var(--sims-muted); line-height: 1.5; }
@@ -28,22 +37,22 @@ input, textarea { caret-color: var(--sims-primary); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .5rem 1rem; border-radius: var(--sims-radius); font: 600 .875rem/1.5 var(--sims-font); transition: box-shadow var(--sims-duration) var(--sims-ease), transform var(--sims-duration) var(--sims-ease), background-color var(--sims-duration) var(--sims-ease), color var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease); }
 .btn:focus { box-shadow: none; }
 .btn:focus-visible, .page-link:focus-visible { outline: 2px solid transparent; outline-offset: 3px; box-shadow: var(--sims-focus-ring); }
-.btn-primary { box-shadow: var(--sims-action-shadow); color: var(--sims-action-text); background: var(--sims-action); border-color: var(--sims-action); }
-.btn-primary:is(:hover, :active, :focus), .btn-primary.active { color: var(--sims-action-text); background: var(--sims-action-hover); border-color: var(--sims-action-hover); }
-.btn-primary:disabled { background: var(--sims-action); border-color: var(--sims-action); opacity: .6; }
-.btn-outline-primary, .btn-outline-secondary { color: var(--sims-text); border-color: var(--sims-border); background: var(--sims-surface); }
+.btn-primary { box-shadow: var(--sims-action-shadow); color: var(--sims-action-text); background: var(--sims-action-bg); border-color: var(--sims-action-border); }
+.btn-primary:is(:hover, :focus), .btn-primary.active { color: var(--sims-action-text); background: var(--sims-action-bg-hover); border-color: var(--sims-action-border-hover); box-shadow: var(--sims-action-shadow-hover); }
+.btn-primary:focus-visible { box-shadow: var(--sims-action-shadow), var(--sims-focus-ring); }
+.btn-primary:active { color: var(--sims-action-text); background: var(--sims-action-bg-active); border-color: var(--sims-action-border); box-shadow: var(--sims-action-shadow-active); }
+.btn-primary:disabled { background: var(--sims-action); border-color: var(--sims-action-border); box-shadow: none; opacity: .55; }
+.btn-outline-primary, .btn-outline-secondary { color: var(--sims-text); border-color: var(--sims-border); background: var(--sims-surface); box-shadow: none; }
 :is(.btn-outline-primary, .btn-outline-secondary):is(:hover, :active, :focus) { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-input-border); }
-.btn-secondary { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-border); }
+.btn-secondary { color: var(--sims-text); background: var(--sims-hover); border-color: var(--sims-border); box-shadow: none; }
 .btn-secondary:is(:hover, :active) { color: var(--sims-text); background: var(--sims-border); border-color: var(--sims-input-border); }
 .btn-danger { color: var(--sims-on-danger); background: var(--sims-danger); border-color: var(--sims-danger); }
 .btn-danger:is(:hover, :active, :focus) { color: var(--sims-on-danger); background: var(--sims-danger-hover); border-color: var(--sims-danger-hover); }
 .btn-outline-danger { color: var(--sims-danger); background: transparent; border-color: var(--sims-danger); }
 .btn-outline-danger:is(:hover, :active) { color: var(--sims-danger); background: var(--sims-danger-bg); border-color: var(--sims-danger); }
-.btn:not(:disabled):not(.disabled):active { transform: scale(0.98); box-shadow: none; }
-.btn-primary:hover { box-shadow: 0 4px 12px rgba(21, 90, 55, 0.22); }
-:root[data-theme="dark"] .btn-primary:hover { box-shadow: 0 4px 12px rgba(93, 189, 139, 0.25); }
+.btn:not(:disabled):not(.disabled):active { transform: scale(0.985); }
 .btn-link { color: var(--sims-primary); }
-.btn-ghost { color: var(--sims-text); background: transparent; border-color: transparent; }
+.btn-ghost { color: var(--sims-muted); background: transparent; border-color: transparent; box-shadow: none; }
 .btn-ghost:hover { color: var(--sims-text); background: var(--sims-hover); }
 .btn-sm { min-height: 2.5rem; padding: .5rem; font-size: .875rem; }
 .btn:disabled, .btn.disabled { cursor: not-allowed; }
@@ -82,7 +91,7 @@ input, textarea { caret-color: var(--sims-primary); }
 .code-cell { font-weight: 600; white-space: nowrap; color: var(--sims-text); }
 .table-responsive { border-radius: var(--sims-radius); overscroll-behavior-x: contain; }
 .page-link { color: var(--sims-muted); background: var(--sims-surface); border-color: var(--sims-border); min-width: 2.5rem; text-align: center; padding: .5rem 1rem; font-size: .875rem; }
-.page-item.active .page-link { color: var(--sims-action-text); background: var(--sims-action); border-color: var(--sims-action); }
+.page-item.active .page-link { color: var(--sims-action-text); background: var(--sims-action-bg); border-color: var(--sims-action-border); }
 .page-item.disabled .page-link { color: var(--sims-muted); background: var(--sims-hover); border-color: var(--sims-border); }
 .page-link:hover { color: var(--sims-primary); background: var(--sims-tint); }
 .page-link:focus { box-shadow: none; z-index: 3; }

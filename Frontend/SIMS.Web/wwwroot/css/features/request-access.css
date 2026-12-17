@@ -17,7 +17,7 @@
     --ux-accent: var(--sims-primary);
     --ux-accent-soft: var(--sims-tint);
     --ux-mint: var(--sims-primary);
-    --ux-warn: #b45309;
+    --ux-warn: var(--sims-accent-warm-text);
     --ux-danger: var(--sims-danger);
     --ux-ease: cubic-bezier(.2, .8, .2, 1);
     --ux-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -32,7 +32,7 @@
 }
 
 :root[data-theme="dark"] .req-surface {
-    --ux-warn: #f59e0b;
+    --ux-warn: var(--sims-accent-warm-text);
 }
 
 .req-frame {
@@ -276,14 +276,14 @@
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .req-confirm-badge {
-        background: #065f46;
-        color: #ecfdf5;
+        background: var(--sims-action);
+        color: var(--sims-action-text);
     }
 }
 
 :root[data-theme="dark"] .req-confirm-badge {
-    background: #065f46;
-    color: #ecfdf5;
+    background: var(--sims-action);
+    color: var(--sims-action-text);
 }
 
 .req-confirm-badge .dashboard-icon {
@@ -334,7 +334,7 @@
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
-    background: rgba(180, 83, 9, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--ux-warn);
 }
 

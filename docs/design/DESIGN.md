@@ -5,7 +5,7 @@ font: Plus Jakarta Sans
 radius: "12px"
 spacing-unit: "8px"
 motion-duration: "200ms"
-primary: "#155a37"
+primary: "#045D3A"
 ---
 
 # SIMS Design System (Premium UI/UX Overhaul)
@@ -38,31 +38,32 @@ Nguồn thực thi: [tokens.css](../../Frontend/SIMS.Web/wwwroot/css/core/tokens
 | **Motion** | 200ms `cubic-bezier(.22, 1, .36, 1)`; hỗ trợ triệt để `prefers-reduced-motion: reduce` (tắt toàn bộ animation/transition) |
 | **Focus Ring** | Outline 2px với offset 3px (`box-shadow: var(--sims-focus-ring)`) |
 
-### Bảng Màu Forest Green (Light / Dark Semantic Roles)
+### Bảng Màu Forest Green, Emerald & Vivid Orange (Light / Dark Semantic Roles)
 
 | Semantic Role | Token Variable | Light Mode | Dark Mode | Mô tả sử dụng |
 | --- | --- | --- | --- | --- |
-| **Page BG** | `--sims-bg` | `#e9ebe9` | `#101713` | Nền toàn trang, khoảng đệm workspace |
-| **Panel** | `--sims-panel` | `#f5f6f5` | `#18211b` | Nền Topbar, Sidebar, bộ lọc |
-| **Surface** | `--sims-surface` | `#fdfdfc` | `#1d2821` | Nền card, modal, bảng dữ liệu, popover |
-| **Text** | `--sims-text` | `#131a15` | `#eef4ef` | Màu chữ chính, độ tương phản cao |
-| **Muted** | `--sims-muted` | `#646d67` | `#abb9ae` | Màu chữ phụ, chú thích, nhãn |
-| **Border** | `--sims-border` | `#e3e7e4` | `#35463a` | Viền ngăn cách card, bảng, menu |
-| **Hover** | `--sims-hover` | `#edf0ed` | `#28382d` | Trạng thái hover dòng bảng, item menu |
-| **Input Border** | `--sims-input-border` | `#808b82` | `#758b7b` | Viền input, select, textarea |
-| **Primary / Link** | `--sims-primary` | `#155a37` (`--g-700`) | `#8cd8ad` | Link, biểu tượng nhấn mạnh, tiêu đề panel |
-| **Action** | `--sims-action` | `#155a37` (`--g-700`) | `#5dbd8b` (`--g-400`) | Nền nút chính (Primary CTA) |
-| **Action Hover** | `--sims-action-hover`| `#0d3a23` (`--g-900`) | `#8cd8ad` | Hover nút chính |
-| **Action Text** | `--sims-action-text` | `#ffffff` | `#0d2618` | Màu chữ trên nút chính |
-| **Tint / Soft** | `--sims-tint` | `#e3f2e9` (`--g-50`) | `#233e2e` | Nền badge, item active, hover subtle |
-| **Danger** | `--sims-danger` | `#c23b3b` (bg `#fcecec`)| `#ffaaa5` (bg `#422a2a`)| Nút xóa, trạng thái lỗi, hủy đăng ký |
-| **Warning** | `--sims-warning` | `#b06d0a` (bg `#fcf2de`)| `#efbd69` (bg `#3a3020`)| Cảnh báo điều kiện, trạng thái chờ |
-| **Success** | `--sims-success` | `#155a37` (bg `#e3f2e9`)| `#8cd8ad` (bg `#233e2e`)| Hoàn tất tác vụ, trạng thái hợp lệ |
+| **Page BG** | `--sims-bg` | `#EAECE9` | `#04100B` | Nền toàn trang, khoảng đệm workspace |
+| **Panel** | `--sims-panel` | `#F4F6F4` | `#081912` | Nền Topbar, Sidebar, bộ lọc |
+| **Surface** | `--sims-surface` | `#FDFDFC` | `#0D2119` | Nền card, modal, bảng dữ liệu, popover |
+| **Text** | `--sims-text` | `#0B1D15` | `#ECF4EF` | Màu chữ chính, độ tương phản cao |
+| **Muted** | `--sims-muted` | `#53645B` | `#93A99D` | Màu chữ phụ, chú thích, nhãn |
+| **Border** | `--sims-border` | `#D9E1DC` | `#1D3A2D` | Viền ngăn cách card, bảng, menu |
+| **Hover** | `--sims-hover` | `#EBF0EC` | `#132C22` | Trạng thái hover dòng bảng, item menu |
+| **Input Border** | `--sims-input-border` | `#76887E` | `#3A5E4E` | Viền input, select, textarea |
+| **Primary / Link** | `--sims-primary` | `#045D3A` (`--g-700`) | `#22C984` | Link, biểu tượng nhấn mạnh, tiêu đề nổi bật |
+| **Action** | `--sims-action` | `#03422B` | `#055A39` | Nền nút chính (Primary CTA, kết hợp `--sims-action-bg`) |
+| **Action Hover** | `--sims-action-hover`| `#044F34` | `#066942` | Hover nút chính (`--sims-action-bg-hover`) |
+| **Action Text** | `--sims-action-text` | `#F7FBF9` | `#F4FAF7` | Màu chữ tương phản cao trên nút chính |
+| **Tint / Soft** | `--sims-tint` | `#E2F1EA` (`--g-50`) | `#0D3323` | Nền badge, item active, hover subtle |
+| **Warm Accent** | `--sims-accent-warm` | `#FF6A1F` | `#FF6A1F` | Edge-light logo Lối học, active indicator, điểm nhấn ấm |
+| **Danger** | `--sims-danger` | `#C23B3B` (bg `#FCECEC`)| `#FF9F9A` (bg `#361E1E`)| Nút xóa, trạng thái lỗi, hủy đăng ký |
+| **Warning** | `--sims-warning` | `#B84408` (bg `#FDF2EC`)| `#FF8747` (bg `#24160F`)| Cảnh báo điều kiện, trạng thái chờ |
+| **Success** | `--sims-success` | `#045D3A` (bg `#E2F1EA`)| `#22C984` (bg `#0D3323`)| Hoàn tất tác vụ, trạng thái hợp lệ |
 
 ## 3. Thành Phần Giao Diện (Components)
 
-### 3.1 Nút bấm & Tác vụ (Buttons - Ngôn ngữ shadcn)
-- **Primary (`.btn-primary`):** Nền Forest Green, chữ tương phản cao, shadow mềm (`--sims-action-shadow`). Dành cho thao tác chính duy nhất trên mỗi màn hình (Lưu, Xác nhận, Tạo mới).
+### 3.1 Nút bấm & Tác vụ (Buttons - Ngôn ngữ shadcn & Chiều sâu điện ảnh)
+- **Primary (`.btn-primary`):** Gradient Forest-Emerald sâu (`--sims-action-bg`), viền sắc nét (`--sims-action-border`), chữ sáng (`--sims-action-text`), viền sáng mảnh phía trên và bóng đổ có sắc ấm tiết chế (`--sims-action-shadow`) — không dùng viền neon, không gạch chân cam dưới nút.
 - **Secondary / Outline (`.btn-outline-secondary`):** Nền surface, viền border trung tính. Dành cho các thao tác phụ (Quay lại, Hủy, Xem danh sách).
 - **Ghost (`.btn-ghost`):** Nền trong suốt, hover hiện nền `--sims-hover`. Dành cho icon actions trong bảng hoặc topbar search.
 - **Danger (`.btn-danger`, `.btn-outline-danger`):** Dành cho các hành động xóa mềm hoặc hủy đăng ký học phần.
@@ -81,13 +82,13 @@ Nguồn thực thi: [tokens.css](../../Frontend/SIMS.Web/wwwroot/css/core/tokens
 ### 3.3 Menu Tài khoản Đa neo & Khối Danh tính Sidebar (Sidebar & Account Card)
 - **Sidebar Navigation (`.dashboard-nav`):**
   - Trạng thái Hover: mượt mà với nền `--sims-hover`, text sáng `--sims-text` và icon pop `--sims-primary`.
-  - Trạng thái Active: tinh tế và nổi bật với nền subtle tint (`var(--sims-tint)`), chữ và icon mang màu primary (`var(--sims-primary)`), viền outline 1px cân đối (`box-shadow: inset 0 0 0 1px var(--sims-primary)`), loại bỏ khối màu đặc nặng nề.
+  - Trạng thái Active: sử dụng `--sims-nav-active-bg` (nền rừng sâu kết hợp ánh ấm nhẹ bên trái), chữ `--sims-nav-active-text`, viền mảnh `--sims-nav-active-border`, kèm vạch nhấn `#FF6A1F` rộng `2.5px` ở mép phải để hài hòa với hiệu ứng đèn lồng ở mép trái.
 - **Account Identity Card (`.sims-account-identity`):**
   - Chiều cao cân đối 68px (`min-height: 4.25rem`), avatar 40px viền tròn 2 lớp.
   - Role Capsule Badge độc lập cho 3 nhóm người dùng:
-    - **Administrator:** Tông hổ phách/vàng đồng uy tín (Light: `#fef3e2` / `#92570c`, Dark: `#332514` / `#efbd69`).
-    - **Faculty:** Tông ngọc bích/xanh rừng học thuật (Light: `#e3f2e9` / `#155a37`, Dark: `#1b3526` / `#8cd8ad`).
-    - **Student:** Tông xanh lam/cobalt năng động (Light: `#e6f0fa` / `#19548a`, Dark: `#162738` / `#8cc0ee`).
+    - **Administrator:** Tông cam ấm thương hiệu (`--sims-accent-warm-*`: Light `#FDF2EC` / `#B84408`, Dark `#24160F` / `#FF8747`).
+    - **Faculty:** Tông ngọc bích/xanh rừng học thuật (Light `--sims-tint` `#E2F1EA` / `#045D3A`, Dark `#0D3323` / `#22C984`).
+    - **Student:** Tông xanh lam/cobalt năng động (Light `#E6F0FA` / `#19548A`, Dark `#102436` / `#7EB8EB`).
 - **Account Popover (`#account-menu`):**
   - Kích hoạt đa neo từ avatar Topbar hoặc Account Card Sidebar qua Popover API.
   - Bóng mờ đa lớp mềm mại (`--sims-menu-shadow`), hiệu ứng hiển thị 200ms, bộ chọn giao diện thời gian thực (Light / Dark / System), liên kết hồ sơ/cài đặt và form đăng xuất an toàn chống CSRF.
@@ -142,7 +143,7 @@ Nguồn thực thi: [tokens.css](../../Frontend/SIMS.Web/wwwroot/css/core/tokens
 - Lưu cấu hình vào `localStorage` với key `sims.appearance`.
 - Tự động theo dõi thay đổi giao diện từ hệ điều hành qua `prefers-color-scheme`.
 - Đồng bộ tức thì giữa các tab trình duyệt và giữa các thành phần chọn giao diện trên cùng trang (Account menu, Settings, Public header switcher).
-- Đồng bộ màu thanh trạng thái trình duyệt mobile (`<meta name="theme-color">`) với màu nền: `#e9ebe9` (Light) và `#101713` (Dark).
+- Đồng bộ màu thanh trạng thái trình duyệt mobile (`<meta name="theme-color">`) với màu nền: `#EAECE9` (Light) và `#04100B` (Dark).
 
 ## 5. Bố cục Responsive
 

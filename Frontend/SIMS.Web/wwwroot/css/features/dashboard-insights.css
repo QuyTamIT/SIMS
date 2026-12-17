@@ -10,18 +10,18 @@
     flex-direction: column;
     gap: 1.5rem;
     width: 100%;
-    --chart-student: var(--sims-primary);
-    --chart-faculty: #2e7d58;
-    --chart-course: #9e7529;
+    --chart-student: var(--sims-chart-student);
+    --chart-faculty: var(--sims-chart-faculty);
+    --chart-course: var(--sims-chart-course);
     --chart-pending: var(--sims-border);
 }
 
 :root[data-theme="dark"] .analytics-page,
 :root[data-theme="dark"] .academic-hub {
-    --chart-student: #8cd8ad;
-    --chart-faculty: #66c297;
-    --chart-course: #e2c07c;
-    --chart-pending: #35463a;
+    --chart-student: var(--sims-chart-student);
+    --chart-faculty: var(--sims-chart-faculty);
+    --chart-course: var(--sims-chart-course);
+    --chart-pending: #1D3A2D;
 }
 
 /* --- Smooth Staggered Page Entrance Animation --- */
@@ -495,9 +495,9 @@
 }
 
 .operational-card.has-warning .operational-card-icon {
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
-    border-color: rgba(176, 109, 10, 0.25);
+    border-color: var(--sims-accent-warm-border);
 }
 
 .operational-card-title {
@@ -529,8 +529,8 @@
 
 .operational-card.has-warning .operational-card-badge {
     color: var(--sims-warning);
-    background: rgba(176, 109, 10, 0.1);
-    border-color: rgba(176, 109, 10, 0.2);
+    background: var(--sims-accent-warm-bg);
+    border-color: var(--sims-accent-warm-border);
 }
 
 /* Empty State Handling */
@@ -703,8 +703,8 @@
 }
 
 .student-kpi-card.hero-gpa-card {
-    background: linear-gradient(135deg, var(--sims-surface) 0%, var(--sims-tint) 100%);
-    border-color: var(--sims-primary);
+    background: var(--sims-nav-active-bg);
+    border-color: var(--sims-nav-active-border);
 }
 
 .student-kpi-val {
@@ -839,6 +839,30 @@
     background: var(--sims-panel);
     color: var(--sims-muted);
     border: 1px dashed var(--sims-border);
+}
+
+.student-status-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: 6px;
+}
+
+.student-status-badge.graded {
+    background: var(--sims-tint);
+    color: var(--sims-primary);
+}
+
+.student-status-badge.pending {
+    background: var(--sims-accent-warm-bg);
+    color: var(--sims-warning);
+    border: 1px solid var(--sims-accent-warm-border);
+}
+
+.student-kpi-val.is-attention-value {
+    color: var(--sims-warning);
 }
 
 /* Academic Guidance Checklist Feed */

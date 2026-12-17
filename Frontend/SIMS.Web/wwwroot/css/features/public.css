@@ -37,7 +37,7 @@
         -webkit-backdrop-filter: blur(12px);
     }
     :root[data-theme="dark"] .public-header {
-        background: rgba(18, 26, 20, 0.92);
+        background: rgba(4, 16, 11, 0.90);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
     }
@@ -67,16 +67,16 @@
     padding: 0.3125rem 0.5rem;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(21, 90, 55, 0.15);
-    box-shadow: 0 4px 16px rgba(21, 90, 55, 0.06);
+    border: 1px solid rgba(4, 93, 58, 0.16);
+    box-shadow: 0 4px 16px rgba(1, 43, 29, 0.06);
     overflow: visible;
     transition: background-color var(--sims-duration) var(--sims-ease), border-color var(--sims-duration) var(--sims-ease);
 }
 
 :root[data-theme="dark"] .public-explore {
-    background: rgba(13, 27, 19, 0.8);
-    border: 1px solid rgba(140, 216, 173, 0.2);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    background: rgba(8, 25, 18, 0.86);
+    border: 1px solid rgba(1, 179, 108, 0.22);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.40);
 }
 
 /* Dedicated Lantern Track covering ONLY the 3 items */
@@ -402,11 +402,11 @@
     padding: 0.75rem 1.75rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    box-shadow: 0 4px 14px rgba(21, 90, 55, 0.22);
+    box-shadow: var(--sims-action-shadow);
 }
 
 .hero-btn-main:hover {
-    box-shadow: 0 6px 20px rgba(21, 90, 55, 0.3);
+    box-shadow: var(--sims-action-shadow-hover);
     transform: translateY(-1px);
 }
 
@@ -947,25 +947,25 @@
 
 /* Role-specific color variables */
 .role-card-admin {
-    --role-accent: #92570c;
-    --role-bg: #fef3e2;
-    --role-border: #eed4a6;
+    --role-accent: var(--sims-accent-warm-text);
+    --role-bg: var(--sims-accent-warm-bg);
+    --role-border: var(--sims-accent-warm-border);
 }
 :root[data-theme="dark"] .role-card-admin {
-    --role-accent: #efbd69;
-    --role-bg: #332514;
-    --role-border: #5c4323;
+    --role-accent: var(--sims-accent-warm-text);
+    --role-bg: var(--sims-accent-warm-bg);
+    --role-border: var(--sims-accent-warm-border);
 }
 
 .role-card-faculty {
-    --role-accent: #155a37;
-    --role-bg: #e3f2e9;
-    --role-border: #b6dec7;
+    --role-accent: var(--sims-primary);
+    --role-bg: var(--sims-tint);
+    --role-border: #b9dec9;
 }
 :root[data-theme="dark"] .role-card-faculty {
-    --role-accent: #8cd8ad;
-    --role-bg: #1b3526;
-    --role-border: #2d5a41;
+    --role-accent: var(--sims-primary);
+    --role-bg: var(--sims-tint);
+    --role-border: #1c4e37;
 }
 
 .role-card-student {
@@ -1155,12 +1155,12 @@
 /* Hero Bento Card (Spans 2 Columns) */
 .bento-hero-gradebook {
     grid-column: span 2;
-    background: linear-gradient(135deg, var(--sims-surface) 0%, var(--sims-tint) 100%);
-    border-color: rgba(21, 90, 55, 0.25);
+    background: var(--sims-nav-active-bg);
+    border-color: var(--sims-nav-active-border);
 }
 
 :root[data-theme="dark"] .bento-hero-gradebook {
-    border-color: rgba(140, 216, 173, 0.3);
+    border-color: var(--sims-nav-active-border);
 }
 
 .bento-badge-row {

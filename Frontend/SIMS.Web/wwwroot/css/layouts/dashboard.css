@@ -282,13 +282,32 @@ a.dashboard-nav:hover .dashboard-icon {
     transition: text-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Active navigation item: forest green pill, always clearly distinguishable */
+/* Active navigation item: deep forest pill with restrained warm highlight */
 .dashboard-nav.active,
 a.dashboard-nav.active:hover {
-    background: var(--sims-tint);
-    color: var(--sims-primary);
+    position: relative;
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--sims-primary);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border);
+}
+
+.dashboard-nav.active::after {
+    content: "";
+    position: absolute;
+    right: .5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5px;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--sims-accent-warm);
+    opacity: .78;
+    pointer-events: none;
+}
+
+.dashboard-nav.active .dashboard-icon {
+    color: var(--sims-primary);
 }
 
 .dashboard-nav.active:hover {
@@ -302,11 +321,11 @@ a.dashboard-nav.active:hover .dashboard-icon {
 
 /* Warm text glow on active item when hooked (resting state) */
 .workspace-navigation[data-state="hooked"] .dashboard-nav.active > span {
-    text-shadow: 0 0 12px rgba(255, 175, 40, 0.4);
+    text-shadow: 0 0 10px rgba(255, 106, 31, 0.28);
 }
 
 .workspace-navigation[data-state="hooked"] .dashboard-nav.active .dashboard-icon {
-    filter: drop-shadow(0 0 4px rgba(255, 180, 50, 0.35));
+    filter: drop-shadow(0 0 3px rgba(255, 106, 31, 0.30));
 }
 
 a.dashboard-nav:hover > span {
@@ -421,10 +440,10 @@ a.dashboard-nav:hover > span {
 /* Dark mode theme overrides for lantern */
 :root[data-theme="dark"] .lantern-wire {
     background: linear-gradient(to bottom,
-        rgba(140, 216, 173, 0.1) 0%,
-        rgba(140, 216, 173, 0.45) 15%,
-        rgba(140, 216, 173, 0.45) 85%,
-        rgba(140, 216, 173, 0.1) 100%
+        rgba(34, 201, 132, 0.10) 0%,
+        rgba(34, 201, 132, 0.42) 15%,
+        rgba(34, 201, 132, 0.42) 85%,
+        rgba(34, 201, 132, 0.10) 100%
     );
 }
 
@@ -444,9 +463,9 @@ a.dashboard-nav:hover > span {
 
 :root[data-theme="dark"] .dashboard-nav.active,
 :root[data-theme="dark"] a.dashboard-nav.active:hover {
-    background: var(--sims-tint);
-    color: var(--sims-primary);
-    box-shadow: inset 0 0 0 1px rgba(140, 216, 173, 0.35);
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Reduced motion accessibility */

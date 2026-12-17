@@ -1,4 +1,4 @@
-﻿/* LOGIN DIRECTION: Operate; an academic folio connects people, courses and results.
+/* LOGIN DIRECTION: Operate; an academic folio connects people, courses and results.
    Physical scene: students and staff sign in on personal laptops/phones, day or night.
    FIRST VIEWPORT: balanced split; an authored geometric book on the left, real form on the right.
    FORM: the brief's pinned split layout, Plus Jakarta Sans/Lucide/Forest Green; no alternate identity.
@@ -7,8 +7,8 @@
 */
 .login-layout {
     --login-art-bg: color-mix(in srgb, var(--sims-tint) 52%, var(--sims-surface));
-    --login-art-line: color-mix(in srgb, var(--sims-primary) 24%, transparent);
-    --login-glow: color-mix(in srgb, var(--sims-action) 12%, transparent);
+    --login-art-line: color-mix(in srgb, var(--sims-primary) 22%, transparent);
+    --login-glow: color-mix(in srgb, var(--sims-accent-warm) 10%, transparent);
     --login-shadow: 0 24px 64px -32px color-mix(in srgb, var(--sims-text) 22%, transparent);
     --login-enter: cubic-bezier(.16, 1, .3, 1);
     background: var(--sims-bg);
@@ -58,7 +58,7 @@
 .login-eye { width: 1.125rem; height: 1.125rem; }
 .login-eye-slash { opacity: 0; transition: opacity 150ms var(--sims-ease); }
 .password-toggle[aria-pressed="true"] .login-eye-slash { opacity: 1; }
-.login-form .login-submit { min-height: 3rem; padding-inline: 1rem; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--sims-action) 42%, transparent); transition: background-color 180ms var(--sims-ease), box-shadow 180ms var(--sims-ease), transform 150ms var(--sims-ease); }
+.login-form .login-submit { min-height: 3rem; padding-inline: 1rem; box-shadow: var(--sims-action-shadow); transition: background var(--sims-duration) var(--sims-ease), box-shadow var(--sims-duration) var(--sims-ease), transform 150ms var(--sims-ease); }
 .login-form .login-submit > .dashboard-icon { transition: transform 180ms var(--sims-ease); }
 .login-form .login-submit:hover:not(:disabled) > .dashboard-icon { transform: translateX(4px); }
 .login-form .login-submit:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
@@ -76,7 +76,7 @@
 .login-quick-option { position: relative; display: flex; align-items: center; justify-content: center; gap: .375rem; padding: .375rem .125rem; min-height: 2.25rem; margin: 0; border: 1px solid transparent; border-radius: calc(var(--sims-radius) - 3px); color: var(--sims-muted); font-size: .75rem; font-weight: 600; cursor: pointer; }
 .login-quick-option .dashboard-icon { width: .9375rem; height: .9375rem; flex: none; }
 .login-quick-option:hover { color: var(--sims-text); background: var(--sims-hover); }
-.login-quick-option:has(:checked) { color: var(--sims-primary); background: var(--sims-surface); border-color: var(--sims-primary); }
+.login-quick-option:has(:checked) { color: var(--sims-nav-active-text); background: var(--sims-nav-active-bg); border-color: var(--sims-nav-active-border); box-shadow: inset 0 0 0 1px var(--sims-nav-active-border); }
 .login-quick-option:has(:focus-visible) { outline: 2px solid var(--sims-primary); outline-offset: 1px; }
 .login-support { margin-top: 1.5rem; color: var(--sims-muted); font-size: .75rem; line-height: 1.8; }
 .login-support p { margin: 0; }

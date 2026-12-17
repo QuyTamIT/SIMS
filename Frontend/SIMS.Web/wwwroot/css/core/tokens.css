@@ -23,42 +23,86 @@
     --sims-space-32: 2rem;
     --sims-space-40: 2.5rem;
     --sims-space-48: 3rem;
-    --g-900: #0d3a23;
-    --g-700: #155a37;
-    --g-600: #27865a;
-    --g-400: #5dbd8b;
-    --g-50: #e3f2e9;
-    --sims-bg: #e9ebe9;
-    --sims-panel: #f5f6f5;
-    --sims-surface: #fdfdfc;
-    --sims-text: #131a15;
-    --sims-muted: #646d67;
-    --sims-border: #e3e7e4;
-    --sims-hover: #edf0ed;
-    --sims-input-border: #808b82;
+    /* Brand Identity Core */
+    --sims-brand-forest: #012B1D;
+    --sims-brand-emerald: #01B36C;
+    --sims-brand-orange: #FF6A1F;
+    /* Tonal Green Scale */
+    --g-950: #012B1D;
+    --g-900: #03412A;
+    --g-700: #045D3A;
+    --g-600: #097A4E;
+    --g-400: #22C984;
+    --g-50: #E2F1EA;
+    /* Light Theme Semantic Surfaces & Text */
+    --sims-bg: #EAECE9;
+    --sims-panel: #F4F6F4;
+    --sims-surface: #FDFDFC;
+    --sims-text: #0B1D15;
+    --sims-muted: #53645B;
+    --sims-border: #D9E1DC;
+    --sims-hover: #EBF0EC;
+    --sims-input-border: #76887E;
     --sims-primary: var(--g-700);
-    --sims-action: var(--g-700);
-    --sims-action-hover: var(--g-900);
-    --sims-action-text: #ffffff;
+    --sims-action: #03422B;
+    --sims-action-hover: #044F34;
+    --sims-action-text: #F7FBF9;
     --sims-tint: var(--g-50);
     --sims-nav-bg: var(--sims-panel);
-    --sims-danger: #c23b3b;
-    --sims-danger-hover: #a62e2e;
-    --sims-danger-bg: #fcecec;
+    /* Sculpted Primary Action Depth & Warm Undertone (No neon glow, no underline bar) */
+    --sims-action-bg: linear-gradient(180deg, #075D3D 0%, #03422B 56%, #012B1D 100%);
+    --sims-action-bg-hover: linear-gradient(180deg, #096E48 0%, #044F34 56%, #023624 100%);
+    --sims-action-bg-active: linear-gradient(180deg, #012B1D 0%, #033E29 100%);
+    --sims-action-border: #012B1D;
+    --sims-action-border-hover: #012B1D;
+    --sims-action-shadow:
+        inset 0 1px 0 rgba(255, 236, 218, 0.18),
+        0 1px 2px rgba(1, 24, 15, 0.24),
+        0 6px 14px -6px rgba(1, 43, 29, 0.32),
+        0 8px 18px -9px rgba(184, 68, 8, 0.20);
+    --sims-action-shadow-hover:
+        inset 0 1px 0 rgba(255, 224, 198, 0.24),
+        0 2px 4px rgba(1, 24, 15, 0.26),
+        0 10px 20px -8px rgba(1, 43, 29, 0.38),
+        0 10px 22px -9px rgba(255, 106, 31, 0.24);
+    --sims-action-shadow-active: inset 0 2px 4px rgba(0, 12, 8, 0.44), 0 1px 2px rgba(1, 24, 15, 0.16);
+    /* Controlled Warm Orange Accents */
+    --sims-accent-warm: #FF6A1F;
+    --sims-accent-warm-text: #B84408;
+    --sims-accent-warm-bg: #FDF2EC;
+    --sims-accent-warm-border: #F1C8B2;
+    /* Selected & Navigation Tokens */
+    --sims-nav-active-bg: radial-gradient(110% 100% at 0% 50%, rgba(255, 106, 31, 0.08), transparent 56%), var(--sims-tint);
+    --sims-nav-active-border: rgba(4, 93, 58, 0.22);
+    --sims-nav-active-text: #012B1D;
+    /* Lối học Logo Presentation Tokens */
+    --sims-brand-upper: #012B1D;
+    --sims-brand-lower: #045E3B;
+    --sims-brand-rim: rgba(255, 106, 31, 0.52);
+    --sims-brand-rim-upper: rgba(255, 106, 31, 0.24);
+    --sims-brand-ambient: radial-gradient(circle at 64% 36%, rgba(255, 106, 31, 0.09), rgba(1, 179, 108, 0.03) 42%, transparent 68%);
+    /* Chart Series */
+    --sims-chart-student: var(--sims-primary);
+    --sims-chart-faculty: #158458;
+    --sims-chart-course: #C75214;
+    /* Semantic Status */
+    --sims-danger: #C23B3B;
+    --sims-danger-hover: #A62E2E;
+    --sims-danger-bg: #FCECEC;
     --sims-success: var(--g-700);
     --sims-success-bg: var(--g-50);
-    --sims-warning: #b06d0a;
-    --sims-warning-text: #895308;
-    --sims-warning-bg: #fcf2de;
+    --sims-warning: var(--sims-accent-warm-text);
+    --sims-warning-text: #9C3805;
+    --sims-warning-bg: var(--sims-accent-warm-bg);
     --sims-info: var(--sims-primary);
     --sims-info-bg: var(--sims-panel);
-    --sims-on-danger: #ffffff;
-    --sims-menu-shadow: 0 12px 32px rgb(13 58 35 / .12);
-    --sims-card-shadow: 0 2px 8px rgb(13 58 35 / .03);
-    --sims-action-shadow: 0 2px 4px rgb(13 58 35 / .16);
-    --sims-scrim: rgb(5 18 10 / .48);
+    --sims-on-danger: #FFFFFF;
+    --sims-menu-shadow: 0 12px 32px rgb(1 43 29 / .14);
+    --sims-card-shadow: 0 2px 8px rgb(1 43 29 / .04);
+    --sims-scrim: rgb(1 18 12 / .48);
     --card: var(--sims-surface);
-    --sims-focus-ring: 0 0 0 3px var(--card), 0 0 0 5px var(--g-600);
+    --sims-focus-accent: #045D3A;
+    --sims-focus-ring: 0 0 0 2px var(--card), 0 0 0 4px var(--sims-focus-accent);
     /* Compatibility aliases for feature markup; no feature owns a separate palette. */
     --sims-navy-900: var(--sims-text);
     --sims-blue-600: var(--sims-action);
@@ -69,7 +113,7 @@
     --sims-slate-300: var(--sims-input-border);
     --sims-slate-600: var(--sims-muted);
     --sims-slate-800: var(--sims-text);
-    --sims-white: #ffffff;
+    --sims-white: #FFFFFF;
     --sims-nav-text: var(--sims-muted);
     --bs-body-bg: var(--sims-bg);
     --bs-body-color: var(--sims-text);
@@ -80,32 +124,64 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --sims-bg: #101713;
-    --sims-panel: #18211b;
-    --sims-surface: #1d2821;
-    --sims-text: #eef4ef;
-    --sims-muted: #abb9ae;
-    --sims-border: #35463a;
-    --sims-hover: #28382d;
-    --sims-input-border: #758b7b;
-    --sims-primary: #8cd8ad;
-    --sims-action: #5dbd8b;
-    --sims-action-hover: #8cd8ad;
-    --sims-action-text: #0d2618;
-    --sims-tint: #233e2e;
-    --sims-danger: #ffaaa5;
-    --sims-danger-hover: #ffc6c2;
-    --sims-danger-bg: #422a2a;
-    --sims-on-danger: #321614;
-    --sims-success: #8cd8ad;
-    --sims-success-bg: #233e2e;
-    --sims-warning: #efbd69;
-    --sims-warning-text: #efbd69;
-    --sims-warning-bg: #3a3020;
+    /* SOMA-inspired nocturnal Forest Green depth */
+    --sims-bg: #04100B;
+    --sims-panel: #081912;
+    --sims-surface: #0D2119;
+    --sims-text: #ECF4EF;
+    --sims-muted: #93A99D;
+    --sims-border: #1D3A2D;
+    --sims-hover: #132C22;
+    --sims-input-border: #3A5E4E;
+    --sims-primary: #22C984;
+    --sims-action: #055A39;
+    --sims-action-hover: #066942;
+    --sims-action-text: #F4FAF7;
+    --sims-tint: #0D3323;
+    --sims-action-bg: linear-gradient(180deg, #097A4E 0%, #055A39 54%, #023C26 100%);
+    --sims-action-bg-hover: linear-gradient(180deg, #0B8B59 0%, #066942 54%, #03462D 100%);
+    --sims-action-bg-active: linear-gradient(180deg, #034129 0%, #055636 100%);
+    --sims-action-border: rgba(1, 179, 108, 0.30);
+    --sims-action-border-hover: rgba(1, 179, 108, 0.42);
+    --sims-action-shadow:
+        inset 0 1px 0 rgba(214, 255, 236, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.50),
+        0 8px 18px -8px rgba(1, 28, 18, 0.72),
+        0 10px 20px -12px rgba(255, 106, 31, 0.22);
+    --sims-action-shadow-hover:
+        inset 0 1px 0 rgba(255, 232, 214, 0.20),
+        0 2px 4px rgba(0, 0, 0, 0.54),
+        0 10px 22px -8px rgba(1, 28, 18, 0.78),
+        0 12px 24px -12px rgba(255, 106, 31, 0.28);
+    --sims-action-shadow-active: inset 0 2px 5px rgba(0, 0, 0, 0.60);
+    --sims-accent-warm: #FF6A1F;
+    --sims-accent-warm-text: #FF8747;
+    --sims-accent-warm-bg: #24160F;
+    --sims-accent-warm-border: #562E1B;
+    --sims-nav-active-bg: radial-gradient(110% 100% at 0% 50%, rgba(255, 106, 31, 0.11), transparent 58%), #0C3223;
+    --sims-nav-active-border: rgba(1, 179, 108, 0.28);
+    --sims-nav-active-text: #F2FAF6;
+    --sims-brand-upper: #F4FAF7;
+    --sims-brand-lower: #01B36C;
+    --sims-brand-rim: rgba(255, 106, 31, 0.78);
+    --sims-brand-rim-upper: rgba(255, 106, 31, 0.34);
+    --sims-brand-ambient: radial-gradient(circle at 64% 38%, rgba(255, 106, 31, 0.16), rgba(1, 179, 108, 0.07) 44%, transparent 68%);
+    --sims-chart-student: #22C984;
+    --sims-chart-faculty: #158D5E;
+    --sims-chart-course: #E87D42;
+    --sims-danger: #FF9F9A;
+    --sims-danger-hover: #FFC2BE;
+    --sims-danger-bg: #361E1E;
+    --sims-on-danger: #2A0F0E;
+    --sims-success: #22C984;
+    --sims-success-bg: #0D3323;
+    --sims-warning: var(--sims-accent-warm-text);
+    --sims-warning-text: var(--sims-accent-warm-text);
+    --sims-warning-bg: var(--sims-accent-warm-bg);
     --sims-nav-bg: var(--sims-panel);
-    --g-600: #5dbd8b;
-    --sims-menu-shadow: 0 12px 32px rgb(0 0 0 / .32);
-    --sims-card-shadow: 0 2px 8px rgb(0 0 0 / .08);
-    --sims-action-shadow: 0 2px 4px rgb(0 0 0 / .2);
-    --sims-scrim: rgb(0 8 3 / .68);
+    --g-600: #1E9C66;
+    --sims-focus-accent: #1E9C66;
+    --sims-menu-shadow: 0 16px 36px rgb(0 0 0 / .48);
+    --sims-card-shadow: 0 2px 10px rgb(0 0 0 / .18);
+    --sims-scrim: rgb(1 10 6 / .72);
 }

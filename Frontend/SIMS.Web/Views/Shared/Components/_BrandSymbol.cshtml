@@ -1,7 +1,15 @@
 @model string
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersionProvider
-@{ var symbol = FileVersionProvider.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/images/branding/symbol.svg")); }
+@{
+    var symbol = FileVersionProvider.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/images/branding/symbol.svg"));
+    var showLighting = string.Equals(Model, "brand-mark", StringComparison.Ordinal);
+}
 <svg class="@Model" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    @if (showLighting)
+    {
+        <use href="@(symbol + "#upper")" x="0.9" y="-0.9" class="brand-rim-upper" />
+        <use href="@(symbol + "#lower")" x="1.05" y="-1.05" class="brand-rim" />
+    }
     <use href="@(symbol + "#upper")" />
     <use href="@(symbol + "#lower")" class="brand-step" />
 </svg>

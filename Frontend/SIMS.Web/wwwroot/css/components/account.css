@@ -115,23 +115,23 @@
 }
 /* Three Roles Color System for Sidebar Account Card */
 .account-role-admin {
-    --account-badge-bg: #fef3e2;
-    --account-badge-text: #92570c;
-    --account-badge-border: #eed4a6;
-    --account-avatar-bg: #fef3e2;
-    --account-avatar-color: #92570c;
-    --account-avatar-border: #eed4a6;
-    --account-accent-border: #eed4a6;
+    --account-badge-bg: var(--sims-accent-warm-bg);
+    --account-badge-text: var(--sims-accent-warm-text);
+    --account-badge-border: var(--sims-accent-warm-border);
+    --account-avatar-bg: var(--sims-accent-warm-bg);
+    --account-avatar-color: var(--sims-accent-warm-text);
+    --account-avatar-border: var(--sims-accent-warm-border);
+    --account-accent-border: var(--sims-accent-warm-border);
 }
 
 .account-role-faculty {
-    --account-badge-bg: #e3f2e9;
-    --account-badge-text: #155a37;
-    --account-badge-border: #b6dec7;
-    --account-avatar-bg: #e3f2e9;
-    --account-avatar-color: #155a37;
-    --account-avatar-border: #b6dec7;
-    --account-accent-border: #b6dec7;
+    --account-badge-bg: var(--sims-tint);
+    --account-badge-text: var(--sims-primary);
+    --account-badge-border: #b9dec9;
+    --account-avatar-bg: var(--sims-tint);
+    --account-avatar-color: var(--sims-primary);
+    --account-avatar-border: #b9dec9;
+    --account-accent-border: #b9dec9;
 }
 
 .account-role-student {
@@ -145,33 +145,33 @@
 }
 
 :root[data-theme="dark"] .account-role-admin {
-    --account-badge-bg: #332514;
-    --account-badge-text: #efbd69;
-    --account-badge-border: #5c4323;
-    --account-avatar-bg: #332514;
-    --account-avatar-color: #efbd69;
-    --account-avatar-border: #5c4323;
-    --account-accent-border: #5c4323;
+    --account-badge-bg: var(--sims-accent-warm-bg);
+    --account-badge-text: var(--sims-accent-warm-text);
+    --account-badge-border: var(--sims-accent-warm-border);
+    --account-avatar-bg: var(--sims-accent-warm-bg);
+    --account-avatar-color: var(--sims-accent-warm-text);
+    --account-avatar-border: var(--sims-accent-warm-border);
+    --account-accent-border: var(--sims-accent-warm-border);
 }
 
 :root[data-theme="dark"] .account-role-faculty {
-    --account-badge-bg: #1b3526;
-    --account-badge-text: #8cd8ad;
-    --account-badge-border: #2d5a41;
-    --account-avatar-bg: #1b3526;
-    --account-avatar-color: #8cd8ad;
-    --account-avatar-border: #2d5a41;
-    --account-accent-border: #2d5a41;
+    --account-badge-bg: var(--sims-tint);
+    --account-badge-text: var(--sims-primary);
+    --account-badge-border: #1c4e37;
+    --account-avatar-bg: var(--sims-tint);
+    --account-avatar-color: var(--sims-primary);
+    --account-avatar-border: #1c4e37;
+    --account-accent-border: #1c4e37;
 }
 
 :root[data-theme="dark"] .account-role-student {
-    --account-badge-bg: #162738;
-    --account-badge-text: #8cc0ee;
-    --account-badge-border: #254563;
-    --account-avatar-bg: #162738;
-    --account-avatar-color: #8cc0ee;
-    --account-avatar-border: #254563;
-    --account-accent-border: #254563;
+    --account-badge-bg: #102436;
+    --account-badge-text: #7eb8eb;
+    --account-badge-border: #214566;
+    --account-avatar-bg: #102436;
+    --account-avatar-color: #7eb8eb;
+    --account-avatar-border: #214566;
+    --account-accent-border: #214566;
 }
 
 
@@ -242,7 +242,12 @@
 .sims-settings-appearance .sims-appearance legend { float: none; width: auto; margin: 0; padding: .5rem 1rem; font-size: .75rem; font-weight: 500; color: var(--sims-muted); }
 .sims-settings-appearance .sims-theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .sims-settings-appearance .sims-theme-option label { border: 1px solid var(--sims-border); }
-.sims-settings-appearance .sims-theme-option input:checked + label { border-color: var(--sims-primary); }
+.sims-settings-appearance .sims-theme-option input:checked + label {
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
+    border-color: var(--sims-nav-active-border);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border);
+}
 
 .account-avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: var(--sims-radius); background: var(--sims-tint); color: var(--sims-primary); font-size: .875rem; font-weight: 600; }
 .account-copy { display: flex; flex-direction: column; min-width: 0; }

@@ -192,7 +192,7 @@
                                 </div>
                                 <div class="teaching-stat-item">
                                     <span>Chưa điểm</span>
-                                    <span class="teaching-stat-value" style="@(c.Ungraded > 0 ? "color: var(--sims-warning);" : null)">@c.Ungraded</span>
+                                    <span class="teaching-stat-value @(c.Ungraded > 0 ? "is-attention-value" : null)">@c.Ungraded</span>
                                 </div>
                                 <div class="teaching-stat-item">
                                     <span>Tiến độ</span>

@@ -23,12 +23,12 @@
     /* Home tokens: 12px radius, 8px rhythm, restrained orange accent */
     --home-radius: 0.75rem;
     --home-radius-sm: 0.5rem;
-    --home-orange: #9a4405;
-    --home-orange-dot: #d97706;
-    --home-orange-soft: #fef3e2;
-    --home-orange-border: #eed4a6;
-    --home-emerald: #155a37;
-    --home-emerald-bright: #27865a;
+    --home-orange: var(--sims-accent-warm-text);
+    --home-orange-dot: var(--sims-brand-orange);
+    --home-orange-soft: var(--sims-accent-warm-bg);
+    --home-orange-border: var(--sims-accent-warm-border);
+    --home-emerald: var(--sims-primary);
+    --home-emerald-bright: var(--sims-brand-emerald);
     --home-emerald-soft: var(--sims-tint);
     --home-student: #19548a;
     --home-student-soft: #e6f0fa;
@@ -57,16 +57,16 @@
 }
 
 :root[data-theme="dark"] .home-layout {
-    --home-orange: #ffb24e;
-    --home-orange-dot: #ffb24e;
-    --home-orange-soft: #332514;
-    --home-orange-border: #5c4323;
-    --home-emerald: #8cd8ad;
-    --home-emerald-bright: #5dbd8b;
-    --home-emerald-soft: #1b3526;
-    --home-student: #8cc0ee;
-    --home-student-soft: #162738;
-    --home-student-border: #254563;
+    --home-orange: var(--sims-accent-warm-text);
+    --home-orange-dot: var(--sims-brand-orange);
+    --home-orange-soft: var(--sims-accent-warm-bg);
+    --home-orange-border: var(--sims-accent-warm-border);
+    --home-emerald: var(--sims-primary);
+    --home-emerald-bright: var(--sims-brand-emerald);
+    --home-emerald-soft: var(--sims-tint);
+    --home-student: #7eb8eb;
+    --home-student-soft: #102436;
+    --home-student-border: #214566;
     --ux-shadow: rgba(0, 0, 0, 0.35);
     --ux-shadow-strong: rgba(0, 0, 0, 0.56);
 }
@@ -166,12 +166,12 @@
 }
 
 .home-layout .hero-btn-main {
-    box-shadow: 0 4px 12px rgba(21, 90, 55, 0.2);
+    box-shadow: var(--sims-action-shadow);
 }
 
 .home-layout .hero-btn-main:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(21, 90, 55, 0.24);
+    box-shadow: var(--sims-action-shadow-hover);
 }
 
 /* Compact Academic Capability Strip (replaces bulky platform-facts ribbon) */
@@ -595,7 +595,7 @@
 .home-layout .role-card-faculty {
     --role-accent: var(--home-emerald);
     --role-bg: var(--home-emerald-soft);
-    --role-border: rgba(21, 90, 55, 0.25);
+    --role-border: var(--sims-nav-active-border);
     --card-border-glow: rgba(39, 134, 90, 0.65);
     --card-surface-glow: rgba(39, 134, 90, 0.07);
 }
@@ -839,9 +839,9 @@
 
 .workflow-tab.is-active,
 .workflow-tab[aria-selected="true"] {
-    background: var(--sims-surface);
-    color: var(--sims-primary);
-    box-shadow: 0 1px 3px rgba(13, 58, 35, 0.1);
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border), 0 1px 3px rgba(1, 43, 29, 0.12);
 }
 
 .connected-stage {
@@ -912,8 +912,8 @@
     padding: 0.625rem 1rem;
     border-radius: var(--home-radius);
     background: var(--sims-surface);
-    border: 1px solid var(--sims-primary);
-    box-shadow: 0 8px 24px -10px rgba(21, 90, 55, 0.24);
+    border: 1px solid var(--sims-nav-active-border);
+    box-shadow: 0 8px 24px -10px rgba(1, 43, 29, 0.28);
 }
 
 .node-admin { grid-column: 1; grid-row: 2; }

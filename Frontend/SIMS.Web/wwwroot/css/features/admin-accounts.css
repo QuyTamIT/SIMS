@@ -16,10 +16,10 @@
     --adm-border: var(--sims-border);
     --adm-primary: var(--sims-primary);
     --adm-tint: var(--sims-tint);
-    --adm-warn-bg: rgba(180, 83, 9, 0.12);
-    --adm-warn-fg: #b45309;
-    --adm-ok-bg: rgba(16, 185, 129, 0.14);
-    --adm-ok-fg: #047857;
+    --adm-warn-bg: var(--sims-accent-warm-bg);
+    --adm-warn-fg: var(--sims-accent-warm-text);
+    --adm-ok-bg: var(--sims-tint);
+    --adm-ok-fg: var(--sims-primary);
     --adm-err-bg: rgba(220, 38, 38, 0.12);
     --adm-err-fg: #b91c1c;
     --adm-ease: cubic-bezier(.2, .8, .2, 1);
@@ -39,10 +39,10 @@
 }
 
 :root[data-theme="dark"] .adm-acc-surface {
-    --adm-warn-bg: rgba(245, 158, 11, 0.16);
-    --adm-warn-fg: #fbbf24;
-    --adm-ok-bg: rgba(52, 211, 153, 0.16);
-    --adm-ok-fg: #34d399;
+    --adm-warn-bg: var(--sims-accent-warm-bg);
+    --adm-warn-fg: var(--sims-accent-warm-text);
+    --adm-ok-bg: var(--sims-tint);
+    --adm-ok-fg: var(--sims-primary);
     --adm-err-bg: rgba(248, 113, 113, 0.16);
     --adm-err-fg: #f87171;
 }
@@ -88,11 +88,11 @@
 }
 
 .adm-tab.is-active {
-    background: var(--adm-card-bg);
-    color: var(--sims-text);
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
     font-weight: 600;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid var(--adm-border);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border), 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--sims-nav-active-border);
 }
 
 .adm-tab .dashboard-icon {
@@ -150,8 +150,8 @@
 }
 
 .adm-stat-card.is-selected {
-    border-color: var(--adm-primary);
-    background: var(--adm-tint);
+    border-color: var(--sims-nav-active-border);
+    background: var(--sims-nav-active-bg);
 }
 
 .adm-stat-label {

@@ -81,7 +81,7 @@
 
             <div class="student-kpi-card">
                 <span class="admin-kpi-label">Môn chờ điểm</span>
-                <div class="student-kpi-val" style="@(summary is { PendingGrades: > 0 } ? "color: var(--sims-warning);" : null)">
+                <div class="student-kpi-val @(summary is { PendingGrades: > 0 } ? "is-attention-value" : null)">
                     @(summary is null ? "—" : DashboardDisplay.Count(summary.PendingGrades))
                 </div>
                 <span class="admin-kpi-note">@(summary is { PendingGrades: > 0 } ? "Đang chờ giảng viên chấm" : "Đã hoàn tất toàn bộ")</span>
@@ -147,13 +147,13 @@
                                         <td style="text-align: center;">
                                             @if (course.Grade.HasValue)
                                             {
-                                                <span class="badge" style="background: var(--sims-tint); color: var(--sims-primary); font-size: 0.75rem;">
+                                                <span class="student-status-badge graded">
                                                     Đã có điểm
                                                 </span>
                                             }
                                             else
                                             {
-                                                <span class="badge" style="background: rgba(176, 109, 10, 0.12); color: var(--sims-warning); font-size: 0.75rem;">
+                                                <span class="student-status-badge pending">
                                                     Chờ chấm điểm
                                                 </span>
                                             }

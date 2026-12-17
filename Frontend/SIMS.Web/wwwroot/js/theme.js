@@ -27,7 +27,7 @@
         const theme = mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
         root.dataset.theme = theme;
         root.dataset.appearance = mode;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101713' : '#e9ebe9');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#04100B' : '#EAECE9');
         document.querySelectorAll('input[data-appearance]').forEach(input => { input.checked = input.value === mode; });
         document.querySelectorAll('select[data-appearance]').forEach(select => { select.value = mode; });
     };

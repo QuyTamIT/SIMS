@@ -63,7 +63,7 @@ main:has(.admin-students) > .sims-confirm {
 .admin-students .as-row-actions .as-delete:hover, .admin-students .as-mark.as-danger { background: var(--sims-danger-bg); color: var(--sims-danger); }
 .admin-students .as-icon { width: 1.125rem; height: 1.125rem; flex: none; }
 .admin-students .as-pages a { padding-inline: .5rem; }
-.admin-students .as-pages .as-current { background: var(--sims-action); color: var(--sims-action-text); font-weight: 600; }
+.admin-students .as-pages .as-current { background: var(--sims-action-bg); color: var(--sims-action-text); border-color: var(--sims-action-border); box-shadow: var(--sims-action-shadow); font-weight: 600; }
 .admin-students .as-empty { padding: 2.5rem 1rem; display: grid; justify-items: center; gap: .5rem; text-align: center; border-top: 1px solid var(--sims-border); }
 .admin-students .as-empty > .dashboard-icon { color: var(--sims-primary); width: 1.5rem; height: 1.5rem; }
 .admin-students .as-empty p, .admin-students .as-help, .admin-students .as-group small { margin: 0; color: var(--sims-muted); font-size: .8125rem; }

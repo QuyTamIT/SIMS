@@ -117,12 +117,12 @@
 }
 
 .faculty-kpi-card.has-attention {
-    border-color: var(--sims-warning);
-    background: linear-gradient(180deg, var(--sims-surface) 0%, rgba(176, 109, 10, 0.04) 100%);
+    border-color: var(--sims-accent-warm-border);
+    background: linear-gradient(180deg, var(--sims-surface) 0%, color-mix(in srgb, var(--sims-accent-warm) 5%, transparent) 100%);
 }
 
 .faculty-kpi-card.has-attention .faculty-kpi-icon {
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
 }
 
@@ -210,7 +210,7 @@
     font-weight: 600;
     padding: 0.25rem 0.5rem;
     border-radius: 9999px;
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
 }
 
@@ -330,7 +330,7 @@
 }
 
 .teaching-status-badge.status-in-progress {
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
 }
 
@@ -370,6 +370,10 @@
     font-weight: 700;
     color: var(--sims-text);
     font-variant-numeric: tabular-nums;
+}
+
+.teaching-stat-value.is-attention-value {
+    color: var(--sims-warning);
 }
 
 .teaching-progress-bar {
@@ -434,9 +438,9 @@
 
 .gradebook-tab-btn.active,
 .gradebook-tab-btn[aria-selected="true"] {
-    background: var(--sims-surface);
-    color: var(--sims-text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    background: var(--sims-nav-active-bg);
+    color: var(--sims-nav-active-text);
+    box-shadow: inset 0 0 0 1px var(--sims-nav-active-border), 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .gradebook-tab-count {
@@ -508,7 +512,7 @@
 }
 
 .gradebook-summary-indicator.warning {
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
 }
 
@@ -652,13 +656,13 @@
 .gradebook-input-control:focus {
     border-color: var(--sims-primary);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(21, 90, 55, 0.15);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sims-primary) 18%, transparent);
 }
 
 .gradebook-input-control.is-dirty {
-    border-color: var(--sims-warning);
-    background: rgba(176, 109, 10, 0.05);
-    box-shadow: 0 0 0 3px rgba(176, 109, 10, 0.15);
+    border-color: var(--sims-accent-warm);
+    background: var(--sims-accent-warm-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sims-accent-warm) 18%, transparent);
 }
 
 tr.row-dirty {
@@ -688,13 +692,13 @@ tr.row-dirty {
 .grade-status-pill.status-saved {
     background: var(--sims-tint);
     color: var(--sims-primary);
-    border: 1px solid rgba(21, 90, 55, 0.25);
+    border: 1px solid var(--sims-nav-active-border);
 }
 
 .grade-status-pill.status-dirty {
-    background: rgba(176, 109, 10, 0.12);
+    background: var(--sims-accent-warm-bg);
     color: var(--sims-warning);
-    border: 1px solid rgba(176, 109, 10, 0.35);
+    border: 1px solid var(--sims-accent-warm-border);
 }
 
 .grade-status-pill.status-locked {

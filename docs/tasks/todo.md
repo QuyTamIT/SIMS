@@ -1,5 +1,15 @@
 # Công việc Bước 1
 
+## 05/12/2026 – Tinh chỉnh màu sắc, chiều sâu và trình bày logo Lối học (`feature/ui-color-refinement`)
+
+- [x] Lưu snapshot đối chiếu trước khi sửa (`HEAD add8926`, ảnh `before-*` tại `.artifacts/ui-color-refinement/before/`), thiết lập khóa bảo trì `.artifacts/repository-maintenance.lock` và dựng preview phương án màu/logo/button được phê duyệt.
+- [x] Chuẩn hóa bảng màu Light & Dark tại `tokens.css` theo định hướng `#012B1D`, `#01B36C`, `#FF6A1F` và sắc độ tối sâu điện ảnh SOMA; đồng bộ `<meta name="theme-color">` tại `theme.js` và `_UiHead.cshtml` (`#04100B` / `#EAECE9`).
+- [x] Bổ sung viền sáng cam có hướng và ánh sáng nền nhẹ (`.brand-rim`, `.brand-mark-wrap::before`) cho `.brand-mark` ở `_Brand.cshtml`, `_BrandSymbol.cshtml` và `foundation.css`, giữ nguyên toàn bộ biến thể SVG phẳng, đơn sắc và favicon.
+- [x] Tinh chỉnh `.btn-primary`, `.btn-outline-*`, `.btn-secondary`, `.btn-ghost`, `.page-item.active .page-link` và các trạng thái tab/card/sidebar active trên `foundation.css`, `dashboard.css`, `account.css`, `faculty.css`, `dashboard-insights.css`, `admin-accounts.css`, `admin-students.css`, `request-access.css`, `login.css`, `public.css`, `home.css`; dùng vạch `#FF6A1F` `2.5px` ở mép phải item active sidebar, bảo toàn nguyên vẹn đèn lồng và bố cục.
+- [x] Khắc phục inline `style` bị CSP chặn gây mất tương phản chữ `"Chờ chấm điểm"` ở `Student/Dashboard.cshtml` và `Faculty/Dashboard.cshtml` bằng CSS classes chuẩn hóa.
+- [x] Cập nhật quy chuẩn màu trong `docs/design/DESIGN.md` và `docs/tasks/plan.md`; build sạch output mặc định (`0 warning, 0 error`), chạy `157/157` ca `SIMS.AuthenticationTests`, chạy Impeccable detector, `svg_audit.py` (`99–100/100`) và kiểm chứng trực tiếp `79/79` ca Chromium trên `SIMS.Web` (Desktop/Mobile `1440/375/320`, Light/Dark/System, mobile drawer).
+- [x] Cập nhật `graphify update .`, kiểm tra truy vấn liên quan và giải phóng khóa bảo trì (giữ nguyên workspace, không commit/merge/push).
+
 ## 05/12/2026 – Hoàn tất nhận diện thương hiệu SIMS · Lối học
 
 - [x] Tiếp nhận bàn giao khóa bảo trì từ Codex trên `feature/sims-brand-identity`, dừng phiên `SIMS.Web` bản build cũ (`01:47:48 AM`) và lưu snapshot đối chiếu tại `.artifacts/loi-hoc-antigravity-20261205/before/`.
