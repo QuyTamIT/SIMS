@@ -58,6 +58,7 @@ internal static class Phase8Suite
         });
         await Phase8AccountSuite.Run();
         await Phase8WorkflowSuite.Run();
+        await FacultyGradeAuditSuite.Run();
         await Phase8ProfileBoundarySuite.Run();
         await Phase8TransferSuite.Run();
         await Check("CSV route exists",async app=>{using var client=await AcademicManagementSuite.Admin(app);Expect((await client.GetAsync("/Admin/Transfers")).StatusCode==HttpStatusCode.OK,"Missing CSV route.");});

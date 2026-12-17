@@ -28,6 +28,7 @@ internal static class Program
         if (args.SequenceEqual(new[] { "--academic-assignment" })) { await TeachingAssignmentSuite.Run(); return await AuthenticationSuite.Complete("academic-assignment"); }
         if (args.SequenceEqual(new[] { "--academic-portal" })) { await AcademicPortalSuite.Run(); return await AuthenticationSuite.Complete("academic-portal"); }
         if (args.SequenceEqual(new[] { "--academic-concurrency" })) { await AcademicConcurrencySuite.Run(); return await AuthenticationSuite.Complete("academic-concurrency"); }
+        if (args.SequenceEqual(new[] { "--faculty-grade-audit-offline" })) { await FacultyGradeAuditSuite.Run(); return await AuthenticationSuite.Complete("faculty-grade-audit-offline"); }
         if (args.SequenceEqual(new[] { "--faculty-database-read" })) return await FacultyDatabaseRead.Run();
         if (args.SequenceEqual(new[] { "--student-database-read" })) return await StudentDatabaseRead.Run();
         if (args.FirstOrDefault() == "--student-sql-write") return await StudentSqlWriteTests.Run(args);

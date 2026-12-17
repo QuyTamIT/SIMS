@@ -862,6 +862,18 @@ tr.row-dirty {
     box-shadow: 0 0 0 1px var(--sims-border);
 }
 
+.audit-item-marker.is-warning {
+    background: var(--sims-warning);
+}
+
+.audit-item-marker.is-danger {
+    background: var(--sims-danger);
+}
+
+.audit-item-marker.is-neutral {
+    background: var(--sims-muted);
+}
+
 .audit-item-header {
     display: flex;
     justify-content: space-between;
@@ -879,9 +891,27 @@ tr.row-dirty {
     color: var(--sims-primary);
 }
 
+.audit-action-badge.is-warning {
+    background: var(--sims-accent-warm-bg);
+    color: var(--sims-warning);
+    border: 1px solid var(--sims-accent-warm-border);
+}
+
+.audit-action-badge.is-danger {
+    background: var(--sims-danger-bg);
+    color: var(--sims-danger);
+}
+
+.audit-action-badge.is-neutral {
+    background: var(--sims-panel);
+    color: var(--sims-muted);
+    border: 1px solid var(--sims-border);
+}
+
 .audit-timestamp {
     font-size: 0.75rem;
     color: var(--sims-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .audit-diff-box {
@@ -895,6 +925,23 @@ tr.row-dirty {
     white-space: pre-wrap;
     word-break: break-all;
     margin: 0;
+}
+
+.audit-summary-box {
+    background: var(--sims-panel);
+    border: 1px solid var(--sims-border);
+    border-radius: 8px;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--sims-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    margin: 0;
+}
+
+.audit-summary-box.is-neutral {
+    color: var(--sims-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,4 @@
+@using SIMS.Web.Models.Faculties
 @using SIMS.Web.Models.Workflows
 @model GradeForm
 @{
@@ -155,13 +156,21 @@
                 <div class="audit-timeline">
                     @foreach (var entry in Model.History)
                     {
+                        var item = FacultyGradeAuditDisplay.Format(entry);
+                        var toneClass = item.Tone switch
+                        {
+                            "warning" => "is-warning",
+                            "danger" => "is-danger",
+                            "neutral" => "is-neutral",
+                            _ => null
+                        };
                         <div class="audit-item">
-                            <div class="audit-item-marker"></div>
+                            <div class="audit-item-marker @toneClass"></div>
                             <div class="audit-item-header">
-                                <span class="audit-action-badge">@entry.Action</span>
-                                <span class="audit-timestamp">@entry.At.ToString("dd/MM/yyyy HH:mm:ss") UTC</span>
+                                <span class="audit-action-badge @toneClass">@item.ActionLabel</span>
+                                <span class="audit-timestamp">@item.TimestampText</span>
                             </div>
-                            <pre class="audit-diff-box">@entry.Changes</pre>
+                            <p class="audit-summary-box @(item.IsNeutral ? "is-neutral" : null)">@item.Summary</p>
                         </div>
                     }
                 </div>
